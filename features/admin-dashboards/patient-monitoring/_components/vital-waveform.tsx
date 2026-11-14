@@ -1,4 +1,9 @@
-import { CartesianGrid, Line, LineChart, YAxis } from "@gorth-io/primitive/cores/recharts"
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  YAxis,
+} from "@gorth-io/primitive/cores/recharts"
 
 import {
   type ChartConfig,

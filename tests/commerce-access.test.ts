@@ -9,7 +9,9 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/database", () => ({
   database: {
     execute: state.execute,
-    transaction: async (fn: any) => fn({ execute: state.execute }),
+    transaction: async (
+      fn: (tx: { execute: typeof state.execute }) => unknown
+    ) => fn({ execute: state.execute }),
   },
 }))
 vi.mock("@/utils/environment", () => ({ betterAuthUrl: "https://sso.test" }))
@@ -44,7 +46,7 @@ it("derives org-wide authority for owner/admin without team membership", async (
     ],
   ]
   expect(
-    await getCommerceAuthorization("u", "https://commerce.test"),
+    await getCommerceAuthorization("u", "https://commerce.test")
   ).toMatchObject({
     subject: "u",
     authorization_details: [
@@ -103,13 +105,37 @@ it("requires a live resource/client registry binding", async () => {
   await expect(getCommerceRegistration("r", "c")).rejects.toMatchObject({
     status: 403,
   })
-  state.rows = [[{ identifier: "r", referenceId: "sso-administration", metadata: {}, scopes: ["marketplace:read"] }]]
-  expect(await getCommerceRegistration("r", "any-new-client-id")).toBe("marketplace")
+  state.rows = [
+    [
+      {
+        identifier: "r",
+        referenceId: "sso-administration",
+        metadata: {},
+        scopes: ["marketplace:read"],
+      },
+    ],
+  ]
+  expect(await getCommerceRegistration("r", "any-new-client-id")).toBe(
+    "marketplace"
+  )
 })
 it("rechecks database policy on every call rather than caching an ID allowlist", async () => {
-  state.rows = [[{ metadata: { commerceApplication: "restaurant" }, referenceId: "sso-administration", scopes: ["restaurant:read"] }], []]
-  expect(await getCommerceRegistration("r", "any-generated-id")).toBe("restaurant")
-  await expect(getCommerceRegistration("r", "any-generated-id")).rejects.toMatchObject({ status: 403 })
+  state.rows = [
+    [
+      {
+        metadata: { commerceApplication: "restaurant" },
+        referenceId: "sso-administration",
+        scopes: ["restaurant:read"],
+      },
+    ],
+    [],
+  ]
+  expect(await getCommerceRegistration("r", "any-generated-id")).toBe(
+    "restaurant"
+  )
+  await expect(
+    getCommerceRegistration("r", "any-generated-id")
+  ).rejects.toMatchObject({ status: 403 })
 })
 const input = {
   teamId: crypto.randomUUID(),
@@ -124,7 +150,7 @@ it("allows org admin to assign a team manager", async () => {
     [],
   ]
   expect(
-    await updateCommerceTeamRole("caller", { ...input, role: "manager" }),
+    await updateCommerceTeamRole("caller", { ...input, role: "manager" })
   ).toMatchObject({ role: "manager" })
 })
 it.each(["manager", "staff"])(
@@ -136,9 +162,9 @@ it.each(["manager", "staff"])(
       [{ id: "m", role: targetRole, org_role: "member" }],
     ]
     await expect(
-      updateCommerceTeamRole("caller", { ...input, role: "manager" }),
+      updateCommerceTeamRole("caller", { ...input, role: "manager" })
     ).rejects.toMatchObject({ status: 403 })
-  },
+  }
 )
 it("allows manager to change ordinary roles but denies self-escalation and outsiders", async () => {
   state.rows = [
@@ -156,7 +182,7 @@ it("allows manager to change ordinary roles but denies self-escalation and outsi
     [{ id: "m", role: "staff", org_role: "member" }],
   ]
   await expect(
-    updateCommerceTeamRole(input.userId, input),
+    updateCommerceTeamRole(input.userId, input)
   ).rejects.toMatchObject({ status: 403 })
   state.rows = [
     [{ organization_id: "o" }],
@@ -168,12 +194,12 @@ it("allows manager to change ordinary roles but denies self-escalation and outsi
 })
 it("validates team-role updates strictly", () => {
   expect(
-    commerceTeamRoleInput.safeParse({ ...input, role: "owner" }).success,
+    commerceTeamRoleInput.safeParse({ ...input, role: "owner" }).success
   ).toBe(false)
   expect(
     commerceTeamRoleInput.safeParse({
       ...input,
       organizationId: crypto.randomUUID(),
-    }).success,
+    }).success
   ).toBe(false)
 })

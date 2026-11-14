@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     const actor = await requireCommerceUser(request)
     return Response.json(
       await getCommerceAuthorization(actor.subject, actor.resource),
-      { headers },
+      { headers }
     )
   } catch (error) {
     const code = (error as { code?: string })?.code ?? ""
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
               ? "forbidden"
               : "commerce_authorization_unavailable",
       },
-      { status, headers },
+      { status, headers }
     )
   }
 }

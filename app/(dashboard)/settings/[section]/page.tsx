@@ -6,7 +6,7 @@ import {
   DisplaySettings,
   ProfileSettings,
 } from "@/features/settings/[section]"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 
 const sections = {
   profile: ProfileSettings,

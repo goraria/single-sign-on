@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { UserEditor } from "@/components/admin/user-form"
 import { isAdminRole } from "@/utils/client/formatter"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 
 export const metadata: Metadata = {
   title: "Edit User",

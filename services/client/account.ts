@@ -7,7 +7,7 @@ import {
   createQueryService,
   useMutation,
   useQuery,
-} from "@/utils/caller"
+} from "@gorth-io/primitive/utils/caller"
 
 export interface AccountSession {
   id: string

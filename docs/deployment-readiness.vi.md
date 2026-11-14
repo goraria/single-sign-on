@@ -6,14 +6,14 @@ Ngày kiểm tra: 13/11/2026. Phạm vi: source hiện tại của `single-sign-
 
 ## Kết quả thực chạy
 
-| Kiểm tra | Kết quả | Giới hạn |
-| --- | --- | --- |
-| `bun run test` | 69 file, 434 test đạt | Vitest loại trừ `*.cloud.test.ts`; không chứng minh cloud schema hay OAuth end-to-end production. |
-| `bun run typecheck --incremental false` | Đạt | Không thay thế build. |
-| `bun run lint` | 12 lỗi, 2 cảnh báo | Lỗi `no-explicit-any` trong test; cảnh báo dependency effect trong OAuth editor và import không dùng ở dashboard shell. Đây là quality gate chưa đạt, không tự khẳng định Vercel sẽ chạy lint. |
-| `bun run build` | Chưa đạt | Turbopack lỗi tại `styles/dashboard-flags.css`: tạo subprocess → mở cổng → `Operation not permitted`. Thử lại ngoài sandbox vẫn cùng lỗi. Chưa xác định lỗi có tái hiện trên Linux/Vercel; không kết luận CSS sai hoặc build cloud chắc chắn thất bại. |
-| GET production `/health` | HTTP 200 | Health hiện chỉ phản hồi tiến trình, không kiểm tra DB/SMTP. |
-| GET production `/.well-known/openid-configuration` | HTTP 200 | Chỉ xác nhận deployment đang online; không chứng minh deployment chứa source vừa sửa. |
+| Kiểm tra                                           | Kết quả               | Giới hạn                                                                                                                                                                                                                                               |
+| -------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bun run test`                                     | 69 file, 434 test đạt | Vitest loại trừ `*.cloud.test.ts`; không chứng minh cloud schema hay OAuth end-to-end production.                                                                                                                                                      |
+| `bun run typecheck --incremental false`            | Đạt                   | Không thay thế build.                                                                                                                                                                                                                                  |
+| `bun run lint`                                     | 12 lỗi, 2 cảnh báo    | Lỗi `no-explicit-any` trong test; cảnh báo dependency effect trong OAuth editor và import không dùng ở dashboard shell. Đây là quality gate chưa đạt, không tự khẳng định Vercel sẽ chạy lint.                                                         |
+| `bun run build`                                    | Chưa đạt              | Turbopack lỗi tại `styles/dashboard-flags.css`: tạo subprocess → mở cổng → `Operation not permitted`. Thử lại ngoài sandbox vẫn cùng lỗi. Chưa xác định lỗi có tái hiện trên Linux/Vercel; không kết luận CSS sai hoặc build cloud chắc chắn thất bại. |
+| GET production `/health`                           | HTTP 200              | Health hiện chỉ phản hồi tiến trình, không kiểm tra DB/SMTP.                                                                                                                                                                                           |
+| GET production `/.well-known/openid-configuration` | HTTP 200              | Chỉ xác nhận deployment đang online; không chứng minh deployment chứa source vừa sửa.                                                                                                                                                                  |
 
 ## Những phần đã phù hợp
 

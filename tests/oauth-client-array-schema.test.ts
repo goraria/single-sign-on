@@ -1,6 +1,9 @@
 import { expect, it } from "vitest"
 import { oauthClient } from "@/database/schema"
-import { adminGrantTypeListSchema, adminResponseTypeListSchema } from "@/schemas/admin"
+import {
+  adminGrantTypeListSchema,
+  adminResponseTypeListSchema,
+} from "@/schemas/admin"
 
 it("uses native text arrays for client grants and responses", () => {
   // Drizzle 1.0 represents arrays using dimensions on the base column.
@@ -13,8 +16,16 @@ it("uses native text arrays for client grants and responses", () => {
 })
 
 it("keeps validation for currently supported protocol values at the API boundary", () => {
-  expect(adminGrantTypeListSchema.parse(["authorization_code", "refresh_token", "client_credentials"])).toHaveLength(3)
+  expect(
+    adminGrantTypeListSchema.parse([
+      "authorization_code",
+      "refresh_token",
+      "client_credentials",
+    ])
+  ).toHaveLength(3)
   expect(adminResponseTypeListSchema.parse(["code"])).toEqual(["code"])
-  expect(adminGrantTypeListSchema.safeParse(["unsupported-grant"]).success).toBe(false)
+  expect(
+    adminGrantTypeListSchema.safeParse(["unsupported-grant"]).success
+  ).toBe(false)
   expect(adminResponseTypeListSchema.safeParse(["token"]).success).toBe(false)
 })

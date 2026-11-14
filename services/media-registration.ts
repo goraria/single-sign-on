@@ -2,6 +2,8 @@ import "server-only"
 import { and, eq, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { isProduction } from "@/utils/environment"
+import { isLoopbackUrl } from "@/utils/url"
+import { ssoMediaClientId } from "@/utils/oauth"
 import {
   oauthClient,
   oauthClientResource,
@@ -34,7 +36,7 @@ export async function getSsoMediaRegistration() {
     )
     .where(
       and(
-        eq(oauthClient.clientId, "gorth-single-sign-on"),
+        eq(oauthClient.clientId, ssoMediaClientId),
         sql`${oauthResource.metadata}->>'application' = 'shared-media-storage'`
       )
     )
@@ -64,7 +66,7 @@ export async function getSsoMediaRegistration() {
       endpoint.protocol === "https:" ||
       (!isProduction &&
         endpoint.protocol === "http:" &&
-        ["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname))
+        isLoopbackUrl(endpoint))
     )
   )
     throw new Error("invalid_media_resource_identifier")

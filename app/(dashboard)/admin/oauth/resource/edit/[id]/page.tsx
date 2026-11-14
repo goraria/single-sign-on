@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { OAuthResourceEditor } from "@/components/auth/oauth"
-import { getSession } from "@/services/client/auth"
+import { OAuthResourceEditor } from "@/components/admin/oauth-resource-form"
+import { getSession } from "@/services/session"
 import { isAdminRole } from "@/utils/client/formatter"
 
 export const metadata: Metadata = { title: "Edit OAuth resource" }

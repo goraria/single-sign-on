@@ -3,7 +3,7 @@ import { z } from "@gorth-io/structure/cores/zod"
 import { deviceSessionSchema } from "@/schemas/browser-account"
 import { appUrl } from "@/utils/environment"
 import { getAuth } from "@/lib/auth/server/index"
-import { requireUrl } from "@/utils/client/formatter"
+import { requireUrl } from "@/utils/url"
 
 export async function browserAccountRequest(
   path: string,
@@ -42,7 +42,7 @@ export async function getBrowserAccountSessions(
   ])
   if (!list.ok || !current.ok) throw new Error("browser_account_unavailable")
   const devices = z.array(deviceSessionSchema).parse(await list.json())
-  // Axios represents JSON `null` as an empty Response body in toWebResponse.
+  // Normalize native handlers that return either JSON null or an empty body.
   const currentBody = await current.text()
   const active = deviceSessionSchema
     .nullable()

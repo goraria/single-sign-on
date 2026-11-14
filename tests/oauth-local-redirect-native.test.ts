@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth"
 import { memoryAdapter } from "better-auth/adapters/memory"
 import { jwt } from "better-auth/plugins/jwt"
 import { oauthProvider } from "@better-auth/oauth-provider"
-import { allowLocalAppRedirect } from "@/utils/oauth-local-redirect"
+import { allowLocalAppRedirect } from "@/utils/url"
 
 const issuer = "https://sso-redirect.fixture.test"
 const local = "http://localhost:3030/auth/callback/gorth"
@@ -21,6 +21,13 @@ function fixture() {
     oauthClient: [
       ["chat-production", production],
       ["chat-local", local],
+      ["browser-local", "http://localhost:5503/auth/callback/gorth"],
+      ["launcher-local", "http://localhost:5504/auth/callback/gorth"],
+      [
+        "random-registered-id",
+        "http://127.12.34.56:62000/custom/callback?flow=login",
+      ],
+      ["ipv6-registration", "http://[::1]:45001/callback"],
     ].map(([clientId, redirect]) => ({
       id: randomUUID(),
       clientId,
@@ -58,6 +65,36 @@ function fixture() {
 it.each([
   ["chat-production", local, "invalid_redirect"],
   ["chat-local", local, null],
+  ["browser-local", "http://localhost:5503/auth/callback/gorth", null],
+  ["launcher-local", "http://localhost:5504/auth/callback/gorth", null],
+  [
+    "browser-local",
+    "http://localhost:5504/auth/callback/gorth",
+    "invalid_redirect",
+  ],
+  [
+    "random-registered-id",
+    "http://127.12.34.56:62000/custom/callback?flow=login",
+    null,
+  ],
+  [
+    "random-registered-id",
+    "http://127.12.34.56:62001/custom/callback?flow=login",
+    "invalid_redirect",
+  ],
+  [
+    "random-registered-id",
+    "http://127.12.34.56:62000/custom/callback?flow=other",
+    "invalid_redirect",
+  ],
+  [
+    "random-registered-id",
+    "http://127.12.34.56:62000/custom/other?flow=login",
+    "invalid_redirect",
+  ],
+  ["ipv6-registration", "http://[::1]:45001/callback", null],
+  ["ipv6-registration", "http://[::1]:45002/callback", "invalid_redirect"],
+  ["unknown-client", local, "invalid_client"],
   ["chat-production", production, null],
   ["chat-local", "https://attacker.fixture.test/callback", "invalid_redirect"],
 ])(

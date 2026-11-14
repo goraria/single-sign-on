@@ -8,14 +8,14 @@ Cloud verification: `bun --env-file=.env.local run test -- --config vitest.team-
 
 November 13 results: migration committed on Neon; typecheck passed; 42 related tests and 6 cloud tests passed, including native multi-team/role Organization APIs and idempotent migration verification. Restart/deploy the updated SSO code to match the cloud table name.
 
-| Previous | Current |
-|---|---|
-| Active `auth_team` | `team` |
-| `auth_team_member` → `teamMember` on November 4 | `team_member` since November 13 |
-| Legacy `team`, `team_member` | Removed after confirming both were empty |
-| `authentication_event` | `event_log` |
-| `authentication_event_type_enum` | `event_log_type_enum` |
-| `invitation.team_id` UUID with single-team FK | Nullable TEXT supporting native multiple-team invitations |
+| Previous                                        | Current                                                   |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| Active `auth_team`                              | `team`                                                    |
+| `auth_team_member` → `teamMember` on November 4 | `team_member` since November 13                           |
+| Legacy `team`, `team_member`                    | Removed after confirming both were empty                  |
+| `authentication_event`                          | `event_log`                                               |
+| `authentication_event_type_enum`                | `event_log_type_enum`                                     |
+| `invitation.team_id` UUID with single-team FK   | Nullable TEXT supporting native multiple-team invitations |
 
 The native Better Auth model key `betterAuthSchema.teamMember` is unchanged; its Drizzle object now targets the physical `team_member` table. `team` still targets `team`. No plugin `modelName` or fields changed. Authorization/notification SQL and current cloud fixtures now use `team_member`.
 

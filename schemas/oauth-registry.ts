@@ -1,3 +1,4 @@
+import { oidcScopes } from "@/utils/oauth"
 import z from "@gorth-io/structure/cores/zod"
 
 // OAuth scope-token syntax (RFC 6749); these are names, never grants.
@@ -6,12 +7,6 @@ export const oauthScopeNameSchema = z
   .min(1)
   .max(128)
   .regex(/^[\x21\x23-\x5B\x5D-\x7E]+$/)
-export const oidcScopes = [
-  "openid",
-  "profile",
-  "email",
-  "offline_access",
-] as const
 export const oauthScopePublicationSchema = z.object({
   baseRevision: z.number().int().positive(),
   scopes: z

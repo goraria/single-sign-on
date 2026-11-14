@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export default function ProtectedPage() {
   return (
     <Suspense fallback={<LoadingScreen />}>
-      <AuthLayout title="Signed in" description="You are signed in to your Gorth account.">
+      <AuthLayout
+        title="Signed in"
+        description="You are signed in to your Gorth account."
+      >
         <LogoutButton />
       </AuthLayout>
     </Suspense>

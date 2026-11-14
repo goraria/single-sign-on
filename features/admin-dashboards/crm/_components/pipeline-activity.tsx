@@ -1,6 +1,12 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "@gorth-io/primitive/cores/recharts"
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "@gorth-io/primitive/cores/recharts"
 
 import {
   Card,

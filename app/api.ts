@@ -19,17 +19,17 @@ export default async function AppModule() {
   const corsOrigins = getCorsOrigins()
   const isAuthPath = (path: string) =>
     path === "/auth" || path.startsWith("/auth/")
-  const isCorsOriginAllowed = async (origin: string) =>
+  const isCorsOriginAllowed = async (origin: string, request: Request) =>
     Boolean(origin) &&
     (corsOrigins.includes(origin) ||
-      (await getOAuthClientOrigins(corsOrigins)).includes(origin))
+      (await getOAuthClientOrigins(corsOrigins, request)).includes(origin))
 
   configureHono(app, {
     development: isDevelopment,
     logger: false,
     cors: {
-      origin: async (origin) =>
-        (await isCorsOriginAllowed(origin)) ? origin : null,
+      origin: async (origin, context) =>
+        (await isCorsOriginAllowed(origin, context.req.raw)) ? origin : null,
       allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowHeaders: [
         "Content-Type",
@@ -57,7 +57,8 @@ export default async function AppModule() {
       maxAge: 86400,
     },
     csrf: {
-      origin: async (origin) => await isCorsOriginAllowed(origin),
+      origin: async (origin, context) =>
+        await isCorsOriginAllowed(origin, context.req.raw),
       // Better Auth owns CSRF and origin validation for its protocol endpoints.
       skip: (context) => isAuthPath(context.req.path),
     },

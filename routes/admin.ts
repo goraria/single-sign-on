@@ -70,7 +70,12 @@ router.delete(
 )
 
 router.get("/user", requireAdmin(), listUsers)
-router.post("/sso-application/:id/credential", requireAdmin(), auditAdminMutation("oauth-client", "oauth-client.credential.rotate"), rotateSsoApplicationCredential)
+router.post(
+  "/sso-application/:id/credential",
+  requireAdmin(),
+  auditAdminMutation("oauth-client", "oauth-client.credential.rotate"),
+  rotateSsoApplicationCredential
+)
 router.get("/user/:id", requireAdmin(), getUserById)
 router.post("/user", requireAdmin(), auditAdminMutation("user"), createUser)
 router.patch(

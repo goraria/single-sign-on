@@ -10,7 +10,14 @@ import {
   ShoppingBag,
   Users,
 } from "@gorth-io/primitive/cores/lucide"
-import { Area, Bar, CartesianGrid, ComposedChart, XAxis, YAxis } from "@gorth-io/primitive/cores/recharts"
+import {
+  Area,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  XAxis,
+  YAxis,
+} from "@gorth-io/primitive/cores/recharts"
 
 import {
   Card,

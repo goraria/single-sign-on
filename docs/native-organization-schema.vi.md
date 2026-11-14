@@ -10,14 +10,14 @@ Kết quả 13/11: migration đã COMMIT lên Neon; typecheck passed; 42 test li
 
 ## Schema hiện tại
 
-| Trước | Sau |
-|---|---|
-| `auth_team` đang được plugin sử dụng | `team` |
-| `auth_team_member` → `teamMember` ngày 04/11 | `team_member` từ 13/11 |
-| `team`, `team_member` legacy | Đã bỏ, vì cả hai bảng trống tại preflight và tại transaction áp migration |
-| `authentication_event` | `event_log` |
-| `authentication_event_type_enum` | `event_log_type_enum` |
-| `invitation.team_id`: UUID + FK đơn | TEXT nullable, theo cách native lưu một hoặc nhiều team ID |
+| Trước                                        | Sau                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| `auth_team` đang được plugin sử dụng         | `team`                                                                    |
+| `auth_team_member` → `teamMember` ngày 04/11 | `team_member` từ 13/11                                                    |
+| `team`, `team_member` legacy                 | Đã bỏ, vì cả hai bảng trống tại preflight và tại transaction áp migration |
+| `authentication_event`                       | `event_log`                                                               |
+| `authentication_event_type_enum`             | `event_log_type_enum`                                                     |
+| `invitation.team_id`: UUID + FK đơn          | TEXT nullable, theo cách native lưu một hoặc nhiều team ID                |
 
 Model `teamMember` trong `betterAuthSchema` giữ nguyên tên native Better Auth, còn đối tượng Drizzle trỏ tới bảng vật lý `team_member`. `team` vẫn trỏ tới `team`. Không đổi `modelName` plugin hoặc tên field; các câu raw SQL quyền/thông báo và fixture cloud đã dùng `team_member`.
 

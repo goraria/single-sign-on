@@ -1,7 +1,13 @@
 "use client"
 
 import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "@gorth-io/primitive/cores/recharts"
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "@gorth-io/primitive/cores/recharts"
 
 import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
 import {

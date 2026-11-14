@@ -5,7 +5,10 @@ import {
   Star,
 } from "@gorth-io/primitive/cores/lucide"
 
-import { AvatarGroup, AvatarGroupCount } from "@gorth-io/primitive/custom/avatar"
+import {
+  AvatarGroup,
+  AvatarGroupCount,
+} from "@gorth-io/primitive/custom/avatar"
 import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
 import { Button } from "@gorth-io/primitive/custom/button"
 import {

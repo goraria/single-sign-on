@@ -57,7 +57,11 @@ export default function SharedLayout({ children }: { children: ReactNode }) {
             secondary: [],
           }}
           top={
-            <Link href="/" aria-label="Gorth home" className="flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Gorth home"
+              className="flex items-center gap-3"
+            >
               <Image
                 src={gorthLogo}
                 alt="Gorth"

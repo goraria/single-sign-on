@@ -5,7 +5,7 @@ import {
   discoveryIndexScopes,
   notificationPublishScopes,
   serviceMachineScopes,
-} from "@/utils/oauth-service-scopes"
+} from "@/database/seeds/oauth-service-scopes"
 
 it("declares dedicated machine scopes only on their owning resource", () => {
   expect(serviceMachineScopes).toHaveLength(12)

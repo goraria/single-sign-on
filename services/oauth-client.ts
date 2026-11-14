@@ -1,9 +1,9 @@
-import { oauthManagementReference } from "@/utils/oauth-management"
-import { eq } from "drizzle-orm"
+import { oauthManagementReference } from "@/utils/oauth"
+import { and, eq, isNull, or } from "drizzle-orm"
 
 import { database } from "@/database"
 import { oauthClient } from "@/database/schema"
-import { normalizeOrigin, normalizeUrl } from "@/utils/server/formatter"
+import { normalizeOrigin, normalizeUrl } from "@/utils/url"
 import { type OAuthClientRedirectPurpose } from "@/schemas/sso"
 
 export interface SsoApplicationContext {
@@ -11,6 +11,11 @@ export interface SsoApplicationContext {
   name: string
   homepageUrl: string | null
 }
+
+// Reuse one registry snapshot within a request, never across requests/revocations.
+const originQueries = new WeakMap<Request, Promise<string[]>>()
+const enabledClient = () =>
+  or(eq(oauthClient.disabled, false), isNull(oauthClient.disabled))
 
 export async function isOAuthClientRedirectAllowed(
   value: string,
@@ -26,6 +31,7 @@ export async function isOAuthClientRedirectAllowed(
       postLogoutRedirectUris: oauthClient.postLogoutRedirectUris,
     })
     .from(oauthClient)
+    .where(enabledClient())
 
   const targetUrl = new URL(target)
 
@@ -51,7 +57,7 @@ export async function isOAuthClientRedirectAllowed(
   })
 }
 
-export async function getOAuthClientOrigins(baseOrigins: string[] = []) {
+async function loadOAuthClientOrigins() {
   const clients = await database
     .select({
       disabled: oauthClient.disabled,
@@ -61,6 +67,12 @@ export async function getOAuthClientOrigins(baseOrigins: string[] = []) {
       postLogoutRedirectUris: oauthClient.postLogoutRedirectUris,
     })
     .from(oauthClient)
+    .where(
+      and(
+        enabledClient(),
+        eq(oauthClient.referenceId, oauthManagementReference)
+      )
+    )
 
   const databaseOrigins = clients
     .filter(
@@ -75,7 +87,24 @@ export async function getOAuthClientOrigins(baseOrigins: string[] = []) {
     .map(normalizeOrigin)
     .filter((origin): origin is string => Boolean(origin))
 
-  return Array.from(new Set([...baseOrigins, ...databaseOrigins]))
+  return databaseOrigins
+}
+
+export async function getOAuthClientOrigins(
+  baseOrigins: string[] = [],
+  request?: Request
+) {
+  let pending = request ? originQueries.get(request) : undefined
+  if (!pending) {
+    pending = loadOAuthClientOrigins()
+    if (request) originQueries.set(request, pending)
+  }
+  try {
+    return Array.from(new Set([...baseOrigins, ...(await pending)]))
+  } catch (error) {
+    if (request) originQueries.delete(request)
+    throw error
+  }
 }
 
 export async function getSsoApplicationContext(

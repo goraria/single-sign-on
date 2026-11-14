@@ -3,7 +3,7 @@ import { getAuth } from "@/lib/auth/server/index"
 import { fetchApi } from "@/lib/hono"
 import { isOAuthClientRedirectAllowed } from "@/services/oauth-client"
 import { appUrl } from "@/utils/environment"
-import { requireUrl } from "@/utils/client/formatter"
+import { requireUrl } from "@/utils/url"
 
 export interface RouteSession {
   user?: {

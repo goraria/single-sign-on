@@ -35,8 +35,8 @@ it("supports native comma-separated invitation teams without a single-team forei
   expect(invitation.teamId.getSQLType()).toBe("text")
   expect(
     getTableConfig(invitation).foreignKeys.some((f) =>
-      f.reference().columns.some((c) => c.name === invitation.teamId.name),
-    ),
+      f.reference().columns.some((c) => c.name === invitation.teamId.name)
+    )
   ).toBe(false)
 })
 it("retains event data under event_log", () => {

@@ -1,7 +1,13 @@
 "use client"
 
 import { Ellipsis } from "@gorth-io/primitive/cores/lucide"
-import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from "@gorth-io/primitive/cores/recharts"
+import {
+  Bar,
+  BarChart,
+  type BarShapeProps,
+  XAxis,
+  YAxis,
+} from "@gorth-io/primitive/cores/recharts"
 
 import {
   Card,

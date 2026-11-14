@@ -14,15 +14,13 @@ import { adminAudit } from "@/lib/auth/server/admin-audit"
 import { APIError } from "better-auth/api"
 beforeEach(() => {
   state.write.mockReset().mockResolvedValue(undefined)
-  state.session
-    .mockReset()
-    .mockResolvedValue({
-      user: {
-        id: "c50d1ac3-bc90-4b7d-8efa-c81b67f0c3ed",
-        name: "Admin",
-        email: "admin@example.com",
-      },
-    })
+  state.session.mockReset().mockResolvedValue({
+    user: {
+      id: "c50d1ac3-bc90-4b7d-8efa-c81b67f0c3ed",
+      name: "Admin",
+      email: "admin@example.com",
+    },
+  })
 })
 it("audits native HTTP mutations but not reads or nested server API calls", async () => {
   const plugin = adminAudit()

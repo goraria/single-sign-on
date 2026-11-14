@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { NotificationSettingsPage } from "@/features/settings/notification"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 
 export const metadata: Metadata = {
   title: "Notifications",

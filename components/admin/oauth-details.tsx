@@ -11,7 +11,7 @@ import {
 } from "@gorth-io/primitive/default/dialog"
 import type { OAuthResource, SsoApplication } from "@/services/client/admin"
 import { ServiceOverview } from "@/features/admin/oauth/resource/service-overview"
-import { getOAuthResourceService } from "@/utils/client/oauth"
+import { getOAuthResourceService } from "@/utils/client/oauth-resource"
 import { formatDate } from "@/utils/client/formatter"
 
 function Details({ items }: { items: { label: string; value: ReactNode }[] }) {

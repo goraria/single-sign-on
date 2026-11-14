@@ -12,7 +12,9 @@ import {
 const user = { name: "A very long account name", email: "account@example.test" }
 
 it("renders a large rounded profile avatar with consumer className", () => {
-  const html = renderToStaticMarkup(createElement(NavProfile, { user, className: "shrink-0" }))
+  const html = renderToStaticMarkup(
+    createElement(NavProfile, { user, className: "shrink-0" })
+  )
   expect(html).toContain("size-24")
   expect(html).toContain("rounded-2xl")
   expect(html).toContain("text-2xl")

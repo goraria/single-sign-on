@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("@/database", () => ({ database: {} }))
-vi.mock("@/services/admin", () => ({
+vi.mock("@/services/admin-session", () => ({
   requireAdminSession: async () => {
     if (!state.authenticated) throw new HTTPException(401)
     if (!["admin", "master"].includes(state.role)) throw new HTTPException(403)

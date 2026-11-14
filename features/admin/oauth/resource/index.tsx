@@ -146,7 +146,9 @@ export function OAuthResources() {
       {
         id: "scope",
         header: "Scopes",
-        cell: ({ row }) => <OAuthScopeBadges scopes={row.original.allowedScopes ?? []} />,
+        cell: ({ row }) => (
+          <OAuthScopeBadges scopes={row.original.allowedScopes ?? []} />
+        ),
         enableSorting: false,
         size: 280,
       },

@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
-import { ApplicationEditor } from "@/components/auth/oauth"
+import { ApplicationEditor } from "@/components/admin/oauth-client-form"
 import { isAdminRole } from "@/utils/client/formatter"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 
 export const metadata: Metadata = {
   title: "Edit Application",

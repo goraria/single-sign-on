@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import { isAdminRole } from "@/utils/client/formatter"
 import { OAuthScopes } from "@/features/admin/oauth/scope"
 

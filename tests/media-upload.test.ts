@@ -15,7 +15,10 @@ vi.mock("@/utils/environment", () => ({
   mediaAvatarBucketId: "avatar-bucket",
   awsEndpointUrlS3: "https://neon.example",
 }))
-vi.mock("@/utils/fetcher", () => ({ fetcher: state.fetcher }))
+vi.mock("@gorth-io/structure/modules/http", async (original) => ({
+  ...(await original<object>()),
+  createFetcher: () => state.fetcher,
+}))
 vi.mock("@/services/media-registration", () => ({
   getSsoMediaRegistration: state.registration,
 }))

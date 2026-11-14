@@ -5,10 +5,10 @@ import { oauthClient, oauthScopeRevision } from "@/database/schema"
 import { oauthScopeRevision as configuredRevision } from "@/utils/environment"
 import {
   oauthScopePublicationSchema,
-  oidcScopes,
   type OAuthScopePublication,
 } from "@/schemas/oauth-registry"
 import { createServiceError } from "@/services/helper"
+import { oidcScopes } from "@/utils/oauth"
 
 export async function loadOAuthScopeRevision() {
   if (!Number.isSafeInteger(configuredRevision) || configuredRevision < 1)
@@ -24,6 +24,12 @@ export async function loadOAuthScopeRevision() {
     scopes: row.scopes,
   })
   return { revision: row.revision, scopes }
+}
+
+export async function assertSupportedOAuthScopes(scopes: string[]) {
+  const active = await loadOAuthScopeRevision()
+  if (scopes.some((scope) => !active.scopes.includes(scope)))
+    throw createServiceError("oauth_scope_not_active", 400)
 }
 
 export async function listOAuthScopeRevisions() {

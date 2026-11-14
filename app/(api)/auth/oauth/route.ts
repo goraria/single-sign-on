@@ -4,9 +4,9 @@ import {
   getForwardedOrigin,
   hasSearchParameters,
   isAbsoluteHttpUrl,
-  resolveOrigin,
   resolveInternalPath,
 } from "@/utils/client/formatter"
+import { resolveOrigin } from "@/utils/url"
 import { resolveRedirect } from "@/utils/redirect"
 
 export const runtime = "nodejs"

@@ -14,20 +14,24 @@ import {
 } from "@/schemas/admin"
 import {
   createSsoApplication as createSsoApplicationServices,
-  createUser as createUserServices,
   deleteSsoApplication as deleteSsoApplicationServices,
   getSsoApplication as getSsoApplicationServices,
-  getUserById as getUserByIdServices,
-  listOAuthResources as listOAuthResourcesServices,
   listSsoApplications as listSsoApplicationsServices,
-  listUsers as listUsersServices,
   updateSsoApplication as updateSsoApplicationServices,
+} from "@/services/admin-oauth-client"
+import {
+  createUser as createUserServices,
+  getUserById as getUserByIdServices,
+  listUsers as listUsersServices,
   updateUser as updateUserServices,
+} from "@/services/admin-user"
+import {
+  listOAuthResources as listOAuthResourcesServices,
   getOAuthResource as getOAuthResourceServices,
   createOAuthResource as createOAuthResourceServices,
   updateOAuthResource as updateOAuthResourceServices,
   deleteOAuthResource as deleteOAuthResourceServices,
-} from "@/services/admin"
+} from "@/services/admin-oauth-resource"
 import {
   adminAuditQuerySchema,
   adminConsentQuerySchema,
@@ -83,7 +87,15 @@ export async function deleteSsoApplication(context: Context) {
 export async function rotateSsoApplicationCredential(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   context.header("Cache-Control", "no-store, private")
-  return context.json({ data: await rotateSsoApplicationCredentialServices(id,context.req.raw.headers) },200)
+  return context.json(
+    {
+      data: await rotateSsoApplicationCredentialServices(
+        id,
+        context.req.raw.headers
+      ),
+    },
+    200
+  )
 }
 
 export async function listUsers(context: Context) {

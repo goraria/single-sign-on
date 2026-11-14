@@ -7,7 +7,7 @@ import {
   createQueryService,
   useMutation,
   useQuery,
-} from "@/utils/caller"
+} from "@gorth-io/primitive/utils/caller"
 import type { User } from "@/schemas/users"
 
 export interface SsoApplication {
@@ -539,7 +539,10 @@ export const useCreateSsoApplicationMutation = createMutationService(
 )
 // Native Better Auth owns generation, hashing, authorization and rotation.
 export const useRotateSsoApplicationCredentialMutation = createMutationService(
-  useMutation<{ id: string; clientId: string; clientSecret: string }, { id: string }>({
+  useMutation<
+    { id: string; clientId: string; clientSecret: string },
+    { id: string }
+  >({
     query: ({ id }) => ({
       url: `/admin/gateway/sso-application/${encodeURIComponent(id)}/credential`,
       method: "POST",

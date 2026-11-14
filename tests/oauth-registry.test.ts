@@ -81,6 +81,7 @@ vi.mock("@/database", () => {
   }
 })
 import {
+  assertSupportedOAuthScopes,
   loadOAuthScopeRevision,
   publishOAuthScopeRevision,
 } from "@/services/oauth-registry"
@@ -105,6 +106,19 @@ beforeEach(() => {
   state.lock
     .mockReset()
     .mockImplementation(() => ({ rows: [{ used: state.scopeInUse }] }))
+})
+
+it("checks administration scopes against the active catalog rather than a newer publication", async () => {
+  await expect(
+    assertSupportedOAuthScopes(["openid", "profile"])
+  ).resolves.toBeUndefined()
+  state.rows.push({
+    revision: 2,
+    scopes: [...state.rows[0].scopes, "unpublished:write"],
+  })
+  await expect(
+    assertSupportedOAuthScopes(["unpublished:write"])
+  ).rejects.toThrow("oauth_scope_not_active")
 })
 
 it("initializes once for concurrent requests and retries failed initialization", async () => {

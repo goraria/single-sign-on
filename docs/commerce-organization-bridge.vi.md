@@ -9,6 +9,7 @@ Các thao tác được cho phép: list/create/update/leave organization; list/c
 Owner/admin org được đọc roster mọi team mà không cần assignment. Team manager vẫn là member cấp org: không có quyền mời/xóa member org hoặc tạo team từ role manager. Extension team-member-role chỉ đổi role thấp hơn trong đúng team, không tự nâng quyền hay sửa/cấp manager. Các thay đổi role team có audit transaction. Không khẳng định tất cả thao tác native khác đã có audit nghiệp vụ bổ sung.
 
 Client confidential Media ban đầu là draft disabled. API quản trị POST /admin/gateway/sso-application/:id/credential:
+
 - Kiểm tra quyền admin, CSRF và client managed/confidential.
 - Client đã có secret: dùng native rotateClientSecret.
 - Draft chưa có secret: serialize bằng cờ provisioning, dùng native adminCreateOAuthClient với resource/scope đã đăng ký; giữ client mới disabled và xóa draft chưa dùng. Nếu setup lỗi, cố dọn đăng ký mới và mở lại claim để retry.

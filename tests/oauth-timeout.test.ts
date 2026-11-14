@@ -5,6 +5,41 @@ import { oauthTimeoutResult } from "@/lib/auth/server/timeout"
 afterEach(() => vi.useRealTimers())
 
 describe("120-second OAuth timeout", () => {
+  it.each([
+    "http://localhost:62000/custom/callback",
+    "http://127.12.34.56:62000/custom/callback",
+    "http://[::1]:45001/custom/callback",
+  ])(
+    "returns to a registered loopback callback without a port convention: %s",
+    (redirect) => {
+      const query = new URLSearchParams({
+        client_id: "arbitrary-id",
+        redirect_uri: redirect,
+        state: "state",
+        sig: "already-verified",
+        ba_iat: "1000",
+        exp: "121",
+      })
+      const result = oauthTimeoutResult(
+        query,
+        { disabled: false, redirectUris: [redirect] },
+        "https://sso.test/auth",
+        2000
+      )
+      expect(result.url).toContain(redirect)
+      const other = new URL(redirect)
+      other.port = "62001"
+      query.set("redirect_uri", other.href)
+      expect(() =>
+        oauthTimeoutResult(
+          query,
+          { disabled: false, redirectUris: [redirect] },
+          "https://sso.test/auth",
+          2000
+        )
+      ).toThrow()
+    }
+  )
   it("returns to the app once at the deadline, without authorizing or logging out", () => {
     vi.useFakeTimers()
     vi.setSystemTime(1000)

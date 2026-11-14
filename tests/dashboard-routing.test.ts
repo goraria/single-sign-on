@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
     throw new Error(`redirect:${path}`)
   }),
 }))
-vi.mock("@/services/client/auth", () => ({ getSession: mocks.getSession }))
+vi.mock("@/services/session", () => ({ getSession: mocks.getSession }))
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }))
 vi.mock("@/layouts/dashboard-shell", () => ({ DashboardShell: () => null }))
 

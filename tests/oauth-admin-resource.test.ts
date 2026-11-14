@@ -73,6 +73,10 @@ vi.mock("@/database", async () => {
 })
 
 vi.mock("@/services/oauth-registry", () => ({
+  assertSupportedOAuthScopes: async (scopes: string[]) => {
+    if (scopes.some((scope) => !["openid", "task:read"].includes(scope)))
+      throw new HTTPException(400, { message: "oauth_scope_not_active" })
+  },
   loadOAuthScopeRevision: async () => ({
     revision: 1,
     scopes: ["openid", "task:read"],
@@ -88,7 +92,7 @@ import {
   createOAuthResource,
   deleteOAuthResource,
   updateOAuthResource,
-} from "@/services/admin"
+} from "@/services/admin-oauth-resource"
 
 const headers = new Headers({
   cookie: "admin-session",

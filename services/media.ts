@@ -6,7 +6,9 @@ import {
   mediaAvatarBucketId,
   awsEndpointUrlS3,
 } from "@/utils/environment"
-import { fetcher } from "@/utils/fetcher"
+import axios from "@gorth-io/structure/cores/axios"
+import { createFetcher } from "@gorth-io/structure/modules/http"
+
 import {
   mediaReadyAssetSchema,
   mediaUploadSchema,
@@ -14,7 +16,8 @@ import {
 } from "@/schemas/media"
 import { createServiceError } from "@/services/helper"
 import { HTTPException } from "hono/http-exception"
-import axios from "@gorth-io/structure/cores/axios"
+
+const fetcher = createFetcher(axios.create({ withCredentials: false }))
 
 function configuration() {
   if (!mediaAvatarBucketId || !awsEndpointUrlS3 || !appUrl)

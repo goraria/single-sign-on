@@ -12,6 +12,10 @@ export function generateOAuthClientId() {
   return requestedClientId.getStore() ?? randomBytes(24).toString("base64url")
 }
 export function generateOAuthClientSecret() {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-  return Array.from({ length: 32 }, () => alphabet[randomInt(alphabet.length)]).join("")
+  const alphabet =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+  return Array.from(
+    { length: 32 },
+    () => alphabet[randomInt(alphabet.length)]
+  ).join("")
 }

@@ -28,7 +28,7 @@ function identifier(name) {
 async function fingerprint(name) {
   return (
     await client.query(
-      `SELECT count(*)::int count,md5(coalesce(string_agg(to_jsonb(t)::text,'' ORDER BY to_jsonb(t)::text),'')) fingerprint FROM public.${identifier(name)} t`,
+      `SELECT count(*)::int count,md5(coalesce(string_agg(to_jsonb(t)::text,'' ORDER BY to_jsonb(t)::text),'')) fingerprint FROM public.${identifier(name)} t`
     )
   ).rows[0]
 }
@@ -36,13 +36,13 @@ async function protectedSnapshot() {
   const columns = (
     await client.query(
       "SELECT table_schema,table_name,column_name,data_type,is_nullable,column_default FROM information_schema.columns WHERE table_schema NOT IN('pg_catalog','information_schema') AND NOT(table_schema='public' AND table_name=ANY($1)) ORDER BY table_schema,table_name,ordinal_position",
-      [changed],
+      [changed]
     )
   ).rows
   const tables = (
     await client.query(
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND NOT(table_name=ANY($1)) ORDER BY table_name",
-      [changed],
+      [changed]
     )
   ).rows
   const data = {}
@@ -54,12 +54,12 @@ try {
   await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ")
   await client.query("SET LOCAL lock_timeout='5s'")
   await client.query(
-    "SELECT pg_advisory_xact_lock(hashtext('sso-native-organization'))",
+    "SELECT pg_advisory_xact_lock(hashtext('sso-native-organization'))"
   )
   const before = await protectedSnapshot()
   const old = (
     await client.query(
-      "SELECT to_regclass('public.auth_team') IS NOT NULL AS old",
+      "SELECT to_regclass('public.auth_team') IS NOT NULL AS old"
     )
   ).rows[0].old
   const names = old
@@ -70,8 +70,8 @@ try {
   await client.query(
     await readFile(
       new URL("migrations/20261104-native-organization.sql", import.meta.url),
-      "utf8",
-    ),
+      "utf8"
+    )
   )
   const finalNames = ["team", "teamMember", "event_log", "invitation"]
   const after = []
@@ -87,10 +87,10 @@ try {
       migration: "native-organization",
       committed: applied,
       preservedRows: Object.fromEntries(
-        finalNames.map((name, i) => [name, after[i].count]),
+        finalNames.map((name, i) => [name, after[i].count])
       ),
       unrelatedSchemaAndDataPreserved: true,
-    }),
+    })
   )
 } catch (error) {
   await client.query("ROLLBACK")

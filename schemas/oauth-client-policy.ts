@@ -1,4 +1,5 @@
 import { HTTPException } from "hono/http-exception"
+import { isLoopbackUrl, isSafeOAuthHttpUrl } from "@/utils/url"
 
 interface OAuthClientEnvironment {
   requirePKCE?: boolean | null
@@ -22,6 +23,10 @@ export function assertOAuthClientEnvironment(input: OAuthClientEnvironment) {
       message: "machine_scopes_require_confidential_client",
     })
   const environment = input.environment ?? "production"
+  if (!["local", "production"].includes(environment))
+    throw new HTTPException(400, {
+      message: "oauth_client_environment_invalid",
+    })
   const urls = [
     input.homepageUrl,
     ...input.redirectUris,
@@ -29,11 +34,15 @@ export function assertOAuthClientEnvironment(input: OAuthClientEnvironment) {
     input.backchannelLogoutUri,
   ].filter((value): value is string => Boolean(value))
   for (const value of urls) {
-    const url = new URL(value)
-    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    let url: URL
+    try {
+      url = new URL(value)
+    } catch {
+      throw new HTTPException(400, { message: "oauth_client_uri_invalid" })
+    }
     if (
-      local !== (environment === "local") ||
-      (!local && url.protocol !== "https:")
+      !isSafeOAuthHttpUrl(url) ||
+      isLoopbackUrl(url) !== (environment === "local")
     )
       throw new HTTPException(400, {
         message: "oauth_client_environment_mismatch",

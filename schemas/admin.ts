@@ -1,5 +1,6 @@
 import { validate } from "@gorth-io/structure/cores/uuid"
 import z from "@gorth-io/structure/cores/zod"
+import { isSafeOAuthHttpUrl } from "@/utils/url"
 import { createInsertSchema, createUpdateSchema } from "drizzle-orm/zod"
 import { sql } from "drizzle-orm"
 
@@ -92,16 +93,12 @@ const adminHttpUrlSchema = z
   .string()
   .url()
   .refine((value) => {
-    const url = new URL(value)
-    return (
-      !url.username &&
-      !url.password &&
-      !value.includes("#") &&
-      (url.protocol === "https:" ||
-        (url.protocol === "http:" &&
-          ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
-    )
-  }, "Use HTTPS or a loopback development URL without credentials or fragments")
+    try {
+      return isSafeOAuthHttpUrl(new URL(value))
+    } catch {
+      return false
+    }
+  }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards")
 
 export const adminUrlListSchema = z.preprocess(
   splitStringList,
@@ -160,7 +157,10 @@ export const adminOptionalUrlSchema = z.preprocess(
 )
 
 const adminSsoApplicationSchema = z.object({
-  commerceApplication: z.enum(["marketplace", "restaurant"]).nullable().optional(),
+  commerceApplication: z
+    .enum(["marketplace", "restaurant"])
+    .nullable()
+    .optional(),
   clientId: z
     .string()
     .trim()
@@ -203,7 +203,9 @@ export const adminSsoApplicationPayloadSchema = adminSsoApplicationSchema
     responseTypes: adminResponseTypeListSchema.default(["code"]),
     public: z.boolean().default(false),
     requirePKCE: z.boolean().default(true),
-    tokenEndpointAuthMethod: oauthTokenEndpointAuthMethodSchema.default("client_secret_basic"),
+    tokenEndpointAuthMethod: oauthTokenEndpointAuthMethodSchema.default(
+      "client_secret_basic"
+    ),
     skipConsent: z.boolean().default(true),
     disabled: z.boolean().default(false),
   })
@@ -322,7 +324,14 @@ export const adminOAuthResourceListQuerySchema = z.object({
 })
 
 export const adminOAuthResourcePayloadSchema = z.object({
-  application: z.string().trim().min(1).max(64).regex(/^[a-z][a-z0-9-]*$/).nullable().optional(),
+  application: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z][a-z0-9-]*$/)
+    .nullable()
+    .optional(),
   identifier: z
     .string()
     .trim()
@@ -330,19 +339,11 @@ export const adminOAuthResourcePayloadSchema = z.object({
     .url()
     .refine((value) => {
       try {
-        const url = new URL(value)
-        return (
-          !value.includes("#") &&
-          !url.username &&
-          !url.password &&
-          (url.protocol === "https:" ||
-            (url.protocol === "http:" &&
-              ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
-        )
+        return isSafeOAuthHttpUrl(new URL(value))
       } catch {
         return false
       }
-    }, "Use HTTPS or a localhost development URL without credentials or fragments"),
+    }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards"),
   name: z.string().trim().min(1).max(255),
   accessTokenTtl: z.number().int().positive().max(2147483647).nullable(),
   refreshTokenTtl: z.number().int().positive().max(2147483647).nullable(),

@@ -1,5 +1,5 @@
 import { appUrl } from "@/utils/environment"
-import { parseHttpUrl, resolveOrigin } from "@/utils/client/formatter"
+import { parseHttpUrl, resolveOrigin } from "@/utils/url"
 import { validateOAuthRedirectPolicy } from "@/services/route"
 
 export async function resolveRedirect(value: string | null, ownOrigin: string) {

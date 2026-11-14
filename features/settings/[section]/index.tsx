@@ -14,7 +14,9 @@ import { ContentSection } from "@/components/preference/content-section"
 
 function SavedNotice({ visible }: { visible: boolean }) {
   return visible ? (
-    <p className="text-sm text-emerald-600">Preferences updated.</p>
+    <p className="text-sm text-muted-foreground">
+      Preview updated. Changes are not saved to your account.
+    </p>
   ) : null
 }
 
@@ -28,7 +30,7 @@ export function ProfileSettings() {
   return (
     <ContentSection
       title="Profile"
-      description="This is how others will see you on the site."
+      description="Profile form preview. Edit your saved profile in Security settings."
     >
       <form
         className="space-y-8"
@@ -113,7 +115,7 @@ export function AccountSettings() {
   return (
     <ContentSection
       title="Account"
-      description="Update your account settings. Set your preferred language and timezone."
+      description="Account form preview. These fields do not update your saved account."
     >
       <form
         className="space-y-8"

@@ -32,7 +32,11 @@ export async function getCommerceRegistration(
   )
   if (r.rows.length !== 1)
     throw createServiceError("commerce_registration_required", 403)
-  const application = resolveCommerceClientApplication(r.rows[0] as unknown as Parameters<typeof resolveCommerceClientApplication>[0])
+  const application = resolveCommerceClientApplication(
+    r.rows[0] as unknown as Parameters<
+      typeof resolveCommerceClientApplication
+    >[0]
+  )
   if (!application) throw createServiceError("commerce_client_required", 403)
   return application
 }

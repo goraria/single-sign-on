@@ -1,4 +1,7 @@
-import { discoveryIndexScopes, notificationPublishScopes } from "@/utils/oauth-service-scopes"
+import {
+  discoveryIndexScopes,
+  notificationPublishScopes,
+} from "@/database/seeds/oauth-service-scopes"
 
 export interface OAuthResourceSeed {
   identifier: string

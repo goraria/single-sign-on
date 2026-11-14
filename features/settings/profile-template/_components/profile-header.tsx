@@ -30,11 +30,22 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
   return (
     <div className="flex flex-col items-start gap-6 px-4 text-left lg:flex-row lg:items-end lg:justify-between">
       <div className="flex min-w-0 flex-col items-start gap-6 md:flex-row md:items-end">
-        <NavProfile user={{ name: profile.name, avatar: profile.avatar, email: profile.workEmail }} className="shrink-0" />
+        <NavProfile
+          user={{
+            name: profile.name,
+            avatar: profile.avatar,
+            email: profile.workEmail,
+          }}
+          className="shrink-0"
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{profile.name}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            {profile.name}
+          </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{profile.workEmail}</span>
+            <span className="font-semibold text-foreground">
+              {profile.workEmail}
+            </span>
             <span aria-hidden="true">•</span>
             <span>{profile.jobTitle}</span>
           </div>
@@ -78,10 +89,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
           <Mail data-icon="inline-start" />
           Email
         </Button>
-        <Button
-          nativeButton={false}
-          render={<Link href="/settings/profile" />}
-        >
+        <Button nativeButton={false} render={<Link href="/settings/profile" />}>
           <Pencil data-icon="inline-start" />
           Edit profile
         </Button>

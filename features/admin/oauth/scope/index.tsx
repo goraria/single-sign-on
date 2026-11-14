@@ -54,7 +54,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@gorth-io/primitive/default/dialog"
-import { oauthScopeNameSchema, oidcScopes } from "@/schemas/oauth-registry"
+import { oauthScopeNameSchema } from "@/schemas/oauth-registry"
+import { oidcScopes } from "@/utils/oauth"
 import { getOAuthScopeGroups } from "@/utils/client/oauth-scope-groups"
 import {
   useOAuthScopeRegistryQuery,

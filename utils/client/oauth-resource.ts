@@ -1,3 +1,4 @@
+import { oidcScopes } from "@/utils/oauth"
 import type {
   OAuthResource,
   OAuthResourcePayload,
@@ -40,12 +41,7 @@ export function toOAuthResourceFormState(
         (algorithm) => algorithm === resource?.signingAlgorithm
       ) ?? "",
     signingKeyId: resource?.signingKeyId ?? "",
-    allowedScopes: resource?.allowedScopes ?? [
-      "openid",
-      "profile",
-      "email",
-      "offline_access",
-    ],
+    allowedScopes: resource?.allowedScopes ?? [...oidcScopes],
     restrictScopes: resource ? resource.allowedScopes !== null : true,
     dpopBoundAccessTokensRequired:
       resource?.dpopBoundAccessTokensRequired ?? false,

@@ -8,7 +8,7 @@ import {
   organizationClient,
   usernameClient,
 } from "better-auth/client/plugins"
-import { adminAccessControl, adminRoles } from "@/lib/auth/client/access"
+import { adminAccessControl, adminRoles } from "@/lib/auth/access"
 
 const browserAuthOptions = {
   basePath: "/auth",

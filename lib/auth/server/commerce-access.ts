@@ -1,8 +1,5 @@
 import "server-only"
-import {
-  verifyAccessTokenRequest,
-  requestToResourceInput,
-} from "better-auth/oauth2"
+import { verifyAccessTokenRequest } from "better-auth/oauth2"
 import {
   APIError,
   createAuthEndpoint,
@@ -16,27 +13,18 @@ import {
   updateCommerceTeamRole,
 } from "@/services/commerce-access"
 import { commerceTeamRoleInput } from "@/schemas/commerce-access"
+import {
+  accessTokenAlgorithms,
+  requireServerBearerInput,
+} from "@/lib/auth/server/bearer"
 export async function requireCommerceUser(request: Request, mutation = false) {
-  if (
-    request.headers.has("cookie") ||
-    request.headers.has("origin") ||
-    request.headers.has("sec-fetch-site")
-  )
-    throw createServiceError("server_request_required", 403)
-  const input = requestToResourceInput(request),
+  const input = requireServerBearerInput(request, "server_request_required"),
     resource = request.headers.get("x-oauth-resource")
-  if (
-    !input.authorizationHeader ||
-    !/^Bearer [^\s]+$/i.test(input.authorizationHeader)
-  )
-    throw createServiceError("unauthorized", 401)
   if (!betterAuthUrl || !resource)
     throw createServiceError("commerce_resource_required", 400)
   const clientIdHeader = request.headers.get("x-oauth-client-id")
-  if (!clientIdHeader)
-    throw createServiceError("commerce_client_required", 403)
+  if (!clientIdHeader) throw createServiceError("commerce_client_required", 403)
   const application = await getCommerceRegistration(resource, clientIdHeader)
-  input.authorizationHeader = "Bearer " + input.authorizationHeader.slice(7)
   const claims = await verifyAccessTokenRequest(input, {
     jwksUrl: new URL("/auth/jwks", betterAuthUrl).href,
     requiredScopes: [application + (mutation ? ":write" : ":read")],
@@ -44,7 +32,7 @@ export async function requireCommerceUser(request: Request, mutation = false) {
       issuer: new URL("/auth", betterAuthUrl).href,
       audience: resource,
       typ: "at+jwt",
-      algorithms: ["RS256", "ES256", "EdDSA"],
+      algorithms: accessTokenAlgorithms,
       requiredClaims: ["sub", "iat", "exp", "iss", "aud"],
       maxTokenAge: 600,
       clockTolerance: 0,

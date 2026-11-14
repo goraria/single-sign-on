@@ -6,7 +6,7 @@ import { oauthProvider } from "@better-auth/oauth-provider"
 vi.mock("server-only", () => ({}))
 it("registers, disables and rotates a confidential client with native Better Auth only", async () => {
   const now = new Date(),
-    db: Record<string, any[]> = {
+    db: Record<string, Record<string, unknown>[]> = {
       user: [],
       account: [],
       session: [],

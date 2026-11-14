@@ -8,7 +8,7 @@ import { getOrganizationOperation } from "@/schemas/commerce-organization"
 const mocks = vi.hoisted(() => ({
   execute: vi.fn(),
   verify: vi.fn(),
-  auth: null as any,
+  auth: null as unknown as ReturnType<typeof createOrganizationFixture>,
 }))
 vi.mock("server-only", () => ({}))
 vi.mock("@/database", () => ({ database: { execute: mocks.execute } }))
@@ -32,7 +32,7 @@ const owner = "10000000-0000-4000-8000-000000000001",
   outsider = "10000000-0000-4000-8000-000000000002",
   sid = "20000000-0000-4000-8000-000000000001",
   org = "30000000-0000-4000-8000-000000000001"
-let db: Record<string, any[]>
+let db: Record<string, Record<string, unknown>[]>
 beforeEach(() => {
   const now = new Date()
   db = {
@@ -71,26 +71,12 @@ beforeEach(() => {
     teamMember: [],
     invitation: [],
   }
-  mocks.auth = betterAuth({
-    secret: "organization-test-only-secret-at-least-32-characters",
-    baseURL: "https://sso.example.test",
-    database: memoryAdapter(db),
-    user: {
-      additionalFields: { status: { type: "string", defaultValue: "active" } },
-    },
-    plugins: [
-      organization({ teams: { enabled: true } }),
-      commerceOrganization(),
-    ],
-    advanced: { database: { generateId: "uuid" } },
-    logger: { disabled: true },
-  })
+  mocks.auth = createOrganizationFixture(db)
   mocks.verify.mockReset().mockResolvedValue({
     subject: owner,
     resource: "https://commerce.test",
     sessionId: sid,
   })
-  mocks.auth.api.oauth2UserInfo = vi.fn(async () => ({ sub: owner }))
   mocks.execute.mockReset().mockImplementation(async () => ({
     rows: [{ token: "private-native-session-token", id: owner }],
   }))
@@ -245,3 +231,27 @@ it("projects team member names after native team access checks without exposing 
   ])
   expect(JSON.stringify(result)).not.toContain("private-native-session-token")
 })
+
+function createOrganizationFixture(
+  database: Record<string, Record<string, unknown>[]>
+) {
+  const auth = betterAuth({
+    secret: "organization-test-only-secret-at-least-32-characters",
+    baseURL: "https://sso.example.test",
+    database: memoryAdapter(database),
+    user: {
+      additionalFields: { status: { type: "string", defaultValue: "active" } },
+    },
+    plugins: [
+      organization({ teams: { enabled: true } }),
+      commerceOrganization(),
+    ],
+    advanced: { database: { generateId: "uuid" } },
+    logger: { disabled: true },
+  })
+  return Object.assign(auth, {
+    api: Object.assign(auth.api, {
+      oauth2UserInfo: vi.fn(async () => ({ sub: owner })),
+    }),
+  })
+}

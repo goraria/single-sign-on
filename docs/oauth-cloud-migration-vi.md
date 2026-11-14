@@ -1,5 +1,10 @@
 # Kết quả migration OAuth trên cloud — 27/10/2026
 
+> Đây là biên bản lịch sử, không phải cấu hình hiện tại. Script migration/tạo hậu
+> tố local đã được gỡ sau khi hoàn tất. Client ID, URI, environment, scope và
+> resource link hiện tại lấy từ DB, quản lý qua giao diện/API native Better Auth.
+> Các ID/cổng trong bảng dưới không phải allowlist runtime.
+
 Đã chạy `pnpm exec drizzle-kit push` vào DB cloud cấu hình của SSO. Dry run trước
 khi chạy chỉ có bảng catalog và FK mới. Sau push, Drizzle trả `no_changes`.
 

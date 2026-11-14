@@ -1,6 +1,9 @@
 import { expect, it } from "vitest"
 import { countVisibleScopes } from "@/utils/client/oauth-scope-layout"
-import { adminOAuthResourceListQuerySchema, adminSsoApplicationListQuerySchema } from "@/schemas/admin"
+import {
+  adminOAuthResourceListQuerySchema,
+  adminSsoApplicationListQuerySchema,
+} from "@/schemas/admin"
 
 it("fits as many complete scopes as possible while reserving the overflow badge", () => {
   const scopes = [50, 50, 50, 50, 50]
@@ -20,10 +23,19 @@ it("shows only a counter when the first scope cannot fit and all scopes when no 
   expect(countVisibleScopes(0, [50], [28], 4)).toBe(0)
 })
 
-it.each([adminOAuthResourceListQuerySchema, adminSsoApplicationListQuerySchema])(
+it.each([
+  adminOAuthResourceListQuerySchema,
+  adminSsoApplicationListQuerySchema,
+])(
   "defaults OAuth lists to newest edits while preserving explicit sorting",
   (schema) => {
-    expect(schema.parse({})).toMatchObject({ sortBy: "updatedAt", sortOrder: "desc" })
-    expect(schema.parse({ sortBy: "name", sortOrder: "asc" })).toMatchObject({ sortBy: "name", sortOrder: "asc" })
+    expect(schema.parse({})).toMatchObject({
+      sortBy: "updatedAt",
+      sortOrder: "desc",
+    })
+    expect(schema.parse({ sortBy: "name", sortOrder: "asc" })).toMatchObject({
+      sortBy: "name",
+      sortOrder: "asc",
+    })
   }
 )

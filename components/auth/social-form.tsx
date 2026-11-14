@@ -12,7 +12,7 @@ import {
   buildOAuthAuthorizePath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/temp"
+} from "@/utils/client/oauth-client"
 import { Button } from "@gorth-io/primitive/custom/button"
 
 export function SocialForm({

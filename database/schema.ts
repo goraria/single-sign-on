@@ -50,20 +50,17 @@ export const oauthApplicationType = pgEnum("oauth_application_type_enum", [
 
 export const auditOutcome = pgEnum("audit_outcome_enum", ["success", "failure"])
 
-export const eventLogType = pgEnum(
-  "event_log_type_enum",
-  [
-    "sign_up",
-    "sign_in",
-    "sign_out",
-    "password_change",
-    "password_reset",
-    "email_verified",
-    "mfa_challenge",
-    "account_linked",
-    "account_unlinked",
-  ]
-)
+export const eventLogType = pgEnum("event_log_type_enum", [
+  "sign_up",
+  "sign_in",
+  "sign_out",
+  "password_change",
+  "password_reset",
+  "email_verified",
+  "mfa_challenge",
+  "account_linked",
+  "account_unlinked",
+])
 
 export const user = pgTable(
   "user",

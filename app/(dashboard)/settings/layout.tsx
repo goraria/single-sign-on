@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { redirect } from "next/navigation"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import { DashboardShell } from "@/layouts/dashboard-shell"
 import { SettingsContent } from "@/components/preference/settings-content"
 

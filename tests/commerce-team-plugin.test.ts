@@ -15,12 +15,12 @@ vi.mock("@/services/commerce-access", () => ({
 vi.mock("@/services/helper", async () => {
   const { HTTPException } = await import("hono/http-exception")
   return {
-    createServiceError: (message: string, status: any) =>
+    createServiceError: (message: string, status: HTTPException["status"]) =>
       new HTTPException(status, { message }),
   }
 })
 import { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
-const data: Record<string, any[]> = {
+const data: Record<string, unknown[]> = {
   user: [],
   session: [],
   account: [],
@@ -75,8 +75,8 @@ function request(authenticated = true, p: Record<string, unknown> = body) {
           ...(authenticated ? { Cookie: cookie } : {}),
         },
         body: JSON.stringify(p),
-      },
-    ),
+      }
+    )
   )
 }
 it("native session middleware denies anonymous callers before the service", async () => {
@@ -85,7 +85,7 @@ it("native session middleware denies anonymous callers before the service", asyn
 })
 it("native plugin dispatch returns business permission denial as 403", async () => {
   update.mockRejectedValue(
-    new HTTPException(403, { message: "org_admin_required" }),
+    new HTTPException(403, { message: "org_admin_required" })
   )
   expect((await request()).status).toBe(403)
 })

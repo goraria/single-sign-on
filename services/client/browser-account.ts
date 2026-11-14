@@ -1,8 +1,8 @@
 "use client"
 
 import { auth } from "@/lib/auth/client"
-import { caller } from "@/utils/caller"
-import { parseHttpUrl } from "@/utils/client/formatter"
+import { caller } from "@gorth-io/primitive/utils/caller"
+import { isLoopbackUrl, parseHttpUrl } from "@/utils/url"
 import type { BrowserAccount } from "@/schemas/browser-account"
 import type { OAuthTimeout } from "@/lib/auth/client/timeout"
 
@@ -75,8 +75,7 @@ export async function continueAccountSelection(oauthQuery: string) {
     !target ||
     target.username ||
     target.password ||
-    (target.protocol !== "https:" &&
-      !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname))
+    (target.protocol !== "https:" && !isLoopbackUrl(target))
   )
     throw new Error("Invalid authorization redirect")
   window.location.assign(target.href)

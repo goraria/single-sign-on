@@ -23,7 +23,7 @@ import {
   getOAuthResourceService,
   toOAuthResourceFormState,
   toOAuthResourcePayload,
-} from "@/utils/client/oauth"
+} from "@/utils/client/oauth-resource"
 
 function resource(application = "shared-discovery-engine"): OAuthResource {
   const seed = oauthResourceSeeds.find(
@@ -121,7 +121,12 @@ it("uses matching dropdown trigger sizes and removes page headers and the old fo
   expect(
     existsSync(new URL("components/admin/application-form.tsx", root))
   ).toBe(false)
-  const form = readFileSync(new URL("components/auth/oauth.tsx", root), "utf8")
+  const form = [
+    "components/admin/oauth-client-form.tsx",
+    "components/admin/oauth-resource-form.tsx",
+  ]
+    .map((path) => readFileSync(new URL(path, root), "utf8"))
+    .join("\n")
   expect(form).toContain("export function ApplicationForm")
   expect(form).toContain("export function OAuthResourceForm")
   expect(form).not.toContain("<h1")

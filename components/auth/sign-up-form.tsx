@@ -25,7 +25,7 @@ import {
   buildLegacyDisabledPath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/temp"
+} from "@/utils/client/oauth-client"
 import { Button } from "@gorth-io/primitive/custom/button"
 import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
 import { Label } from "@gorth-io/primitive/default/label"

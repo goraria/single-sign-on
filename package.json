@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
+    "prettier": "prettier . --write",
     "pull": "ncu -u -x eslint,typescript,bun --dep prod,dev,optional,peer,packageManager",
     "dev": "next dev --port 3000",
     "build": "next build",

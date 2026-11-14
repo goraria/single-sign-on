@@ -65,10 +65,7 @@ export function FileListView({ files }: { files: FileManagerFile[] }) {
                 </div>
               </TableCell>
               <TableCell className="hidden md:table-cell">
-                <NavIdentity
-                  user={{ name: file.owner }}
-                  description={null}
-                />
+                <NavIdentity user={{ name: file.owner }} description={null} />
               </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">
                 {file.modifiedAt}

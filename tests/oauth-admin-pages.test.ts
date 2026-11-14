@@ -6,9 +6,15 @@ const state = vi.hoisted(() => ({
     throw new Error(`redirect:${path}`)
   }),
 }))
-vi.mock("@/services/client/auth", () => ({ getSession: state.getSession }))
+vi.mock("@/services/session", () => ({ getSession: state.getSession }))
 vi.mock("next/navigation", () => ({ redirect: state.redirect }))
-vi.mock("@/components/auth/oauth", () => ({
+vi.mock("@/components/admin/oauth-client-form", () => ({
+  ApplicationForm: () => null,
+  ApplicationEditor: () => null,
+  OAuthResourceForm: () => null,
+  OAuthResourceEditor: () => null,
+}))
+vi.mock("@/components/admin/oauth-resource-form", () => ({
   ApplicationForm: () => null,
   ApplicationEditor: () => null,
   OAuthResourceForm: () => null,

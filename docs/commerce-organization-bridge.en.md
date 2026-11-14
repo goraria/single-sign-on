@@ -9,6 +9,7 @@ The operation allowlist covers organization list/create/update/leave; team list/
 Organization owner/admin can read every branch roster without assignment. A team manager remains an organization member and cannot create teams, invite or remove organization members. The team-role extension permits only lower roles within the manager's own team, excluding self-escalation and manager assignment/replacement. Team-role changes have a transactional audit entry; additional business audit coverage for every native operation is not claimed.
 
 The initial confidential Media registration is a disabled draft. The admin credential action:
+
 - Requires an authenticated authorized admin, CSRF protection and a managed confidential client.
 - Uses native rotateClientSecret for an initialized client.
 - Serializes draft initialization, registers through native adminCreateOAuthClient with the persisted resources/scopes, keeps the result disabled and deletes the unused draft. Failed setup attempts compensate the new registration and release the claim.

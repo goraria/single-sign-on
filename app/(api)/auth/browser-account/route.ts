@@ -7,7 +7,8 @@ import {
   getBrowserAccountSessions,
 } from "@/services/browser-account-route"
 import { appUrl } from "@/utils/environment"
-import { requireUrl, withResponseCookies } from "@/utils/client/formatter"
+import { withResponseCookies } from "@/utils/client/formatter"
+import { requireUrl } from "@/utils/url"
 
 export const runtime = "nodejs"
 const headers = {

@@ -8,8 +8,7 @@ import {
 import { signJWT, type JwtOptions } from "better-auth/plugins/jwt"
 import { getSsoMediaRegistration } from "@/services/media-registration"
 import { getUserProfileClaims } from "@/services/user"
-
-export const ssoMediaClientId = "gorth-single-sign-on"
+import { ssoMediaClientId } from "@/utils/oauth"
 
 // No HTTP endpoint: only the SSO server may delegate its verified session.
 // Uses Better Auth's persisted, encrypted JWKS and current key rotation policy.

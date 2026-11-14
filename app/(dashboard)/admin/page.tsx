@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import Dashboard from "@/features/admin-dashboards/default"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import { isAdminRole } from "@/utils/client/formatter"
 
 export const metadata = { title: "Default" }

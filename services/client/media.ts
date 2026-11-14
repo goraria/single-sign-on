@@ -2,7 +2,11 @@
 
 /* eslint-disable react-hooks/rules-of-hooks -- This module builds a caller service definition; it does not execute a React hook during module evaluation. */
 
-import { caller, createMutationService, useMutation } from "@/utils/caller"
+import {
+  caller,
+  createMutationService,
+  useMutation,
+} from "@gorth-io/primitive/utils/caller"
 import { avatarUploadTicketSchema } from "@/schemas/media"
 
 const allowedImageTypes = new Set([

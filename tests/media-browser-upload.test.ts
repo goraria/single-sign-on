@@ -6,7 +6,7 @@ const ticket = {
   uploadUrl: "https://neon.example/file?signature=capability",
   contentType: "image/png",
 }
-vi.mock("@/utils/caller", () => ({
+vi.mock("@gorth-io/primitive/utils/caller", () => ({
   caller: state.caller,
   useMutation: (definition: unknown) => definition,
   createMutationService:

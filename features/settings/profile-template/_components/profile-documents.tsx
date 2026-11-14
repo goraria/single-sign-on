@@ -1,4 +1,8 @@
-import { Download, FileText, LockKeyhole } from "@gorth-io/primitive/cores/lucide"
+import {
+  Download,
+  FileText,
+  LockKeyhole,
+} from "@gorth-io/primitive/cores/lucide"
 
 import { Badge } from "@gorth-io/primitive/custom/badge"
 import { Button } from "@gorth-io/primitive/custom/button"

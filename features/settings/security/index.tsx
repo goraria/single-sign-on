@@ -216,11 +216,13 @@ function ProfileCard() {
             <form.Field name="image">
               {(field) => (
                 <div className="flex flex-col items-center gap-4 sm:flex-row">
-                  <NavProfile user={{
-                    name: account?.name ?? account?.email ?? "User",
-                    email: account?.email,
-                    avatar: field.state.value,
-                  }} />
+                  <NavProfile
+                    user={{
+                      name: account?.name ?? account?.email ?? "User",
+                      email: account?.email,
+                      avatar: field.state.value,
+                    }}
+                  />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <Input
                       readOnly
@@ -398,13 +400,17 @@ function ProfileCard() {
                               field.handleChange(value as DisplayNameFormat)
                             }
                           >
-                            <SelectTrigger id={field.name} size="default" className="w-full">
+                            <SelectTrigger
+                              id={field.name}
+                              size="default"
+                              className="w-full"
+                            >
                               <SelectValue>
                                 {hasFullName
                                   ? formatDisplayName(
-                                    field.state.value,
-                                    values
-                                  ) || usernameLabel
+                                      field.state.value,
+                                      values
+                                    ) || usernameLabel
                                   : lockedDisplayName}
                               </SelectValue>
                             </SelectTrigger>
@@ -472,7 +478,7 @@ function ProfileCard() {
                     state.isDirty,
                     state.isSubmitting,
                     accountProfileSchema.safeParse(state.values).success &&
-                    state.canSubmit,
+                      state.canSubmit,
                   ] as const
                 }
               >

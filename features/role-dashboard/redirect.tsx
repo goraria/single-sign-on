@@ -1,4 +1,4 @@
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import { getDashboardPath } from "@/utils/dashboard"
 import { DashboardNavigation } from "@/features/role-dashboard/navigation"
 

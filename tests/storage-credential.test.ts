@@ -46,11 +46,14 @@ beforeEach(() => {
 let authority: ReturnType<typeof createFixture> | undefined
 async function fixture() {
   const instance = await (authority ??= createFixture())
-  vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
-    if (String(input).includes("/auth/jwks"))
-      return Response.json(await instance.server.api.getJwks())
-    return nativeFetch(input, init)
-  })
+  vi.stubGlobal(
+    "fetch",
+    async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).includes("/auth/jwks"))
+        return Response.json(await instance.server.api.getJwks())
+      return nativeFetch(input, init)
+    }
+  )
   return instance
 }
 async function createFixture() {
@@ -143,7 +146,9 @@ async function createFixture() {
         method: "POST",
         headers: {
           "content-type": "application/x-www-form-urlencoded",
-          authorization: "Basic " + Buffer.from(`${client.client_id}:${secret}`).toString("base64"),
+          authorization:
+            "Basic " +
+            Buffer.from(`${client.client_id}:${secret}`).toString("base64"),
         },
         body: new URLSearchParams({
           grant_type: "client_credentials",

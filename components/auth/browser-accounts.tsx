@@ -11,7 +11,7 @@ import { Separator } from "@gorth-io/primitive/default/separator"
 import type { BrowserAccount } from "@/schemas/browser-account"
 import { resolveInternalPath } from "@/utils/client/formatter"
 import { defaultAuthRedirect } from "@/utils/constant"
-import { hasOAuthQuery } from "@/utils/client/temp"
+import { hasOAuthQuery } from "@/utils/client/oauth-client"
 import {
   changeBrowserAccount,
   continueAccountSelection,

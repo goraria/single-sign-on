@@ -1,6 +1,6 @@
 # Quản trị OAuth bằng DB
 
-Better Auth và OAuth Provider giữ nguyên phiên bản 1.7.13. URL/policy client,
+Better Auth và OAuth Provider dùng phiên bản 1.7.21. URL/policy client,
 resource và liên kết client–resource dùng các bảng hiện có. Bảng mới
 `oauth_scope_revision` chỉ lưu những phiên bản catalog scope đã xuất bản.
 
@@ -9,22 +9,10 @@ Xem kết quả và client ID local tại [biên bản migration](oauth-cloud-mi
 
 ## Triển khai lần đầu
 
-Nếu cần lặp lại thao tác quản trị cloud, dùng script lấy cấu hình thực tế trong DB,
-không lấy seed làm nguồn cập nhật policy:
-
-```sh
-pnpm exec drizzle-kit push --explain --output=json
-pnpm exec drizzle-kit push
-node database/migrate-oauth-administration.mjs
-node database/migrate-oauth-administration.mjs --apply
-```
-
-Lệnh `node` không có `--apply` sẽ kiểm tra và rollback toàn bộ. Script chỉ tiếp nhận
-client hệ thống chưa có chủ sở hữu người dùng; chỉ tách public client có PKCE,
-không clone secret. Client confidential hoặc cấu hình xung đột cần review riêng.
-Audit ghi nhận thao tác bằng `actorType=database-operator`, không giả danh master.
-Lệnh dùng bộ nạp env hiện có, không in credentials. Chạy lại sau khi hoàn tất không
-tạo thêm client, không sửa lại policy và không khôi phục liên kết đã bị gỡ.
+Migration tiếp nhận/tách client cũ đã hoàn tất; script tự tạo hậu tố `-local` và
+manifest sửa link local đã được gỡ. Không chạy lại migration để đồng bộ registry.
+Tạo/sửa client và resource link qua giao diện quản trị/API native Better Auth;
+client ID và port không mang ý nghĩa phân quyền hay môi trường.
 
 1. Sao lưu và kiểm tra DB đích. Chạy migration bổ sung trước khi deploy code:
 
@@ -61,6 +49,13 @@ desktop/website cũ sẽ yêu cầu review nếu bản ghi thực tế khác man
 - Tạo ứng dụng ở `/admin/oauth/client/create`; chọn Local hoặc Production.
 - Điền homepage, callback chính xác, URL sau logout và backchannel logout.
   Production chỉ dùng HTTPS; Local dùng địa chỉ loopback. Không trộn môi trường.
+- `metadata.environment` trong DB là nguồn môi trường; không suy luận từ tên/ID.
+  HTTP chỉ được phép với `localhost`, IPv4 `127.0.0.0/8` hoặc IPv6 `::1`.
+  Không giới hạn danh sách cổng/path: callback và logout vẫn phải khớp URI đã
+  đăng ký cho đúng client. Không wildcard, fragment, userinfo hoặc HTTP bên ngoài.
+- Chỉ phiên admin/master được tạo/sửa client local. Policy áp dụng cả gateway và
+  API native; cập nhật từng trường vẫn được kiểm tra cùng dữ liệu hiện tại trong DB.
+  Dynamic/unauthenticated registration bị tắt. Không thêm env cho policy này.
 - Confidential client nhận secret một lần sau khi tạo; lưu vào secret manager
   trước khi chuyển trang. List/Get không trả secret.
 - Public client dùng PKCE và `token_endpoint_auth_method=none`.

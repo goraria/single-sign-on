@@ -1,3 +1,5 @@
+import { isSafeOAuthHttpUrl } from "@/utils/url"
+
 // Called only after Better Auth verifies the provider-signed OAuth query.
 export function oauthTimeoutResult(
   query: URLSearchParams,
@@ -35,17 +37,7 @@ export function oauthTimeoutResult(
   )
     throw new Error("invalid_oauth_query")
   const url = new URL(redirect)
-  if (
-    url.username ||
-    url.password ||
-    url.hash ||
-    (url.protocol !== "https:" &&
-      !(
-        url.protocol === "http:" &&
-        ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
-      ))
-  )
-    throw new Error("invalid_redirect")
+  if (!isSafeOAuthHttpUrl(url)) throw new Error("invalid_redirect")
   // Current desktop callbacks use loopback HTTP, websites use HTTPS (or local HTTP).
   // Exact client registration, not a user-provided origin, authorizes this target.
   url.searchParams.delete("code")

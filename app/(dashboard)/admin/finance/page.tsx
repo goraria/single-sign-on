@@ -1,6 +1,6 @@
 import Dashboard from "@/features/admin-dashboards/finance"
 import { isAdminRole } from "@/utils/client/formatter"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import { redirect } from "next/navigation"
 
 export default async function Page() {

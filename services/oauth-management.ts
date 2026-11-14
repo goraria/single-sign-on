@@ -2,7 +2,7 @@ import "server-only"
 import { eq } from "drizzle-orm"
 import { database } from "@/database"
 import { oauthClient, user } from "@/database/schema"
-import { oauthManagementReference } from "@/utils/oauth-management"
+import { oauthManagementReference } from "@/utils/oauth"
 import { checkSsoApplicationExists } from "@/services/helper"
 
 export async function getOAuthAdministratorRole(userId: string | undefined) {

@@ -12,7 +12,10 @@ import {
 } from "better-auth/plugins"
 import { waitUntil } from "@vercel/functions"
 import { oauthProvider } from "@better-auth/oauth-provider"
-import { generateOAuthClientId, generateOAuthClientSecret } from "@/utils/oauth-client-credentials"
+import {
+  generateOAuthClientId,
+  generateOAuthClientSecret,
+} from "@/utils/oauth-client-credentials"
 import { sso } from "@better-auth/sso"
 import { dash } from "@better-auth/infra"
 import {
@@ -36,18 +39,18 @@ import {
 } from "@/services/oauth-client"
 import { getUserProfileClaims } from "@/services/user"
 import { sendVerificationOtpEmail } from "@/lib/email/mailer"
-import { adminAccessControl, adminRoles } from "@/lib/auth/server/access"
+import { adminAccessControl, adminRoles } from "@/lib/auth/access"
 import { mediaAccess } from "@/lib/auth/server/media-access"
 import { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
 import { commerceOrganization } from "@/lib/auth/server/commerce-organization"
 import { adminAudit } from "@/lib/auth/server/admin-audit"
 import { loadOAuthScopeRevision } from "@/services/oauth-registry"
-import { oauthManagementReference } from "@/utils/oauth-management"
+import { oauthManagementReference } from "@/utils/oauth"
 import { getOAuthAdministratorRole } from "@/services/oauth-management"
-import { oidcScopes } from "@/schemas/oauth-registry"
+import { oidcScopes } from "@/utils/oauth"
 import { onceAsync } from "@/utils/server/once"
-import { allowLocalAppRedirect } from "@/utils/oauth-local-redirect"
-import { basicClientRegistration } from "@/utils/oauth-client-authentication"
+import { allowLocalAppRedirect } from "@/utils/url"
+import { createOAuthClientRegistrationPolicy } from "@/utils/oauth-client-authentication"
 
 const gorthAppClaim = "https://gorth-auth.vercel.app/claims/app"
 const accessTokenExpiresIn = 60 * 10
@@ -122,7 +125,11 @@ async function getGorthUserInfoClaims(
 
 export function createAuth(scopes: string[]) {
   const auth = betterAuth({
-    hooks: { before: basicClientRegistration },
+    hooks: {
+      before: createOAuthClientRegistrationPolicy({
+        getAdministratorRole: getOAuthAdministratorRole,
+      }),
+    },
     basePath: "/auth",
     baseURL: betterAuthUrl,
     // Better Auth reads BETTER_AUTH_SECRET directly. Keep its existing value;
@@ -131,7 +138,9 @@ export function createAuth(scopes: string[]) {
     // Initialization has no request and must not query the DB during a build.
     // Real requests still validate against the registered OAuth client origins.
     trustedOrigins: (request) =>
-      request ? getOAuthClientOrigins(getCorsOrigins()) : getCorsOrigins(),
+      request
+        ? getOAuthClientOrigins(getCorsOrigins(), request)
+        : getCorsOrigins(),
     plugins: [
       multiSession(),
       username({
@@ -154,6 +163,8 @@ export function createAuth(scopes: string[]) {
         generateClientId: generateOAuthClientId,
         generateClientSecret: generateOAuthClientSecret,
         allowInsecureRedirectUri: allowLocalAppRedirect,
+        allowDynamicClientRegistration: false,
+        allowUnauthenticatedClientRegistration: false,
         loginPage: "/auth/sign-in",
         consentPage: "/auth/consent",
         selectAccount: {

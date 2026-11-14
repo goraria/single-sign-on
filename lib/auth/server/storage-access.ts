@@ -1,11 +1,13 @@
 import "server-only"
-import {
-  verifyAccessTokenRequest,
-  requestToResourceInput,
-} from "better-auth/oauth2"
+import { verifyAccessTokenRequest } from "better-auth/oauth2"
 import { betterAuthUrl, isProduction } from "@/utils/environment"
 import { createServiceError } from "@/services/helper"
 import { authorizeStorageClient } from "@/services/storage-credential"
+import { isLoopbackUrl } from "@/utils/url"
+import {
+  accessTokenAlgorithms,
+  requireServerBearerInput,
+} from "@/lib/auth/server/bearer"
 
 export function storageCredentialAudience() {
   if (!betterAuthUrl) throw createServiceError("auth_not_configured", 503)
@@ -18,9 +20,7 @@ export function storageCredentialAudience() {
     origin.pathname !== "/" ||
     !(
       origin.protocol === "https:" ||
-      (!isProduction &&
-        origin.protocol === "http:" &&
-        ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname))
+      (!isProduction && origin.protocol === "http:" && isLoopbackUrl(origin))
     )
   ) {
     throw createServiceError("invalid_auth_configuration", 503)
@@ -31,20 +31,7 @@ export function storageCredentialAudience() {
 export function requireMediaStorageClient() {
   return async (request: Request) => {
     // This endpoint is not a browser API, even for an administrator's session.
-    if (
-      request.headers.has("cookie") ||
-      request.headers.has("origin") ||
-      request.headers.has("sec-fetch-site")
-    )
-      throw createServiceError("forbidden_browser_request", 403)
-    const input = requestToResourceInput(request)
-    if (
-      !input.authorizationHeader ||
-      !/^Bearer [^\s]+$/i.test(input.authorizationHeader)
-    ) {
-      throw createServiceError("unauthorized", 401)
-    }
-    input.authorizationHeader = "Bearer " + input.authorizationHeader.slice(7)
+    const input = requireServerBearerInput(request, "forbidden_browser_request")
     const audience = storageCredentialAudience()
     const claims = await verifyAccessTokenRequest(input, {
       jwksUrl: new URL("/auth/jwks", audience).href,
@@ -53,7 +40,7 @@ export function requireMediaStorageClient() {
         issuer: new URL("/auth", audience).href,
         audience,
         typ: "at+jwt",
-        algorithms: ["RS256", "ES256", "EdDSA"],
+        algorithms: accessTokenAlgorithms,
         requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp"],
         maxTokenAge: 120,
         clockTolerance: 0,

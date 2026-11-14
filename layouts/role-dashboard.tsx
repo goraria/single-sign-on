@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { redirect } from "next/navigation"
 import { DashboardShell } from "@/layouts/dashboard-shell"
-import { getSession } from "@/services/client/auth"
+import { getSession } from "@/services/session"
 import {
   canAccessDashboard,
   getDashboardPath,

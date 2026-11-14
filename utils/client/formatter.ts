@@ -1,3 +1,4 @@
+import { parseHttpUrl } from "@/utils/url"
 import type { BetterAuthUser, SsoUser } from "@/utils/client/interface"
 import type { AuthUser } from "@/hooks/use-auth"
 
@@ -184,37 +185,6 @@ export function getAccountProfileDefaults(
     email: account?.email ?? "",
     image: account?.image ?? "",
   }
-}
-
-export function parseHttpUrl(
-  value: string | null | undefined,
-  base?: string | URL
-) {
-  if (!value) return null
-
-  try {
-    const target = base ? new URL(value, base) : new URL(value)
-    return ["http:", "https:"].includes(target.protocol) ? target : null
-  } catch {
-    return null
-  }
-}
-
-export function normalizeOrigin(value: string) {
-  return parseHttpUrl(value)?.origin ?? null
-}
-
-export function requireUrl(value: string | null | undefined, name: string) {
-  const target = parseHttpUrl(value)
-  if (!target) throw new Error(`Missing or invalid ${name}`)
-  return target
-}
-
-export function resolveOrigin(
-  value: string | null | undefined,
-  fallback: string
-) {
-  return parseHttpUrl(value)?.origin ?? new URL(fallback).origin
 }
 
 export function getForwardedOrigin(request: Request, fallback: string) {

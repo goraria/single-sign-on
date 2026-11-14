@@ -7,7 +7,8 @@ import {
   checkSsoApplicationExists,
   createServiceError,
 } from "@/services/helper"
-import { oauthManagementReference } from "@/utils/oauth-management"
+import { oauthManagementReference } from "@/utils/oauth"
+import { getOAuthMetadata } from "@/utils/oauth"
 import { adminResponseTypeListSchema } from "@/schemas/admin"
 
 export async function rotateSsoApplicationCredential(
@@ -15,11 +16,13 @@ export async function rotateSsoApplicationCredential(
   headers: Headers
 ) {
   const current = await checkSsoApplicationExists(id)
+  const metadata = getOAuthMetadata(current.metadata)
   const replacingPost = current.tokenEndpointAuthMethod === "client_secret_post"
   if (
     current.referenceId !== oauthManagementReference ||
     current.public ||
-    (!replacingPost && current.tokenEndpointAuthMethod !== "client_secret_basic")
+    (!replacingPost &&
+      current.tokenEndpointAuthMethod !== "client_secret_basic")
   )
     throw createServiceError("managed_confidential_client_required", 403)
   const auth = await getAuth()
@@ -47,14 +50,16 @@ export async function rotateSsoApplicationCredential(
   if (!replacingPost && !current.disabled)
     throw createServiceError("disable_unprovisioned_client_first", 409)
   if (
-    !replacingPost && ((current.clientId !== "gorth-media-storage" &&
-      !(current.metadata && typeof current.metadata === "object" &&
-        (current.metadata as Record<string, unknown>).registryDraft === true)) ||
-    current.grantTypes?.length !== 1 ||
-    current.grantTypes[0] !== "client_credentials")
+    !replacingPost &&
+    ((current.clientId !== "gorth-media-storage" &&
+      metadata.registryDraft !== true) ||
+      current.grantTypes?.length !== 1 ||
+      current.grantTypes[0] !== "client_credentials")
   )
     throw createServiceError("native_machine_registration_draft_required", 409)
-  const responseTypes = adminResponseTypeListSchema.safeParse(current.responseTypes ?? [])
+  const responseTypes = adminResponseTypeListSchema.safeParse(
+    current.responseTypes ?? []
+  )
   if (!responseTypes.success)
     throw createServiceError("unsupported_client_response_type", 400)
   const links = await database
@@ -69,7 +74,9 @@ export async function rotateSsoApplicationCredential(
     .where(
       and(
         eq(oauthClient.id, id),
-        ...(!replacingPost ? [eq(oauthClient.disabled, true), isNull(oauthClient.clientSecret)] : []),
+        ...(!replacingPost
+          ? [eq(oauthClient.disabled, true), isNull(oauthClient.clientSecret)]
+          : []),
         sql`coalesce(${oauthClient.metadata}->>'credentialProvisioning','false')<>'true'`
       )
     )
@@ -93,24 +100,24 @@ export async function rotateSsoApplicationCredential(
         ...(current.uri ? { client_uri: current.uri } : {}),
         ...(current.icon ? { logo_uri: current.icon } : {}),
         ...(current.postLogoutRedirectUris?.length
-          ? { post_logout_redirect_uris: current.postLogoutRedirectUris } : {}),
-        ...(current.backchannelLogoutUri ? {
-          backchannel_logout_uri: current.backchannelLogoutUri,
-          backchannel_logout_session_required: true,
-        } : {}),
+          ? { post_logout_redirect_uris: current.postLogoutRedirectUris }
+          : {}),
+        ...(current.backchannelLogoutUri
+          ? {
+              backchannel_logout_uri: current.backchannelLogoutUri,
+              backchannel_logout_session_required: true,
+            }
+          : {}),
         ...(current.redirectUris.length
           ? { redirect_uris: current.redirectUris }
           : {}),
         metadata: {
-          ...(current.metadata &&
-          typeof current.metadata === "object" &&
-          !Array.isArray(current.metadata)
-            ? (current.metadata as Record<string, unknown>)
-            : {}),
+          ...metadata,
           credentialProvisioning: false,
-          registryRole: current.metadata && typeof current.metadata === "object" &&
-            typeof (current.metadata as Record<string, unknown>).registryRole === "string"
-              ? (current.metadata as Record<string, unknown>).registryRole : current.clientId,
+          registryRole:
+            typeof metadata.registryRole === "string"
+              ? metadata.registryRole
+              : current.clientId,
         },
       },
     })
@@ -124,11 +131,17 @@ export async function rotateSsoApplicationCredential(
     // Never change a registered Post client's auth method/secret in place.
     // Keep it working until the operator configures and verifies the Basic replacement.
     if (replacingPost) {
-      await database.update(oauthClient)
-        .set({ metadata: sql`${oauthClient.metadata}-'credentialProvisioning'` })
+      await database
+        .update(oauthClient)
+        .set({
+          metadata: sql`${oauthClient.metadata}-'credentialProvisioning'`,
+        })
         .where(eq(oauthClient.id, id))
     } else {
-      await auth.api.deleteOAuthClient({ headers, body: { client_id: current.clientId } })
+      await auth.api.deleteOAuthClient({
+        headers,
+        body: { client_id: current.clientId },
+      })
     }
     return {
       id: registered.id,
