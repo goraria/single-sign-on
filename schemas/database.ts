@@ -17,10 +17,8 @@ import {
   oauthClientResource,
   oauthClient,
   oauthConsent,
-  oauthGrantType,
   oauthRefreshToken,
   oauthResource,
-  oauthResponseType,
   oauthSubjectType,
   oauthTokenEndpointAuthMethod,
   organization,
@@ -37,8 +35,12 @@ import {
 
 export const userRoleSchema = createSelectSchema(userRole)
 export const userStatusSchema = createSelectSchema(userStatus)
-export const oauthGrantTypeSchema = createSelectSchema(oauthGrantType)
-export const oauthResponseTypeSchema = createSelectSchema(oauthResponseType)
+// API validation follows the grants currently supported by this provider;
+// database storage remains native string[] and does not require PostgreSQL enums.
+export const oauthGrantTypeSchema = z.enum([
+  "authorization_code", "refresh_token", "client_credentials",
+])
+export const oauthResponseTypeSchema = z.enum(["code"])
 export const oauthTokenEndpointAuthMethodSchema = createSelectSchema(
   oauthTokenEndpointAuthMethod
 )

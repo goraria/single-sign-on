@@ -45,7 +45,7 @@ export function Applications() {
     pageSize: 10,
   })
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "name", desc: false },
+    { id: "updatedAt", desc: true },
   ])
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
@@ -65,7 +65,7 @@ export function Applications() {
       status.length === 1 ? (status[0] as "enabled" | "disabled") : undefined,
     sortBy: activeSort?.id as
       "name" | "clientId" | "homepageUrl" | "state" | "updatedAt" | undefined,
-    sortOrder: activeSort?.desc ? "desc" : "asc",
+    sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
   })
   const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation()
   const applications = applicationsQuery.data?.items ?? []

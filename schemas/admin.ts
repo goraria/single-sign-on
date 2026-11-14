@@ -218,8 +218,8 @@ export const adminSsoApplicationListQuerySchema = z.object({
   status: z.enum(["enabled", "disabled"]).optional(),
   sortBy: z
     .enum(["name", "clientId", "homepageUrl", "state", "updatedAt"])
-    .default("name"),
-  sortOrder: z.enum(["asc", "desc"]).default("asc"),
+    .default("updatedAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
 })
 
 export const adminUserRoleSchema = userRoleSchema
@@ -317,8 +317,8 @@ export const adminOAuthResourceListQuerySchema = z.object({
   status: z.enum(["enabled", "disabled"]).optional(),
   sortBy: z
     .enum(["name", "identifier", "accessTokenTtl", "state", "updatedAt"])
-    .default("name"),
-  sortOrder: z.enum(["asc", "desc"]).default("asc"),
+    .default("updatedAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
 })
 
 export const adminOAuthResourcePayloadSchema = z.object({

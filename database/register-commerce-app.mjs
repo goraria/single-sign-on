@@ -52,7 +52,7 @@ try {
   // No secret is created: the existing app uses public Generic OAuth with PKCE.
   await client.query(
     `INSERT INTO oauth_client(client_id,name,scopes,redirect_uris,post_logout_redirect_uris,token_endpoint_auth_method,grant_types,response_types,application_type,public,require_pkce,enable_end_session,backchannel_logout_uri,backchannel_logout_session_required,metadata)
- VALUES($1,'Gorth Restaurant',$2,$3,$4,'none',ARRAY['authorization_code','refresh_token']::oauth_grant_type_enum[],ARRAY['code']::oauth_response_type_enum[],'web',true,true,true,$5,true,'{"application":"restaurant"}'::jsonb)
+ VALUES($1,'Gorth Restaurant',$2,$3,$4,'none',ARRAY['authorization_code','refresh_token']::text[],ARRAY['code']::text[],'web',true,true,true,$5,true,'{"application":"restaurant"}'::jsonb)
  ON CONFLICT(client_id) DO NOTHING`,
     [
       restaurant,

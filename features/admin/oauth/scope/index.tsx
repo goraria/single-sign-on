@@ -1,74 +1,373 @@
 "use client"
 
 import { useState } from "react"
+import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Button } from "@gorth-io/primitive/custom/button"
+import { Input } from "@gorth-io/primitive/default/input"
 import {
   Card,
-  CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
+  CardDescription,
+  CardContent,
 } from "@gorth-io/primitive/default/card"
-import { Textarea } from "@gorth-io/primitive/default/textarea"
-import { Button } from "@gorth-io/primitive/custom/button"
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@gorth-io/primitive/default/table"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@gorth-io/primitive/custom/tabs"
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@gorth-io/primitive/default/input-group"
+import {
+  Search,
+  Plus,
+  RotateCw,
+  Trash2,
+  Rows3,
+  Grid3X3,
+} from "@gorth-io/primitive/cores/lucide"
+import { Spinner } from "@gorth-io/primitive/default/spinner"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@gorth-io/primitive/default/field"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@gorth-io/primitive/default/dialog"
+import { oauthScopeNameSchema, oidcScopes } from "@/schemas/oauth-registry"
+import { getOAuthScopeGroups } from "@/utils/client/oauth-scope-groups"
 import {
   useOAuthScopeRegistryQuery,
   usePublishOAuthScopeMutation,
 } from "@/services/client/admin"
+import { Separator } from "@gorth-io/primitive/default/separator"
 
 export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
   const registry = useOAuthScopeRegistryQuery()
   const [publish, result] = usePublishOAuthScopeMutation()
-  const [draft, setDraft] = useState<string | null>(null)
+  const [draft, setDraft] = useState<string[]>([])
+  const [removed, setRemoved] = useState<string[]>([])
+  const [search, setSearch] = useState("")
+  const [adding, setAdding] = useState(false)
+  const [scopeName, setScopeName] = useState("")
+  const [validationError, setValidationError] = useState("")
   const latest = registry.data?.revisions[0]
-  const value = draft ?? latest?.scopes.join("\n") ?? ""
+  const scopes = [...new Set([...(latest?.scopes ?? []), ...draft])]
+    .filter((scope) => !removed.includes(scope))
+    .sort()
+  const changed =
+    draft.some((scope) => !latest?.scopes.includes(scope)) ||
+    removed.some((scope) => latest?.scopes.includes(scope))
+  const query = search.trim().toLowerCase()
+  const rows = scopes.filter((scope) => scope.toLowerCase().includes(query))
+  const busy = registry.isLoading || result.isLoading
+  const removeScope = (scope: string) => {
+    setDraft((current) => current.filter((value) => value !== scope))
+    if (latest?.scopes.includes(scope))
+      setRemoved((current) => [...new Set([...current, scope])])
+  }
+  const groups = (scope: string) => (
+    <div className="flex flex-nowrap items-center gap-1 overflow-x-auto">
+      {getOAuthScopeGroups(scope).map((group, index) => (
+        <Badge key={index} variant="outline">
+          {group}
+        </Badge>
+      ))}
+    </div>
+  )
+  const action = (scope: string) =>
+    canPublish ? (
+      <Button
+        type="button"
+        variant="destructive"
+        size="icon"
+        aria-label={`Delete scope ${scope}`}
+        disabled={busy || oidcScopes.some((value) => value === scope)}
+        title={
+          oidcScopes.some((value) => value === scope)
+            ? "Required OIDC scope"
+            : "Remove from next revision"
+        }
+        onClick={() => removeScope(scope)}
+      >
+        <Trash2 />
+      </Button>
+    ) : null
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>OAuth scope registry</CardTitle>
-        <CardDescription>
-          Active revision on this deployment:{" "}
-          {registry.data?.active.revision ?? "…"}. Publishing requires master
-          access and does not change the running provider.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        <label htmlFor="oauth-scope-catalog">
-          Supported scopes (one per line)
-        </label>
-        <Textarea
-          id="oauth-scope-catalog"
-          rows={16}
-          readOnly={!canPublish}
-          value={value}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <p className="text-sm text-muted-foreground">
-          Latest published revision: {latest?.revision ?? "…"}. After
-          publication, deploy all SSO instances with NEXT_OAUTH_SCOPE_REVISION
-          set to the new revision. Existing scopes cannot be removed here.
+    <div className="flex flex-col gap-4">
+      <Tabs defaultValue="list">
+        <Card className="flex flex-col gap-0">
+          <CardHeader className="flex flex-col pb-6 gap-2 xl:flex-row xl:items-center xl:justify-between">
+            <div className="min-w-0">
+              <CardTitle>OAuth scope registry</CardTitle>
+              <CardDescription>
+                Active revision: {registry.data?.active.revision ?? "…"}. Latest
+                published revision: {latest?.revision ?? "…"}.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <InputGroup className="w-64">
+                <InputGroupInput
+                  aria-label="Search scopes"
+                  placeholder="Search scopes..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <InputGroupAddon>
+                  <Search />
+                </InputGroupAddon>
+              </InputGroup>
+              {canPublish && (
+                <Button
+                  disabled={
+                    !latest || busy || Boolean(registry.error) || !changed
+                  }
+                  onClick={() => {
+                    if (!latest) return
+                    void publish({ baseRevision: latest.revision, scopes })
+                      .unwrap()
+                      .then(async () => {
+                        await registry.refetch()
+                        setDraft([])
+                        setRemoved([])
+                      })
+                      .catch(() => undefined)
+                  }}
+                >
+                  Publish next revision
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  void registry.refetch()
+                }}
+              >
+                <RotateCw data-icon="inline-start" />
+                Reload
+              </Button>
+              {canPublish && (
+                <Button
+                  disabled={!latest || busy}
+                  onClick={() => {
+                    setScopeName("")
+                    setValidationError("")
+                    setAdding(true)
+                  }}
+                >
+                  <Plus data-icon="inline-start" />
+                  Add scope
+                </Button>
+              )}
+              <TabsList aria-label="Scope layout">
+                <TabsTrigger
+                  value="list"
+                  className="size-9 p-0 has-[>svg]:px-0"
+                  aria-label="List view"
+                >
+                  <Rows3 />
+                </TabsTrigger>
+                <TabsTrigger
+                  value="grid"
+                  className="size-9 p-0 has-[>svg]:px-0"
+                  aria-label="Grid view"
+                >
+                  <Grid3X3 />
+                </TabsTrigger>
+              </TabsList>
+            </div>
+          </CardHeader>
+          <Separator />
+          <CardContent className="p-0">
+            {registry.isLoading ? (
+              <div
+                className="flex h-14 items-center justify-center"
+                role="status"
+              >
+                <Spinner />
+                <span className="sr-only">Loading scopes</span>
+              </div>
+            ) : (
+              <>
+                <TabsContent value="list">
+                  <Table className="table-fixed">
+                    <colgroup>
+                      <col />
+                      <col style={{ width: 200 }} />
+                      <col style={{ width: 50 }} />
+                    </colgroup>
+                    <TableHeader>
+                      <TableRow className="h-14">
+                        <TableHead className="h-14 pl-0">Scope</TableHead>
+                        <TableHead className="h-14 px-0">Group</TableHead>
+                        <TableHead className="h-14 px-0">
+                          <span className="sr-only">Actions</span>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {rows.map((scope) => (
+                        <TableRow key={scope} className="h-14">
+                          <TableCell className="h-14 pl-0">
+                            <span className="block truncate" title={scope}>
+                              {scope}
+                            </span>
+                          </TableCell>
+                          <TableCell className="h-14 px-0">
+                            {groups(scope)}
+                          </TableCell>
+                          <TableCell className="h-14 px-0 text-right">
+                            {action(scope)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {!rows.length && (
+                        <TableRow className="h-14">
+                          <TableCell colSpan={3} className="text-center">
+                            No scopes found.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </TabsContent>
+                <TabsContent value="grid">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {rows.map((scope) => (
+                      <Card key={scope}>
+                        <CardHeader className="flex flex-row items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <CardTitle className="break-all">{scope}</CardTitle>
+                            <CardDescription className="sr-only">
+                              OAuth scope
+                            </CardDescription>
+                          </div>
+                          {action(scope)}
+                        </CardHeader>
+                        <CardContent>{groups(scope)}</CardContent>
+                      </Card>
+                    ))}
+                    {!rows.length && (
+                      <p className="col-span-full py-4 text-center">
+                        No scopes found.
+                      </p>
+                    )}
+                  </div>
+                </TabsContent>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </Tabs>
+      <p className="text-sm text-muted-foreground">
+        Additions and deletions are saved only when you publish the next
+        revision. Required OIDC scopes and scopes still referenced by clients,
+        resources or grants cannot be deleted. Publishing does not change the
+        running provider; deploy SSO with NEXT_OAUTH_SCOPE_REVISION set to the
+        new revision.
+      </p>
+      {(registry.error ?? result.error) ? (
+        <p role="alert">
+          Unable to load or publish the registry. A removed scope may still be
+          in use. Check your role, remove its references, and reload after
+          conflicting changes.
         </p>
-        {(registry.error ?? result.error) ? (
-          <p role="alert">
-            Unable to load or publish the registry. Check your role and refresh
-            after conflicting changes.
-          </p>
-        ) : null}
-        <Button
-          disabled={!canPublish || !latest || result.isLoading}
-          onClick={() => {
-            if (!latest) return
-            void publish({
-              baseRevision: latest.revision,
-              scopes: value.split(/\s+/).filter(Boolean),
-            })
-              .unwrap()
-              .then(() => setDraft(null))
-              .catch(() => undefined)
-          }}
-        >
-          Publish next revision
-        </Button>
-      </CardContent>
-    </Card>
+      ) : null}
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Add scope</DialogTitle>
+            <DialogDescription>
+              Add a scope to the draft, then publish the next revision to save
+              it.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            id="add-oauth-scope"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!canPublish || !latest || result.isLoading) return
+              const parsed = oauthScopeNameSchema.safeParse(scopeName.trim())
+              if (!parsed.success) {
+                setValidationError(
+                  "Use 1–128 characters without spaces, double quotes or backslashes."
+                )
+                return
+              }
+              if (scopes.includes(parsed.data)) {
+                setValidationError("This scope already exists.")
+                return
+              }
+              if (scopes.length >= 512) {
+                setValidationError("The registry supports at most 512 scopes.")
+                return
+              }
+              setDraft((current) => [...current, parsed.data])
+              setRemoved((current) =>
+                current.filter((scope) => scope !== parsed.data)
+              )
+              setAdding(false)
+            }}
+          >
+            <FieldGroup>
+              <Field data-invalid={Boolean(validationError)}>
+                <FieldLabel htmlFor="oauth-scope-name">Scope</FieldLabel>
+                <Input
+                  id="oauth-scope-name"
+                  value={scopeName}
+                  onChange={(event) => {
+                    setScopeName(event.target.value)
+                    setValidationError("")
+                  }}
+                  maxLength={128}
+                  placeholder="chat:read"
+                  aria-invalid={Boolean(validationError)}
+                  aria-describedby={
+                    validationError ? "oauth-scope-error" : undefined
+                  }
+                  autoFocus
+                />
+                {validationError && (
+                  <FieldError id="oauth-scope-error">
+                    {validationError}
+                  </FieldError>
+                )}
+              </Field>
+            </FieldGroup>
+          </form>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline">Cancel</Button>} />
+            <Button
+              type="submit"
+              form="add-oauth-scope"
+              disabled={!scopeName.trim() || !canPublish || result.isLoading}
+            >
+              Add scope
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   )
 }

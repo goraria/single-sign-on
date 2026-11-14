@@ -12,7 +12,7 @@ export async function checkCommerceNotificationClient(clientId: string, applicat
     JOIN oauth_resource r ON r.identifier=cr.resource_id
     WHERE c.client_id=${clientId} AND c.reference_id='sso-administration'
       AND NOT c.disabled AND NOT c.public AND c.metadata->>'purpose'='commerce-outbox'
-      AND c.grant_types=ARRAY['client_credentials']::oauth_grant_type_enum[]
+      AND c.grant_types=ARRAY['client_credentials']::text[]
       AND ${application + ":notification:publish"}=ANY(c.client_credentials_scopes)
       AND r.identifier=${audience} AND NOT r.disabled
       AND (r.allowed_scopes IS NULL OR 'commerce:notification:recipient'=ANY(r.allowed_scopes))`)

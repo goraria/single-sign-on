@@ -8,6 +8,7 @@ import {
   createServiceError,
 } from "@/services/helper"
 import { oauthManagementReference } from "@/utils/oauth-management"
+import { adminResponseTypeListSchema } from "@/schemas/admin"
 
 export async function rotateSsoApplicationCredential(
   id: string,
@@ -53,6 +54,9 @@ export async function rotateSsoApplicationCredential(
     current.grantTypes[0] !== "client_credentials")
   )
     throw createServiceError("native_machine_registration_draft_required", 409)
+  const responseTypes = adminResponseTypeListSchema.safeParse(current.responseTypes ?? [])
+  if (!responseTypes.success)
+    throw createServiceError("unsupported_client_response_type", 400)
   const links = await database
     .select({ identifier: oauthClientResource.resourceId })
     .from(oauthClientResource)
@@ -81,7 +85,7 @@ export async function rotateSsoApplicationCredential(
         client_name: current.name ?? current.clientId,
         token_endpoint_auth_method: "client_secret_basic",
         grant_types: current.grantTypes ?? ["client_credentials"],
-        response_types: current.responseTypes ?? [],
+        response_types: responseTypes.data,
         scope: (current.scopes ?? []).join(" "),
         client_credentials_scopes: current.clientCredentialsScopes,
         resources: links.map((r) => r.identifier),

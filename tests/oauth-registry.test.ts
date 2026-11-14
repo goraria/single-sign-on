@@ -6,6 +6,7 @@ import { assertOAuthClientEnvironment } from "@/schemas/oauth-client-policy"
 
 const state = vi.hoisted(() => ({
   unbounded: false,
+  scopeInUse: false,
   revision: 1,
   rows: [
     {
@@ -100,7 +101,10 @@ beforeEach(() => {
     },
   ]
   state.insert.mockClear()
-  state.lock.mockClear()
+  state.scopeInUse = false
+  state.lock
+    .mockReset()
+    .mockImplementation(() => ({ rows: [{ used: state.scopeInUse }] }))
 })
 
 it("initializes once for concurrent requests and retries failed initialization", async () => {
@@ -128,7 +132,7 @@ it("publishes an immutable next revision without activating it", async () => {
   expect((await loadOAuthScopeRevision()).scopes).toContain("new-app:read")
 })
 
-it("rejects stale publication, removal and missing revisions without a fallback", async () => {
+it("rejects stale publication, required scope removal and missing revisions without a fallback", async () => {
   await expect(
     publishOAuthScopeRevision(
       { baseRevision: 2, scopes: state.rows[0].scopes },
@@ -137,7 +141,7 @@ it("rejects stale publication, removal and missing revisions without a fallback"
   ).rejects.toThrow("conflict")
   await expect(
     publishOAuthScopeRevision({ baseRevision: 1, scopes: ["openid"] }, "master")
-  ).rejects.toThrow("removal_requires_migration")
+  ).rejects.toThrow("oauth_scope_required")
   expect(state.insert).not.toHaveBeenCalled()
   state.revision = 99
   await expect(loadOAuthScopeRevision()).rejects.toThrow("not_found")
@@ -145,6 +149,37 @@ it("rejects stale publication, removal and missing revisions without a fallback"
   await expect(loadOAuthScopeRevision()).rejects.toThrow(
     "invalid_oauth_scope_revision"
   )
+})
+
+it("removes an unused published scope in a new revision while preserving history", async () => {
+  const next = await publishOAuthScopeRevision(
+    {
+      baseRevision: 1,
+      scopes: state.rows[0].scopes.filter(
+        (scope) => scope !== "storage:sso:credential"
+      ),
+    },
+    "master"
+  )
+  expect(next.revision).toBe(2)
+  expect(next.scopes).not.toContain("storage:sso:credential")
+  expect(state.rows[0].scopes).toContain("storage:sso:credential")
+})
+
+it("rejects removing a scope referenced by a client, resource or grant", async () => {
+  state.scopeInUse = true
+  await expect(
+    publishOAuthScopeRevision(
+      {
+        baseRevision: 1,
+        scopes: state.rows[0].scopes.filter(
+          (scope) => scope !== "storage:sso:credential"
+        ),
+      },
+      "master"
+    )
+  ).rejects.toThrow("oauth_scope_in_use")
+  expect(state.insert).not.toHaveBeenCalled()
 })
 
 it.each(["space name", 'quote"name', "back\\slash", "new\nline", ""])(

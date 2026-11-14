@@ -1,5 +1,5 @@
 import { type IncomingHttpHeaders } from "node:http"
-import { and, asc, count, desc, eq, ilike, isNull, or } from "drizzle-orm"
+import { and, asc, count, desc, eq, ilike, isNull, or, sql } from "drizzle-orm"
 
 import { database } from "@/database"
 import { oauthClient, oauthResource, user } from "@/database/schema"
@@ -104,7 +104,10 @@ export async function listSsoApplications(
         .select(adminSsoApplicationSelection)
         .from(oauthClient)
         .where(where)
-        .orderBy(orderBy, asc(oauthClient.id))
+        .orderBy(
+          options.sortBy === "updatedAt" ? sql`${orderBy} NULLS LAST` : orderBy,
+          asc(oauthClient.id)
+        )
         .limit(options.limit)
         .offset(offset),
       database.select({ total: count() }).from(oauthClient).where(where),
@@ -382,7 +385,10 @@ export async function listOAuthResources(options: AdminOAuthResourceListQuery) {
         .select(adminOAuthResourceSelection)
         .from(oauthResource)
         .where(where)
-        .orderBy(orderBy, asc(oauthResource.id))
+        .orderBy(
+          options.sortBy === "updatedAt" ? sql`${orderBy} NULLS LAST` : orderBy,
+          asc(oauthResource.id)
+        )
         .limit(options.limit)
         .offset(offset),
       database.select({ total: count() }).from(oauthResource).where(where),

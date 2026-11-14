@@ -33,14 +33,6 @@ export const userStatus = pgEnum("user_status_enum", [
   "deleted",
 ])
 
-export const oauthGrantType = pgEnum("oauth_grant_type_enum", [
-  "authorization_code",
-  "refresh_token",
-  "client_credentials",
-])
-
-export const oauthResponseType = pgEnum("oauth_response_type_enum", ["code"])
-
 export const oauthTokenEndpointAuthMethod = pgEnum(
   "oauth_token_endpoint_auth_method_enum",
   ["none", "client_secret_basic", "client_secret_post"]
@@ -254,8 +246,8 @@ export const oauthClient = pgTable(
     tokenEndpointAuthMethod: oauthTokenEndpointAuthMethod(
       "token_endpoint_auth_method"
     ),
-    grantTypes: oauthGrantType("grant_types").array(),
-    responseTypes: oauthResponseType("response_types").array(),
+    grantTypes: text("grant_types").array(),
+    responseTypes: text("response_types").array(),
     applicationType: oauthApplicationType("application_type"),
     jwks: text("jwks"),
     jwksUri: text("jwks_uri"),
@@ -825,8 +817,6 @@ export type RateLimit = typeof rateLimit.$inferSelect
 
 export type UserRole = (typeof userRole.enumValues)[number]
 export type UserStatus = (typeof userStatus.enumValues)[number]
-export type OAuthGrantType = (typeof oauthGrantType.enumValues)[number]
-export type OAuthResponseType = (typeof oauthResponseType.enumValues)[number]
 export type OAuthTokenEndpointAuthMethod =
   (typeof oauthTokenEndpointAuthMethod.enumValues)[number]
 export type OAuthSubjectType = (typeof oauthSubjectType.enumValues)[number]

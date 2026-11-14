@@ -29,6 +29,7 @@ import {
   useDeleteOAuthResourceMutation,
 } from "@/services/client/admin"
 import { OAuthResourceDetails } from "@/components/admin/oauth-details"
+import { OAuthScopeBadges } from "@/components/admin/oauth-scope-badges"
 import { oauthAdminPaths } from "@/utils/constant"
 import { TableLoading } from "@/features/shared/loading"
 
@@ -64,7 +65,7 @@ export function OAuthResources() {
     pageSize: 10,
   })
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "name", desc: false },
+    { id: "updatedAt", desc: true },
   ])
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
@@ -95,7 +96,7 @@ export function OAuthResources() {
       | "state"
       | "updatedAt"
       | undefined,
-    sortOrder: activeSort?.desc ? "desc" : "asc",
+    sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
   })
   const resources = resourcesQuery.data?.items ?? []
   const error = resourcesQuery.error ?? deleteResult.error
@@ -145,22 +146,7 @@ export function OAuthResources() {
       {
         id: "scope",
         header: "Scopes",
-        cell: ({ row }) => {
-          const scopes = row.original.allowedScopes ?? []
-
-          return (
-            <div className="flex max-w-80 flex-wrap gap-1">
-              {scopes.slice(0, 3).map((scope) => (
-                <Badge key={scope} variant="outline">
-                  {scope}
-                </Badge>
-              ))}
-              {scopes.length > 3 ? (
-                <Badge variant="outline">+{scopes.length - 3}</Badge>
-              ) : null}
-            </div>
-          )
-        },
+        cell: ({ row }) => <OAuthScopeBadges scopes={row.original.allowedScopes ?? []} />,
         enableSorting: false,
         size: 280,
       },

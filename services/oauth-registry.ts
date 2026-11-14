@@ -5,6 +5,7 @@ import { oauthClient, oauthScopeRevision } from "@/database/schema"
 import { oauthScopeRevision as configuredRevision } from "@/utils/environment"
 import {
   oauthScopePublicationSchema,
+  oidcScopes,
   type OAuthScopePublication,
 } from "@/schemas/oauth-registry"
 import { createServiceError } from "@/services/helper"
@@ -56,9 +57,38 @@ export async function publishOAuthScopeRevision(
       .limit(1)
     if (unboundedClient)
       throw createServiceError("oauth_client_scope_ceiling_required", 409)
-    // Retire scopes separately after migrating clients/resources and grants.
-    if (!latest.scopes.every((scope) => input.scopes.includes(scope)))
-      throw createServiceError("oauth_scope_removal_requires_migration", 400)
+    if (!oidcScopes.every((scope) => input.scopes.includes(scope)))
+      throw createServiceError("oauth_scope_required", 400)
+    const removed = latest.scopes.filter(
+      (scope) => !input.scopes.includes(scope)
+    )
+    if (removed.length) {
+      // Block concurrent reference writes until this publication commits.
+      // Preserve previous revisions and grants; never silently strip permissions.
+      await tx.execute(sql`LOCK TABLE oauth_client, oauth_resource,
+        oauth_access_token, oauth_refresh_token, oauth_consent
+        IN SHARE ROW EXCLUSIVE MODE`)
+      const removedScopes = sql`ARRAY[${sql.join(
+        removed.map((scope) => sql`${scope}`),
+        sql`, `
+      )}]::text[]`
+      const references = await tx.execute<{ used: boolean }>(sql`
+        SELECT EXISTS (
+          SELECT 1 FROM oauth_client
+          WHERE scopes && ${removedScopes} OR client_credentials_scopes && ${removedScopes}
+          UNION ALL
+          SELECT 1 FROM oauth_resource WHERE allowed_scopes && ${removedScopes}
+          UNION ALL
+          SELECT 1 FROM oauth_access_token WHERE scopes && ${removedScopes}
+          UNION ALL
+          SELECT 1 FROM oauth_refresh_token WHERE scopes && ${removedScopes}
+          UNION ALL
+          SELECT 1 FROM oauth_consent WHERE scopes && ${removedScopes}
+        ) AS used
+      `)
+      if (!references.rows[0] || references.rows[0].used)
+        throw createServiceError("oauth_scope_in_use", 409)
+    }
     const [revision] = await tx
       .insert(oauthScopeRevision)
       .values({
