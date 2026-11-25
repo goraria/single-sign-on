@@ -2,15 +2,16 @@ import { beforeEach, expect, it, vi } from "vitest"
 import { PgDialect } from "drizzle-orm/pg-core"
 
 const state = vi.hoisted(() => ({ rows: [] as unknown[], query: vi.fn() }))
+vi.mock("server-only", () => ({}))
 vi.mock("@/database", () => ({
   database: {
     select: () => ({ from: () => ({ where: state.query }) }),
   },
 }))
 import {
-  getOAuthClientOrigins,
-  isOAuthClientRedirectAllowed,
-} from "@/services/oauth-client"
+  rawGetOAuthClientOrigins,
+  rawIsOAuthClientRedirectAllowed,
+} from "@/models/oauth-client"
 
 beforeEach(() => {
   state.rows = [
@@ -28,8 +29,8 @@ beforeEach(() => {
 it("shares concurrent CORS/trusted-origin lookups only within one request", async () => {
   const request = new Request("https://sso.test/auth/get-session")
   const results = await Promise.all([
-    getOAuthClientOrigins(["https://sso.test"], request),
-    getOAuthClientOrigins(["https://extra.test"], request),
+    rawGetOAuthClientOrigins(["https://sso.test"], request),
+    rawGetOAuthClientOrigins(["https://extra.test"], request),
   ])
   expect(state.query).toHaveBeenCalledTimes(1)
   expect(results).toEqual([
@@ -43,7 +44,7 @@ it("shares concurrent CORS/trusted-origin lookups only within one request", asyn
 })
 
 it("observes revocation on the next request and does not trust unmanaged origins", async () => {
-  await getOAuthClientOrigins(
+  await rawGetOAuthClientOrigins(
     [],
     new Request("https://sso.test/auth/get-session")
   )
@@ -62,7 +63,7 @@ it("observes revocation on the next request and does not trust unmanaged origins
     },
   ]
   expect(
-    await getOAuthClientOrigins(
+    await rawGetOAuthClientOrigins(
       [],
       new Request("https://sso.test/auth/get-session")
     )
@@ -73,18 +74,18 @@ it("observes revocation on the next request and does not trust unmanaged origins
 it("retries a failed lookup and preserves registered logout/origin semantics", async () => {
   const request = new Request("https://sso.test/auth/get-session")
   state.query.mockRejectedValueOnce(new Error("DB unavailable"))
-  await expect(getOAuthClientOrigins([], request)).rejects.toThrow(
+  await expect(rawGetOAuthClientOrigins([], request)).rejects.toThrow(
     "DB unavailable"
   )
-  expect(await getOAuthClientOrigins([], request)).toEqual(["https://app.test"])
-  expect(await isOAuthClientRedirectAllowed("https://app.test", "origin")).toBe(
+  expect(await rawGetOAuthClientOrigins([], request)).toEqual(["https://app.test"])
+  expect(await rawIsOAuthClientRedirectAllowed("https://app.test", "origin")).toBe(
     true
   )
   expect(
-    await isOAuthClientRedirectAllowed("https://app.test/logout", "post_logout")
+    await rawIsOAuthClientRedirectAllowed("https://app.test/logout", "post_logout")
   ).toBe(true)
   expect(
-    await isOAuthClientRedirectAllowed(
+    await rawIsOAuthClientRedirectAllowed(
       "https://app.test/unregistered",
       "post_logout"
     )

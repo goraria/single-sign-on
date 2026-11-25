@@ -2,17 +2,17 @@ import "server-only"
 import { and, eq, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { isProduction } from "@/utils/environment"
-import { isLoopbackUrl } from "@/utils/url"
+import { isLoopbackUrl } from "@/utils/formatter"
 import { ssoMediaClientId } from "@/utils/oauth"
 import {
   oauthClient,
-  oauthClientResource,
+  oauthBinding,
   oauthResource,
 } from "@/database/schema"
 
 // Registry decisions are persisted. Never silently create clients/resources
 // or grant scopes from environment during a request.
-export async function getSsoMediaRegistration() {
+export async function rawGetSsoMediaRegistration() {
   const registrations = await database
     .select({
       identifier: oauthResource.identifier,
@@ -27,12 +27,12 @@ export async function getSsoMediaRegistration() {
     })
     .from(oauthClient)
     .innerJoin(
-      oauthClientResource,
-      eq(oauthClientResource.clientId, oauthClient.clientId)
+      oauthBinding,
+      eq(oauthBinding.clientId, oauthClient.clientId)
     )
     .innerJoin(
       oauthResource,
-      eq(oauthResource.identifier, oauthClientResource.resourceId)
+      eq(oauthResource.identifier, oauthBinding.resourceId)
     )
     .where(
       and(

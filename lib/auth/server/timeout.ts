@@ -1,4 +1,4 @@
-import { isSafeOAuthHttpUrl } from "@/utils/url"
+import { isSafeOAuthHttpUrl } from "@/utils/formatter"
 
 // Called only after Better Auth verifies the provider-signed OAuth query.
 export function oauthTimeoutResult(

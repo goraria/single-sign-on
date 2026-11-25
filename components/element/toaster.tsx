@@ -1,8 +1,8 @@
-import { toast } from "@gorth-io/primitive/custom/toast"
+import { toast } from "@gorth-com/primitive/custom/toast";
 
 export function showSubmittedData(
   data: unknown,
-  title = "You submitted the following values:"
+  title = "You submitted the following values:",
 ) {
   toast.add({
     type: "info",
@@ -12,5 +12,5 @@ export function showSubmittedData(
         <code className="text-white">{JSON.stringify(data, null, 2)}</code>
       </pre>
     ),
-  })
+  });
 }

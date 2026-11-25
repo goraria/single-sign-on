@@ -21,7 +21,7 @@ ON CONFLICT (identifier) DO UPDATE SET
     || '{"application":"shared-media-storage"}'::jsonb,
   updated_at = now();
 
-INSERT INTO oauth_client_resource (client_id, resource_id)
+INSERT INTO oauth_binding (client_id, resource_id)
 VALUES ('gorth-single-sign-on', :'media_origin')
 ON CONFLICT (client_id, resource_id) DO NOTHING;
 COMMIT;

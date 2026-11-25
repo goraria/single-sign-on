@@ -32,9 +32,9 @@ vi.mock("@/database", () => ({
   },
 }))
 import {
-  authorizeStorageClient,
-  getStorageCredential,
-  getStorageConfiguration,
+  rawAuthorizeStorageClient,
+  rawGetStorageCredential,
+  rawGetStorageConfiguration,
 } from "@/services/storage-credential"
 const audience = "https://sso.example/internal/storage/credential"
 const policy = () => ({
@@ -54,7 +54,7 @@ beforeEach(() => {
   state.secret = "storage-private-key"
 })
 it("checks the exact current client/resource link instead of trusting JWT alone", async () => {
-  await authorizeStorageClient("registered-media-client", audience)
+  await rawAuthorizeStorageClient("registered-media-client", audience)
   const sql = new PgDialect().sqlToQuery(state.filter.mock.calls[0]![0])
   expect(sql.params).toEqual(["registered-media-client", audience])
 })
@@ -71,21 +71,21 @@ it.each([
   { purpose: "another-service" },
 ])("denies unsafe, disabled or withdrawn machine policy %j", async (change) => {
   state.rows = [{ ...policy(), ...change }]
-  await expect(authorizeStorageClient("media", audience)).rejects.toThrow(
+  await expect(rawAuthorizeStorageClient("media", audience)).rejects.toThrow(
     "forbidden_storage_client"
   )
 })
 it("refuses missing links and cross-bucket requests", async () => {
   state.rows = []
-  await expect(authorizeStorageClient("media", audience)).rejects.toThrow()
-  expect(() => getStorageCredential("foreign-avatar")).toThrow(
+  await expect(rawAuthorizeStorageClient("media", audience)).rejects.toThrow()
+  expect(() => rawGetStorageCredential("foreign-avatar")).toThrow(
     "forbidden_storage_bucket"
   )
-  expect(getStorageCredential("sso-avatar").secretAccessKey).toBe(
+  expect(rawGetStorageCredential("sso-avatar").secretAccessKey).toBe(
     "storage-private-key"
   )
 })
 it("fails closed on missing private configuration without leaking validation values", () => {
   state.secret = ""
-  expect(() => getStorageConfiguration()).toThrow("storage_not_configured")
+  expect(() => rawGetStorageConfiguration()).toThrow("storage_not_configured")
 })

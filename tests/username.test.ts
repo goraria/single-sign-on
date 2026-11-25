@@ -51,7 +51,7 @@ describe("Better Auth username", () => {
       await browser.signup("First", "first@example.test", "first.user")
       await browser.request("sign-out", {})
       const { signInWithIdentifier } =
-        await import("@/lib/auth/client/username")
+        await import("@/lib/auth/client/flow")
       const result = await signInWithIdentifier(
         {
           identifier: ` ${identifier} `,
@@ -69,7 +69,7 @@ describe("Better Auth username", () => {
 
   it("uses native availability and rejects a duplicate at registration even after a successful preflight", async () => {
     const { getUsernameAvailabilityError } =
-      await import("@/lib/auth/client/username")
+      await import("@/lib/auth/client/flow")
     expect(await getUsernameAvailabilityError("first.user")).toBeUndefined()
     expect(requests.at(-1)?.pathname).toBe("/auth/is-username-available")
     await browser.signup("First", "first@example.test", "first.user")
@@ -89,7 +89,7 @@ describe("Better Auth username", () => {
   it("skips an unchanged profile username and updates a new username through the SDK", async () => {
     await browser.signup("First", "first@example.test", "first.user")
     const { getUsernameAvailabilityError } =
-      await import("@/lib/auth/client/username")
+      await import("@/lib/auth/client/flow")
     expect(
       await getUsernameAvailabilityError("first.user", undefined, "first.user")
     ).toBeUndefined()
@@ -97,7 +97,7 @@ describe("Better Auth username", () => {
     expect(
       await getUsernameAvailabilityError("new.user", undefined, "first.user")
     ).toBeUndefined()
-    const { auth } = await import("@/lib/auth/client")
+    const { authClient: auth } = await import("@/lib/auth/client")
     expect((await auth.updateUser({ username: "new.user" })).error).toBeNull()
     expect((await browser.current()).user.username).toBe("new.user")
     expect((await browser.current()).user).not.toHaveProperty("displayUsername")
@@ -105,7 +105,7 @@ describe("Better Auth username", () => {
 
   it("does not query invalid names; reports server failures rather than treating them as available", async () => {
     const { getUsernameAvailabilityError } =
-      await import("@/lib/auth/client/username")
+      await import("@/lib/auth/client/flow")
     expect(await getUsernameAvailabilityError("bad!")).toBeTruthy()
     expect(requests).toHaveLength(0)
     vi.mocked(fetch).mockRejectedValueOnce(new Error("Offline"))
@@ -116,7 +116,7 @@ describe("Better Auth username", () => {
 
   it("ignores a cancelled availability response", async () => {
     const { getUsernameAvailabilityError } =
-      await import("@/lib/auth/client/username")
+      await import("@/lib/auth/client/flow")
     const controller = new AbortController()
     controller.abort()
     expect(
@@ -134,7 +134,7 @@ describe("Better Auth username", () => {
         })
     )
     const { getUsernameAvailabilityError } =
-      await import("@/lib/auth/client/username")
+      await import("@/lib/auth/client/flow")
     const controller = new AbortController()
     const pending = getUsernameAvailabilityError(
       "first.user",
@@ -193,7 +193,7 @@ describe("Better Auth username", () => {
     await browser.signup("First", "first@example.test", "first.user")
     const loggedInCookie = browser.cookie
     await browser.request("sign-out", {})
-    const { signInWithIdentifier } = await import("@/lib/auth/client/username")
+    const { signInWithIdentifier } = await import("@/lib/auth/client/flow")
     const invalid = await signInWithIdentifier(
       {
         identifier: "first.user",

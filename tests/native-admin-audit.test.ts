@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest"
 
 const state = vi.hoisted(() => ({ write: vi.fn(), session: vi.fn() }))
-vi.mock("@/services/audit", () => ({
-  recordAdminAudit: state.write,
-  newAuditRequestId: () => "native-audit",
+vi.mock("@/models/audit-log", () => ({
+  rawRecordAuditManagement: state.write,
+  rawNewAuditRequestId: () => "native-audit",
 }))
 vi.mock("better-auth/api", async () => ({
   ...(await vi.importActual("better-auth/api")),

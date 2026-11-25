@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   CartesianGrid,
@@ -6,7 +6,7 @@ import {
   LineChart,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -14,13 +14,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -28,11 +28,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { formatCurrency } from "@/utils/currency"
+} from "@gorth-com/primitive/custom/select";
+import { formatCurrency } from "@/utils/formatter";
 
-const DAY_MS = 24 * 60 * 60 * 1000
-const weekStart = Date.UTC(2026, 0, 5)
+const DAY_MS = 24 * 60 * 60 * 1000;
+const weekStart = Date.UTC(2026, 0, 5);
 
 const chartData = [
   { date: "2026-01-05T02:24:00Z", expense: 23, income: 38 },
@@ -70,24 +70,24 @@ const chartData = [
   expense: item.expense,
   income: item.income,
   timestamp: Date.parse(item.date),
-}))
+}));
 
 const weekdayTicks = Array.from(
   { length: 7 },
-  (_, index) => weekStart + (index + 0.5) * DAY_MS
-)
+  (_, index) => weekStart + (index + 0.5) * DAY_MS,
+);
 
 const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
   weekday: "long",
-})
+});
 
 const formatWeekday = (value: number) =>
-  weekdayFormatter.format(new Date(value))
+  weekdayFormatter.format(new Date(value));
 
-const chartDomain = [weekStart, weekStart + 7 * DAY_MS]
+const chartDomain = [weekStart, weekStart + 7 * DAY_MS];
 const formatTooltipCurrency = (value: number | string) =>
-  formatCurrency(Number(value), { noDecimals: true })
+  formatCurrency(Number(value), { noDecimals: true });
 
 const chartConfig = {
   expense: {
@@ -98,7 +98,7 @@ const chartConfig = {
     color: "var(--chart-2)",
     label: "Income",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 export function TransactionsOverviewCard() {
   return (
@@ -187,5 +187,5 @@ export function TransactionsOverviewCard() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

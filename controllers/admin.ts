@@ -1,5 +1,5 @@
 import type { Context } from "hono"
-import { rotateSsoApplicationCredential as rotateSsoApplicationCredentialServices } from "@/services/oauth-credential"
+import { rawRotateSsoApplicationCredentialManagement } from "@/models/oauth-client"
 
 import {
   adminIdParamsSchema,
@@ -13,62 +13,57 @@ import {
   adminUserPayloadSchema,
 } from "@/schemas/admin"
 import {
-  createSsoApplication as createSsoApplicationServices,
-  deleteSsoApplication as deleteSsoApplicationServices,
-  getSsoApplication as getSsoApplicationServices,
-  listSsoApplications as listSsoApplicationsServices,
-  updateSsoApplication as updateSsoApplicationServices,
-} from "@/services/admin-oauth-client"
+  rawCreateSsoApplicationManagement,
+  rawDeleteSsoApplicationManagement,
+  rawGetSsoApplicationManagement,
+  rawListSsoApplicationsManagement,
+  rawUpdateSsoApplicationManagement,
+} from "@/models/oauth-client"
 import {
-  createUser as createUserServices,
-  getUserById as getUserByIdServices,
-  listUsers as listUsersServices,
-  updateUser as updateUserServices,
-} from "@/services/admin-user"
+  rawCreateUserManagement,
+  rawGetUserByIdManagement,
+  rawListUsersManagement,
+  rawUpdateUserManagement,
+} from "@/models/user"
 import {
-  listOAuthResources as listOAuthResourcesServices,
-  getOAuthResource as getOAuthResourceServices,
-  createOAuthResource as createOAuthResourceServices,
-  updateOAuthResource as updateOAuthResourceServices,
-  deleteOAuthResource as deleteOAuthResourceServices,
-} from "@/services/admin-oauth-resource"
+  rawListOAuthResourcesManagement,
+  rawGetOAuthResourceManagement,
+  rawCreateOAuthResourceManagement,
+  rawUpdateOAuthResourceManagement,
+  rawDeleteOAuthResourceManagement,
+} from "@/models/oauth-resource"
 import {
   adminAuditQuerySchema,
   adminConsentQuerySchema,
   adminSessionQuerySchema,
 } from "@/schemas/admin-security"
-import {
-  listAuditLogs as listAuditLogsServices,
-  listSessions as listSessionsServices,
-  listOAuthConsents as listOAuthConsentsServices,
-  revokeAdminSession as revokeAdminSessionServices,
-  revokeAdminUserSessions as revokeAdminUserSessionsServices,
-  revokeOAuthConsent as revokeOAuthConsentServices,
-} from "@/services/admin-security"
+import { rawListAuditLogsManagement } from "@/models/audit-log"
+import { rawListSessionsManagement, rawRevokeSessionManagement, rawRevokeUserSessionsManagement } from "@/models/session"
+import { rawListOAuthConsentsManagement, rawRevokeOAuthConsentManagement } from "@/models/oauth-consent"
 
-export async function listSsoApplications(context: Context) {
+export async function actListSsoApplications(context: Context) {
   const options = adminSsoApplicationListQuerySchema.parse(context.req.query())
-  return context.json({ data: await listSsoApplicationsServices(options) })
+  return context.json({ data: await rawListSsoApplicationsManagement(options) })
 }
 
-export async function getSsoApplication(context: Context) {
+export async function actGetSsoApplication(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
-  return context.json({ data: await getSsoApplicationServices(id) })
+  return context.json({ data: await rawGetSsoApplicationManagement(id) })
 }
 
-export async function createSsoApplication(context: Context) {
+export async function actCreateSsoApplication(context: Context) {
   const input = adminSsoApplicationPayloadSchema.parse(await context.req.json())
   return context.json({
-    data: await createSsoApplicationServices(input, context.req.raw.headers),
+    data: await rawCreateSsoApplicationManagement(input, context.req.raw.headers),
     message: "SSO application created",
   })
 }
 
-export async function updateSsoApplication(context: Context) {
+export async function actUpdateSsoApplication(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   const input = adminSsoApplicationPatchSchema.parse(await context.req.json())
   return context.json({
-    data: await updateSsoApplicationServices(
+    data: await rawUpdateSsoApplicationManagement(
       id,
       input,
       context.req.raw.headers
@@ -77,19 +72,19 @@ export async function updateSsoApplication(context: Context) {
   })
 }
 
-export async function deleteSsoApplication(context: Context) {
+export async function actDeleteSsoApplication(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   return context.json({
-    data: await deleteSsoApplicationServices(id, context.req.raw.headers),
+    data: await rawDeleteSsoApplicationManagement(id, context.req.raw.headers),
     message: "SSO application deleted",
   })
 }
-export async function rotateSsoApplicationCredential(context: Context) {
+export async function actRotateSsoApplicationCredential(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   context.header("Cache-Control", "no-store, private")
   return context.json(
     {
-      data: await rotateSsoApplicationCredentialServices(
+      data: await rawRotateSsoApplicationCredentialManagement(
         id,
         context.req.raw.headers
       ),
@@ -98,101 +93,101 @@ export async function rotateSsoApplicationCredential(context: Context) {
   )
 }
 
-export async function listUsers(context: Context) {
+export async function actListUsers(context: Context) {
   const options = adminUserListQuerySchema.parse(context.req.query())
-  return context.json({ data: await listUsersServices(options) })
+  return context.json({ data: await rawListUsersManagement(options) })
 }
 
-export async function getUserById(context: Context) {
+export async function actGetUserById(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
-  return context.json({ data: await getUserByIdServices(id) })
+  return context.json({ data: await rawGetUserByIdManagement(id) })
 }
 
-export async function createUser(context: Context) {
+export async function actCreateUser(context: Context) {
   const input = adminUserPayloadSchema.parse(await context.req.json())
   return context.json({
-    data: await createUserServices(input, context.req.header()),
+    data: await rawCreateUserManagement(input, context.req.header()),
     message: "User created",
   })
 }
 
-export async function updateUser(context: Context) {
+export async function actUpdateUser(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   const input = adminUserPatchSchema.parse(await context.req.json())
   return context.json({
-    data: await updateUserServices(id, input, context.req.header()),
+    data: await rawUpdateUserManagement(id, input, context.req.header()),
     message: "User updated",
   })
 }
 
-export async function listSessions(context: Context) {
+export async function actListSessions(context: Context) {
   const options = adminSessionQuerySchema.parse(context.req.query())
-  return context.json({ data: await listSessionsServices(options) })
+  return context.json({ data: await rawListSessionsManagement(options) })
 }
 
-export async function listOAuthResources(context: Context) {
+export async function actListOAuthResources(context: Context) {
   const options = adminOAuthResourceListQuerySchema.parse(context.req.query())
-  return context.json({ data: await listOAuthResourcesServices(options) })
+  return context.json({ data: await rawListOAuthResourcesManagement(options) })
 }
 
-export async function getOAuthResource(context: Context) {
+export async function actGetOAuthResource(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
-  return context.json({ data: await getOAuthResourceServices(id) })
+  return context.json({ data: await rawGetOAuthResourceManagement(id) })
 }
 
-export async function createOAuthResource(context: Context) {
+export async function actCreateOAuthResource(context: Context) {
   const input = adminOAuthResourcePayloadSchema.parse(await context.req.json())
   return context.json(
     {
-      data: await createOAuthResourceServices(input, context.req.raw.headers),
+      data: await rawCreateOAuthResourceManagement(input, context.req.raw.headers),
       message: "OAuth resource created",
     },
     201
   )
 }
 
-export async function updateOAuthResource(context: Context) {
+export async function actUpdateOAuthResource(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   const input = adminOAuthResourcePayloadSchema.parse(await context.req.json())
   return context.json({
-    data: await updateOAuthResourceServices(id, input, context.req.raw.headers),
+    data: await rawUpdateOAuthResourceManagement(id, input, context.req.raw.headers),
     message: "OAuth resource updated",
   })
 }
 
-export async function deleteOAuthResource(context: Context) {
+export async function actDeleteOAuthResource(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   return context.json({
-    data: await deleteOAuthResourceServices(id, context.req.raw.headers),
+    data: await rawDeleteOAuthResourceManagement(id, context.req.raw.headers),
     message: "OAuth resource deleted",
   })
 }
 
-export async function listOAuthConsents(context: Context) {
+export async function actListOAuthConsents(context: Context) {
   const options = adminConsentQuerySchema.parse(context.req.query())
-  return context.json({ data: await listOAuthConsentsServices(options) })
+  return context.json({ data: await rawListOAuthConsentsManagement(options) })
 }
 
-export async function listAuditLogs(context: Context) {
+export async function actListAuditLogs(context: Context) {
   const options = adminAuditQuerySchema.parse(context.req.query())
-  return context.json({ data: await listAuditLogsServices(options) })
+  return context.json({ data: await rawListAuditLogsManagement(options) })
 }
 
-export async function revokeAdminSession(context: Context) {
+export async function actRevokeAdminSession(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   return context.json({
-    data: await revokeAdminSessionServices(id, context.req.raw.headers),
+    data: await rawRevokeSessionManagement(id, context.req.raw.headers),
   })
 }
 
-export async function revokeAdminUserSessions(context: Context) {
+export async function actRevokeAdminUserSessions(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   return context.json({
-    data: await revokeAdminUserSessionsServices(id, context.req.raw.headers),
+    data: await rawRevokeUserSessionsManagement(id, context.req.raw.headers),
   })
 }
 
-export async function revokeOAuthConsent(context: Context) {
+export async function actRevokeOAuthConsent(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
-  return context.json({ data: await revokeOAuthConsentServices(id) })
+  return context.json({ data: await rawRevokeOAuthConsentManagement(id) })
 }

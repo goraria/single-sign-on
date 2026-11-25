@@ -13,16 +13,16 @@ import {
   Settings,
   SquareTerminal,
   Terminal,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { SimpleIcon } from "@/components/dashboard/simple-icon"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { SimpleIcon } from "@/components/dashboard/simple-icon";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@gorth-io/primitive/custom/collapsible"
+} from "@gorth-com/primitive/custom/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   Table,
   TableBody,
@@ -38,13 +38,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-import { cn } from "@gorth-io/primitive/cores/cn"
-
+} from "@gorth-com/primitive/default/table";
+import { cn } from "@gorth-com/primitive/cores/cn";
 import type {
   InfrastructureEnvironment,
   InfrastructureGroup,
-} from "./infrastructure-data"
+} from "@/utils/interface";
 
 export function ProjectEnvironments({ group }: { group: InfrastructureGroup }) {
   return (
@@ -127,7 +126,7 @@ export function ProjectEnvironments({ group }: { group: InfrastructureGroup }) {
         )}
       </CollapsibleContent>
     </Collapsible>
-  )
+  );
 }
 
 function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
@@ -189,7 +188,7 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
                     row.environment === "Production" &&
                       "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
                     row.environment === "Staging" &&
-                      "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+                      "bg-sky-500/10 text-sky-600 dark:text-sky-400",
                   )}
                 >
                   {row.environment}
@@ -203,7 +202,7 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
                   className={cn(
                     "rounded-sm px-1.5 py-0.5",
                     row.status === "Online" &&
-                      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
                   )}
                 >
                   <span
@@ -211,7 +210,7 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
                       "size-1.5 rounded-full",
                       row.status === "Online"
                         ? "bg-emerald-500"
-                        : "bg-destructive"
+                        : "bg-destructive",
                     )}
                   />
                   {row.status}
@@ -244,7 +243,7 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
                       aria-hidden="true"
                       className={cn(
                         "shrink-0 rounded-xs text-sm ring-1 ring-foreground/10",
-                        `flag:${row.countryCode}`
+                        `flag:${row.countryCode}`,
                       )}
                     />
                     {row.countryCode} · {row.plan}
@@ -294,12 +293,12 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
         </TableBody>
       </Table>
     </div>
-  )
+  );
 }
 
 function ResourceMeter({ label, value }: { label: string; value: number }) {
-  const isCritical = value >= 70
-  const isWarning = value >= 55
+  const isCritical = value >= 70;
+  const isWarning = value >= 55;
 
   return (
     <span className="min-w-0 space-y-1">
@@ -309,7 +308,7 @@ function ResourceMeter({ label, value }: { label: string; value: number }) {
           className={cn(
             "font-medium text-emerald-600 tabular-nums dark:text-emerald-400",
             isWarning && "text-amber-600 dark:text-amber-400",
-            isCritical && "text-destructive"
+            isCritical && "text-destructive",
           )}
         >
           {value}%
@@ -320,13 +319,13 @@ function ResourceMeter({ label, value }: { label: string; value: number }) {
           className={cn(
             "block h-full rounded-full bg-emerald-500",
             isWarning && "bg-amber-500",
-            isCritical && "bg-destructive"
+            isCritical && "bg-destructive",
           )}
           style={{ width: `${value}%` }}
         />
       </span>
     </span>
-  )
+  );
 }
 
 function EmptyProjectState() {
@@ -337,5 +336,5 @@ function EmptyProjectState() {
         <p className="font-medium text-sm">No environments in this project</p>
       </div>
     </div>
-  )
+  );
 }

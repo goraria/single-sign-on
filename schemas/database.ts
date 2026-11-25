@@ -1,10 +1,17 @@
-import { oauthScopeNameSchema as oauthScopeSchema } from "@/schemas/oauth-registry"
-import z from "@gorth-io/structure/cores/zod"
+import { oauthClientMetadataSchema } from "@/schemas/sso";
+import {
+  oauthBindingInsertSchema,
+  oauthBindingSelectSchema,
+  oauthBindingUpdateSchema,
+} from "@/schemas/oauth-binding";
+export { oauthClientMetadataSchema };
+import { oauthScopeNameSchema as oauthScopeSchema } from "@/schemas/oauth-registry";
+import z from "@gorth-com/structure/cores/zod";
 import {
   createInsertSchema,
   createSelectSchema,
   createUpdateSchema,
-} from "drizzle-orm/zod"
+} from "drizzle-orm/zod";
 
 import {
   account,
@@ -14,7 +21,6 @@ import {
   oauthAccessToken,
   oauthApplicationType,
   oauthClientAssertion,
-  oauthClientResource,
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
@@ -31,34 +37,28 @@ import {
   userStatus,
   user,
   verification,
-} from "@/database/schema"
+} from "@/database/schema";
 
-export const userRoleSchema = createSelectSchema(userRole)
-export const userStatusSchema = createSelectSchema(userStatus)
+export const userRoleSchema = createSelectSchema(userRole);
+export const userStatusSchema = createSelectSchema(userStatus);
 // API validation follows the grants currently supported by this provider;
 // database storage remains native string[] and does not require PostgreSQL enums.
 export const oauthGrantTypeSchema = z.enum([
   "authorization_code",
   "refresh_token",
   "client_credentials",
-])
-export const oauthResponseTypeSchema = z.enum(["code"])
+]);
+export const oauthResponseTypeSchema = z.enum(["code"]);
 export const oauthTokenEndpointAuthMethodSchema = createSelectSchema(
-  oauthTokenEndpointAuthMethod
-)
-export const oauthSubjectTypeSchema = createSelectSchema(oauthSubjectType)
+  oauthTokenEndpointAuthMethod,
+);
+export const oauthSubjectTypeSchema = createSelectSchema(oauthSubjectType);
 export const oauthApplicationTypeSchema =
-  createSelectSchema(oauthApplicationType)
+  createSelectSchema(oauthApplicationType);
 
-export { oauthScopeSchema }
+export { oauthScopeSchema };
 
-export const oauthClientMetadataSchema = z
-  .object({
-    description: z.string().nullable().optional(),
-  })
-  .catchall(z.unknown())
-
-export const userSelectSchema = createSelectSchema(user)
+export const userSelectSchema = createSelectSchema(user);
 export const userInsertSchema = createInsertSchema(user, {
   name: (schema) => schema.min(1).max(255),
   username: (schema) =>
@@ -69,7 +69,7 @@ export const userInsertSchema = createInsertSchema(user, {
   email: (schema) => schema.max(255).email(),
   firstName: (schema) => schema.max(128),
   lastName: (schema) => schema.max(128),
-})
+});
 export const userUpdateSchema = createUpdateSchema(user, {
   name: (schema) => schema.min(1).max(255),
   username: (schema) =>
@@ -80,88 +80,84 @@ export const userUpdateSchema = createUpdateSchema(user, {
   email: (schema) => schema.max(255).email(),
   firstName: (schema) => schema.max(128),
   lastName: (schema) => schema.max(128),
-})
+});
 
-export const sessionSelectSchema = createSelectSchema(session)
-export const sessionInsertSchema = createInsertSchema(session)
-export const sessionUpdateSchema = createUpdateSchema(session)
+export const sessionSelectSchema = createSelectSchema(session);
+export const sessionInsertSchema = createInsertSchema(session);
+export const sessionUpdateSchema = createUpdateSchema(session);
 
-export const accountSelectSchema = createSelectSchema(account)
-export const accountInsertSchema = createInsertSchema(account)
-export const accountUpdateSchema = createUpdateSchema(account)
+export const accountSelectSchema = createSelectSchema(account);
+export const accountInsertSchema = createInsertSchema(account);
+export const accountUpdateSchema = createUpdateSchema(account);
 
-export const verificationSelectSchema = createSelectSchema(verification)
-export const verificationInsertSchema = createInsertSchema(verification)
-export const verificationUpdateSchema = createUpdateSchema(verification)
+export const verificationSelectSchema = createSelectSchema(verification);
+export const verificationInsertSchema = createInsertSchema(verification);
+export const verificationUpdateSchema = createUpdateSchema(verification);
 
-export const jwksSelectSchema = createSelectSchema(jwks)
-export const jwksInsertSchema = createInsertSchema(jwks)
-export const jwksUpdateSchema = createUpdateSchema(jwks)
+export const jwksSelectSchema = createSelectSchema(jwks);
+export const jwksInsertSchema = createInsertSchema(jwks);
+export const jwksUpdateSchema = createUpdateSchema(jwks);
 
-export const oauthClientSelectSchema = createSelectSchema(oauthClient)
-export const oauthClientInsertSchema = createInsertSchema(oauthClient)
-export const oauthClientUpdateSchema = createUpdateSchema(oauthClient)
+export const oauthClientSelectSchema = createSelectSchema(oauthClient);
+export const oauthClientInsertSchema = createInsertSchema(oauthClient);
+export const oauthClientUpdateSchema = createUpdateSchema(oauthClient);
 
-export const oauthResourceSelectSchema = createSelectSchema(oauthResource)
-export const oauthResourceInsertSchema = createInsertSchema(oauthResource)
-export const oauthResourceUpdateSchema = createUpdateSchema(oauthResource)
-
-export const oauthClientResourceSelectSchema =
-  createSelectSchema(oauthClientResource)
-export const oauthClientResourceInsertSchema =
-  createInsertSchema(oauthClientResource)
-export const oauthClientResourceUpdateSchema =
-  createUpdateSchema(oauthClientResource)
+export const oauthResourceSelectSchema = createSelectSchema(oauthResource);
+export const oauthResourceInsertSchema = createInsertSchema(oauthResource);
+export const oauthResourceUpdateSchema = createUpdateSchema(oauthResource);
 
 export const oauthRefreshTokenSelectSchema =
-  createSelectSchema(oauthRefreshToken)
+  createSelectSchema(oauthRefreshToken);
 export const oauthRefreshTokenInsertSchema =
-  createInsertSchema(oauthRefreshToken)
+  createInsertSchema(oauthRefreshToken);
 export const oauthRefreshTokenUpdateSchema =
-  createUpdateSchema(oauthRefreshToken)
+  createUpdateSchema(oauthRefreshToken);
 
-export const oauthAccessTokenSelectSchema = createSelectSchema(oauthAccessToken)
-export const oauthAccessTokenInsertSchema = createInsertSchema(oauthAccessToken)
-export const oauthAccessTokenUpdateSchema = createUpdateSchema(oauthAccessToken)
+export const oauthAccessTokenSelectSchema =
+  createSelectSchema(oauthAccessToken);
+export const oauthAccessTokenInsertSchema =
+  createInsertSchema(oauthAccessToken);
+export const oauthAccessTokenUpdateSchema =
+  createUpdateSchema(oauthAccessToken);
 
-export const oauthConsentSelectSchema = createSelectSchema(oauthConsent)
-export const oauthConsentInsertSchema = createInsertSchema(oauthConsent)
-export const oauthConsentUpdateSchema = createUpdateSchema(oauthConsent)
+export const oauthConsentSelectSchema = createSelectSchema(oauthConsent);
+export const oauthConsentInsertSchema = createInsertSchema(oauthConsent);
+export const oauthConsentUpdateSchema = createUpdateSchema(oauthConsent);
 
 export const oauthClientAssertionSelectSchema =
-  createSelectSchema(oauthClientAssertion)
+  createSelectSchema(oauthClientAssertion);
 export const oauthClientAssertionInsertSchema =
-  createInsertSchema(oauthClientAssertion)
+  createInsertSchema(oauthClientAssertion);
 export const oauthClientAssertionUpdateSchema =
-  createUpdateSchema(oauthClientAssertion)
+  createUpdateSchema(oauthClientAssertion);
 
-export const ssoProviderSelectSchema = createSelectSchema(ssoProvider)
-export const ssoProviderInsertSchema = createInsertSchema(ssoProvider)
-export const ssoProviderUpdateSchema = createUpdateSchema(ssoProvider)
+export const ssoProviderSelectSchema = createSelectSchema(ssoProvider);
+export const ssoProviderInsertSchema = createInsertSchema(ssoProvider);
+export const ssoProviderUpdateSchema = createUpdateSchema(ssoProvider);
 
-export const organizationSelectSchema = createSelectSchema(organization)
-export const organizationInsertSchema = createInsertSchema(organization)
-export const organizationUpdateSchema = createUpdateSchema(organization)
+export const organizationSelectSchema = createSelectSchema(organization);
+export const organizationInsertSchema = createInsertSchema(organization);
+export const organizationUpdateSchema = createUpdateSchema(organization);
 
-export const memberSelectSchema = createSelectSchema(member)
-export const memberInsertSchema = createInsertSchema(member)
-export const memberUpdateSchema = createUpdateSchema(member)
+export const memberSelectSchema = createSelectSchema(member);
+export const memberInsertSchema = createInsertSchema(member);
+export const memberUpdateSchema = createUpdateSchema(member);
 
-export const invitationSelectSchema = createSelectSchema(invitation)
-export const invitationInsertSchema = createInsertSchema(invitation)
-export const invitationUpdateSchema = createUpdateSchema(invitation)
+export const invitationSelectSchema = createSelectSchema(invitation);
+export const invitationInsertSchema = createInsertSchema(invitation);
+export const invitationUpdateSchema = createUpdateSchema(invitation);
 
-export const teamSelectSchema = createSelectSchema(team)
-export const teamInsertSchema = createInsertSchema(team)
-export const teamUpdateSchema = createUpdateSchema(team)
+export const teamSelectSchema = createSelectSchema(team);
+export const teamInsertSchema = createInsertSchema(team);
+export const teamUpdateSchema = createUpdateSchema(team);
 
-export const teamMemberSelectSchema = createSelectSchema(teamMember)
-export const teamMemberInsertSchema = createInsertSchema(teamMember)
-export const teamMemberUpdateSchema = createUpdateSchema(teamMember)
+export const teamMemberSelectSchema = createSelectSchema(teamMember);
+export const teamMemberInsertSchema = createInsertSchema(teamMember);
+export const teamMemberUpdateSchema = createUpdateSchema(teamMember);
 
-export const rateLimitSelectSchema = createSelectSchema(rateLimit)
-export const rateLimitInsertSchema = createInsertSchema(rateLimit)
-export const rateLimitUpdateSchema = createUpdateSchema(rateLimit)
+export const rateLimitSelectSchema = createSelectSchema(rateLimit);
+export const rateLimitInsertSchema = createInsertSchema(rateLimit);
+export const rateLimitUpdateSchema = createUpdateSchema(rateLimit);
 
 export const databaseSchemas = {
   user: {
@@ -199,10 +195,10 @@ export const databaseSchemas = {
     insert: oauthResourceInsertSchema,
     update: oauthResourceUpdateSchema,
   },
-  oauthClientResource: {
-    select: oauthClientResourceSelectSchema,
-    insert: oauthClientResourceInsertSchema,
-    update: oauthClientResourceUpdateSchema,
+  oauthBinding: {
+    select: oauthBindingSelectSchema,
+    insert: oauthBindingInsertSchema,
+    update: oauthBindingUpdateSchema,
   },
   oauthRefreshToken: {
     select: oauthRefreshTokenSelectSchema,
@@ -259,43 +255,40 @@ export const databaseSchemas = {
     insert: rateLimitInsertSchema,
     update: rateLimitUpdateSchema,
   },
-}
+};
 
-export type UserData = z.infer<typeof userSelectSchema>
-export type UserRoleData = z.infer<typeof userRoleSchema>
-export type UserStatusData = z.infer<typeof userStatusSchema>
-export type OAuthScopeData = z.infer<typeof oauthScopeSchema>
-export type OAuthGrantTypeData = z.infer<typeof oauthGrantTypeSchema>
-export type OAuthResponseTypeData = z.infer<typeof oauthResponseTypeSchema>
+export type UserData = z.infer<typeof userSelectSchema>;
+export type UserRoleData = z.infer<typeof userRoleSchema>;
+export type UserStatusData = z.infer<typeof userStatusSchema>;
+export type OAuthScopeData = z.infer<typeof oauthScopeSchema>;
+export type OAuthGrantTypeData = z.infer<typeof oauthGrantTypeSchema>;
+export type OAuthResponseTypeData = z.infer<typeof oauthResponseTypeSchema>;
 export type OAuthTokenEndpointAuthMethodData = z.infer<
   typeof oauthTokenEndpointAuthMethodSchema
->
-export type OAuthSubjectTypeData = z.infer<typeof oauthSubjectTypeSchema>
+>;
+export type OAuthSubjectTypeData = z.infer<typeof oauthSubjectTypeSchema>;
 export type OAuthApplicationTypeData = z.infer<
   typeof oauthApplicationTypeSchema
->
-export type SessionData = z.infer<typeof sessionSelectSchema>
-export type AccountData = z.infer<typeof accountSelectSchema>
-export type VerificationData = z.infer<typeof verificationSelectSchema>
-export type JwksData = z.infer<typeof jwksSelectSchema>
-export type OAuthClientData = z.infer<typeof oauthClientSelectSchema>
-export type OAuthResourceData = z.infer<typeof oauthResourceSelectSchema>
-export type OAuthClientResourceData = z.infer<
-  typeof oauthClientResourceSelectSchema
->
-export type OAuthClientMetadataData = z.infer<typeof oauthClientMetadataSchema>
+>;
+export type SessionData = z.infer<typeof sessionSelectSchema>;
+export type AccountData = z.infer<typeof accountSelectSchema>;
+export type VerificationData = z.infer<typeof verificationSelectSchema>;
+export type JwksData = z.infer<typeof jwksSelectSchema>;
+export type OAuthClientData = z.infer<typeof oauthClientSelectSchema>;
+export type OAuthResourceData = z.infer<typeof oauthResourceSelectSchema>;
+export type OAuthClientMetadataData = z.infer<typeof oauthClientMetadataSchema>;
 export type OAuthRefreshTokenData = z.infer<
   typeof oauthRefreshTokenSelectSchema
->
-export type OAuthAccessTokenData = z.infer<typeof oauthAccessTokenSelectSchema>
-export type OAuthConsentData = z.infer<typeof oauthConsentSelectSchema>
+>;
+export type OAuthAccessTokenData = z.infer<typeof oauthAccessTokenSelectSchema>;
+export type OAuthConsentData = z.infer<typeof oauthConsentSelectSchema>;
 export type OAuthClientAssertionData = z.infer<
   typeof oauthClientAssertionSelectSchema
->
-export type SsoProviderData = z.infer<typeof ssoProviderSelectSchema>
-export type OrganizationData = z.infer<typeof organizationSelectSchema>
-export type MemberData = z.infer<typeof memberSelectSchema>
-export type InvitationData = z.infer<typeof invitationSelectSchema>
-export type TeamData = z.infer<typeof teamSelectSchema>
-export type TeamMemberData = z.infer<typeof teamMemberSelectSchema>
-export type RateLimitData = z.infer<typeof rateLimitSelectSchema>
+>;
+export type SsoProviderData = z.infer<typeof ssoProviderSelectSchema>;
+export type OrganizationData = z.infer<typeof organizationSelectSchema>;
+export type MemberData = z.infer<typeof memberSelectSchema>;
+export type InvitationData = z.infer<typeof invitationSelectSchema>;
+export type TeamData = z.infer<typeof teamSelectSchema>;
+export type TeamMemberData = z.infer<typeof teamMemberSelectSchema>;
+export type RateLimitData = z.infer<typeof rateLimitSelectSchema>;

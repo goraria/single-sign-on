@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
 import {
   ArrowUpRight,
   PackageCheck,
   PackageX,
   TriangleAlert,
-} from "@gorth-io/primitive/cores/lucide"
-import { Label, Pie, PieChart } from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/lucide";
+import { Label, Pie, PieChart } from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -15,52 +15,52 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
-} from "@gorth-io/primitive/default/chart"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/chart";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
 const chartData = [
   { month: "current", "in-stock": 760, "low-stock": 320, "out-of-stock": 160 },
-]
+];
 const totalUnits =
   chartData[0]["in-stock"] +
   chartData[0]["low-stock"] +
-  chartData[0]["out-of-stock"]
+  chartData[0]["out-of-stock"];
 const availablePercent = Math.round(
-  (chartData[0]["in-stock"] / totalUnits) * 100
-)
-const gaugeSegmentCount = 32
+  (chartData[0]["in-stock"] / totalUnits) * 100,
+);
+const gaugeSegmentCount = 32;
 const inStockSegments = Math.round(
-  (chartData[0]["in-stock"] / totalUnits) * gaugeSegmentCount
-)
+  (chartData[0]["in-stock"] / totalUnits) * gaugeSegmentCount,
+);
 const lowStockSegments = Math.round(
-  (chartData[0]["low-stock"] / totalUnits) * gaugeSegmentCount
-)
+  (chartData[0]["low-stock"] / totalUnits) * gaugeSegmentCount,
+);
 
 function getGaugeSegmentStatus(index: number) {
   if (index < inStockSegments) {
-    return "in-stock"
+    return "in-stock";
   }
 
   if (index < inStockSegments + lowStockSegments) {
-    return "low-stock"
+    return "low-stock";
   }
 
-  return "out-of-stock"
+  return "out-of-stock";
 }
 
 const gaugeSegments = Array.from({ length: gaugeSegmentCount }, (_, index) => {
-  const status = getGaugeSegmentStatus(index)
+  const status = getGaugeSegmentStatus(index);
   return {
     fill: `var(--color-${status})`,
     id: `segment-${index + 1}`,
     status,
     value: 1,
-  }
-})
+  };
+});
 
 const inventorySummary = [
   {
@@ -78,7 +78,7 @@ const inventorySummary = [
     label: "Out",
     value: chartData[0]["out-of-stock"],
   },
-] as const
+] as const;
 
 const chartConfig = {
   "in-stock": {
@@ -93,7 +93,7 @@ const chartConfig = {
     label: "Out of stock",
     color: "var(--destructive)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 export function Inventory() {
   return (
@@ -146,7 +146,7 @@ export function Inventory() {
                           Available
                         </tspan>
                       </text>
-                    )
+                    );
                   }
                 }}
               />
@@ -177,5 +177,5 @@ export function Inventory() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

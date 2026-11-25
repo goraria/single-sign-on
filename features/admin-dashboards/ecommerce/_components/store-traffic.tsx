@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 
-import { format, subMinutes } from "date-fns"
-import { ArrowUpRight } from "@gorth-io/primitive/cores/lucide"
+import { format, subMinutes } from "date-fns";
+import { ArrowUpRight } from "@gorth-com/primitive/cores/lucide";
 import {
   Area,
   AreaChart,
@@ -11,7 +11,7 @@ import {
   Line,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -20,7 +20,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
@@ -28,9 +28,9 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
-const trafficIntervalMinutes = 15
+const trafficIntervalMinutes = 15;
 
 const trafficPoints = [
   { visitors: 280, anomalies: 8 },
@@ -129,18 +129,18 @@ const trafficPoints = [
   { visitors: 20, anomalies: 4 },
   { visitors: 120, anomalies: 3 },
   { visitors: 5, anomalies: 2 },
-] as const
+] as const;
 
 function getTrafficData() {
-  const now = new Date()
+  const now = new Date();
 
   return trafficPoints.map((point, index) => ({
     ...point,
     timestamp: subMinutes(
       now,
-      (trafficPoints.length - 1 - index) * trafficIntervalMinutes
+      (trafficPoints.length - 1 - index) * trafficIntervalMinutes,
     ).toISOString(),
-  }))
+  }));
 }
 
 const trafficConfig = {
@@ -152,23 +152,23 @@ const trafficConfig = {
     label: "Anomalies",
     color: "var(--destructive)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 function formatTrafficTooltipLabel(value: string) {
-  return format(new Date(value), "h:mm a, do MMMM yyyy")
+  return format(new Date(value), "h:mm a, do MMMM yyyy");
 }
 
 export function StoreTraffic() {
-  const [trafficData] = useState(() => getTrafficData())
-  const firstTrafficTimestamp = trafficData[0].timestamp
-  const lastTrafficTimestamp = trafficData.at(-1)?.timestamp ?? ""
+  const [trafficData] = useState(() => getTrafficData());
+  const firstTrafficTimestamp = trafficData[0].timestamp;
+  const lastTrafficTimestamp = trafficData.at(-1)?.timestamp ?? "";
 
   function formatTrafficTick(value: string) {
     if (value === firstTrafficTimestamp) {
-      return "24h ago"
+      return "24h ago";
     }
 
-    return value === lastTrafficTimestamp ? "now" : ""
+    return value === lastTrafficTimestamp ? "now" : "";
   }
 
   return (
@@ -268,5 +268,5 @@ export function StoreTraffic() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

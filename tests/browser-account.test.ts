@@ -7,8 +7,11 @@ const upstream = vi.hoisted(() => ({
   paths: [] as string[],
 }))
 vi.mock("server-only", () => ({}))
+vi.mock("@/database", () => ({ database: {} }))
 vi.mock("@/utils/environment", () => ({
   appUrl: "http://localhost:3300",
+  isDevelopment: false,
+  isProduction: true,
 }))
 vi.mock("@/lib/auth/server/index", async () => {
   const authModule = await (() => ({
@@ -19,11 +22,11 @@ vi.mock("@/lib/auth/server/index", async () => {
       },
     },
   }))()
-  return { ...authModule, getAuth: async () => authModule.auth }
+  return { ...authModule, authServer: authModule.auth }
 })
 vi.mock("@/services/route", () => ({
-  validateOAuthRedirectPolicy: async () => false,
-  signOutRouteSession: async ({
+  rawValidateOAuthRedirectPolicy: async () => false,
+  rawSignOutRouteSession: async ({
     cookie,
     origin,
   }: {

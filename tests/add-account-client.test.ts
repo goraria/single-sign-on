@@ -65,7 +65,7 @@ it.each(["email", "username"])(
         )
       }
     )
-    const { signInWithIdentifier } = await import("@/lib/auth/client/username")
+    const { signInWithIdentifier } = await import("@/lib/auth/client/flow")
     const result = await signInWithIdentifier(
       {
         identifier: method === "email" ? "first@example.test" : "first.user",

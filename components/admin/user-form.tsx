@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { type FormEvent, useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { Input } from "@gorth-io/primitive/default/input"
-import { Label } from "@gorth-io/primitive/default/label"
+import { type FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Select,
   SelectGroup,
@@ -13,32 +13,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { PasswordInput } from "@gorth-io/primitive/custom/input-password"
-import { LoadingScreen } from "@/features/shared/loading"
-import { userRoles } from "@/utils/renderer"
+} from "@gorth-com/primitive/custom/select";
+import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { LoadingScreen } from "@/features/shared/loading";
+import { userRoles } from "@/utils/renderer";
 import {
-  type AdminUser,
-  type AdminUserPayload,
   useCreateUserMutation,
   useUpdateUserMutation,
   useUserQuery,
-} from "@/services/client/admin"
-
-interface UserFormState {
-  firstName: string
-  lastName: string
-  username: string
-  name: string
-  email: string
-  image: string
-  role: AdminUser["role"]
-  emailVerified: boolean
-  banned: boolean
-  banExpires: string
-  banReason: string
-  password: string
-}
+} from "@/queries/admin";
+import type {
+  AdminUser,
+  AdminUserPayload,
+  UserFormState,
+} from "@/utils/interface";
 
 const emptyUser: UserFormState = {
   firstName: "",
@@ -53,15 +41,15 @@ const emptyUser: UserFormState = {
   banExpires: "",
   banReason: "",
   password: "",
-}
+};
 
 function toDateTimeLocal(value: string | null) {
-  if (!value) return ""
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ""
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
 
-  const offset = date.getTimezoneOffset() * 60_000
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16)
+  const offset = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }
 
 function toUserFormState(user: AdminUser): UserFormState {
@@ -78,44 +66,44 @@ function toUserFormState(user: AdminUser): UserFormState {
     banExpires: toDateTimeLocal(user.banExpires),
     banReason: user.banReason ?? "",
     password: "",
-  }
+  };
 }
 
 export function UserEditor({ id }: { id: string }) {
-  const userQuery = useUserQuery(id)
-  const user = userQuery.data
+  const userQuery = useUserQuery(id);
+  const user = userQuery.data;
 
-  if (userQuery.isLoading) return <LoadingScreen />
+  if (userQuery.isLoading) return <LoadingScreen />;
   if (userQuery.error || !user) {
     return (
       <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
         {userQuery.error?.message ?? "User not found"}
       </div>
-    )
+    );
   }
 
-  return <UserForm user={user} />
+  return <UserForm user={user} />;
 }
 
 export function UserForm({ user }: { user?: AdminUser }) {
-  const router = useRouter()
+  const router = useRouter();
   const [form, setForm] = useState(() =>
-    user ? toUserFormState(user) : emptyUser
-  )
-  const [createUser, createResult] = useCreateUserMutation()
-  const [updateUser, updateResult] = useUpdateUserMutation()
-  const saving = createResult.isLoading || updateResult.isLoading
-  const error = createResult.error ?? updateResult.error
+    user ? toUserFormState(user) : emptyUser,
+  );
+  const [createUser, createResult] = useCreateUserMutation();
+  const [updateUser, updateResult] = useUpdateUserMutation();
+  const saving = createResult.isLoading || updateResult.isLoading;
+  const error = createResult.error ?? updateResult.error;
 
   function update<Key extends keyof UserFormState>(
     key: Key,
-    value: UserFormState[Key]
+    value: UserFormState[Key],
   ) {
-    setForm((current) => ({ ...current, [key]: value }))
+    setForm((current) => ({ ...current, [key]: value }));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+    event.preventDefault();
 
     const payload: AdminUserPayload = {
       firstName: form.firstName.trim(),
@@ -132,7 +120,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
         : null,
       banReason: form.banReason.trim() || null,
       password: form.password,
-    }
+    };
 
     try {
       const saved = user
@@ -143,10 +131,10 @@ export function UserForm({ user }: { user?: AdminUser }) {
               password: payload.password || undefined,
             },
           }).unwrap()
-        : await createUser(payload).unwrap()
+        : await createUser(payload).unwrap();
 
-      router.replace(`/admin/user/edit/${saved.id}`)
-      router.refresh()
+      router.replace(`/admin/user/edit/${saved.id}`);
+      router.refresh();
     } catch {
       // Caller exposes the normalized error through the mutation result.
     }
@@ -315,7 +303,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
         </div>
       </form>
     </div>
-  )
+  );
 }
 
 function TextField({
@@ -323,14 +311,14 @@ function TextField({
   htmlFor,
   children,
 }: {
-  label: string
-  htmlFor: string
-  children: React.ReactNode
+  label: string;
+  htmlFor: string;
+  children: React.ReactNode;
 }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
-  )
+  );
 }

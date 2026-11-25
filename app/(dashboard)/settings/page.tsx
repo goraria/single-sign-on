@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation"
-import { getSession } from "@/services/session"
+import { rawGetSession } from "@/services/session"
 import { ProfilePage } from "@/features/settings/profile-template"
 import { profile as demoProfile } from "@/features/settings/profile-template/_components/profile-data"
 
 export const metadata = { title: "Settings" }
 
 export default async function Page() {
-  const session = await getSession()
+  const session = await rawGetSession()
   if (!session?.user) redirect("/auth/sign-in?redirect=%2Fsettings")
   const user = session.user
   const profile = {

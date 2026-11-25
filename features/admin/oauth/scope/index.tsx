@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Input } from "@gorth-io/primitive/default/input"
+import { useState } from "react";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   Table,
   TableHeader,
@@ -18,18 +18,18 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@gorth-io/primitive/default/table"
+} from "@gorth-com/primitive/default/table";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-io/primitive/custom/tabs"
+} from "@gorth-com/primitive/custom/tabs";
 import {
   InputGroup,
   InputGroupInput,
   InputGroupAddon,
-} from "@gorth-io/primitive/default/input-group"
+} from "@gorth-com/primitive/default/input-group";
 import {
   Search,
   Plus,
@@ -37,14 +37,14 @@ import {
   Trash2,
   Rows3,
   Grid3X3,
-} from "@gorth-io/primitive/cores/lucide"
-import { Spinner } from "@gorth-io/primitive/default/spinner"
+} from "@gorth-com/primitive/cores/lucide";
+import { Spinner } from "@gorth-com/primitive/default/spinner";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-io/primitive/default/field"
+} from "@gorth-com/primitive/default/field";
 import {
   Dialog,
   DialogClose,
@@ -53,40 +53,40 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@gorth-io/primitive/default/dialog"
-import { oauthScopeNameSchema } from "@/schemas/oauth-registry"
-import { oidcScopes } from "@/utils/oauth"
-import { getOAuthScopeGroups } from "@/utils/client/oauth-scope-groups"
+} from "@gorth-com/primitive/default/dialog";
+import { oauthScopeNameSchema } from "@/schemas/oauth-registry";
+import { oidcScopes, getOAuthScopeGroups } from "@/utils/oauth";
+
 import {
   useOAuthScopeRegistryQuery,
   usePublishOAuthScopeMutation,
-} from "@/services/client/admin"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@/queries/admin";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
 export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
-  const registry = useOAuthScopeRegistryQuery()
-  const [publish, result] = usePublishOAuthScopeMutation()
-  const [draft, setDraft] = useState<string[]>([])
-  const [removed, setRemoved] = useState<string[]>([])
-  const [search, setSearch] = useState("")
-  const [adding, setAdding] = useState(false)
-  const [scopeName, setScopeName] = useState("")
-  const [validationError, setValidationError] = useState("")
-  const latest = registry.data?.revisions[0]
+  const registry = useOAuthScopeRegistryQuery();
+  const [publish, result] = usePublishOAuthScopeMutation();
+  const [draft, setDraft] = useState<string[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [scopeName, setScopeName] = useState("");
+  const [validationError, setValidationError] = useState("");
+  const latest = registry.data?.revisions[0];
   const scopes = [...new Set([...(latest?.scopes ?? []), ...draft])]
     .filter((scope) => !removed.includes(scope))
-    .sort()
+    .sort();
   const changed =
     draft.some((scope) => !latest?.scopes.includes(scope)) ||
-    removed.some((scope) => latest?.scopes.includes(scope))
-  const query = search.trim().toLowerCase()
-  const rows = scopes.filter((scope) => scope.toLowerCase().includes(query))
-  const busy = registry.isLoading || result.isLoading
+    removed.some((scope) => latest?.scopes.includes(scope));
+  const query = search.trim().toLowerCase();
+  const rows = scopes.filter((scope) => scope.toLowerCase().includes(query));
+  const busy = registry.isLoading || result.isLoading;
   const removeScope = (scope: string) => {
-    setDraft((current) => current.filter((value) => value !== scope))
+    setDraft((current) => current.filter((value) => value !== scope));
     if (latest?.scopes.includes(scope))
-      setRemoved((current) => [...new Set([...current, scope])])
-  }
+      setRemoved((current) => [...new Set([...current, scope])]);
+  };
   const groups = (scope: string) => (
     <div className="flex flex-nowrap items-center gap-1 overflow-x-auto">
       {getOAuthScopeGroups(scope).map((group, index) => (
@@ -95,7 +95,7 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
         </Badge>
       ))}
     </div>
-  )
+  );
   const action = (scope: string) =>
     canPublish ? (
       <Button
@@ -113,7 +113,7 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
       >
         <Trash2 />
       </Button>
-    ) : null
+    ) : null;
   return (
     <div className="flex flex-col gap-4">
       <Tabs defaultValue="list">
@@ -144,15 +144,15 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                     !latest || busy || Boolean(registry.error) || !changed
                   }
                   onClick={() => {
-                    if (!latest) return
+                    if (!latest) return;
                     void publish({ baseRevision: latest.revision, scopes })
                       .unwrap()
                       .then(async () => {
-                        await registry.refetch()
-                        setDraft([])
-                        setRemoved([])
+                        await registry.refetch();
+                        setDraft([]);
+                        setRemoved([]);
                       })
-                      .catch(() => undefined)
+                      .catch(() => undefined);
                   }}
                 >
                   Publish next revision
@@ -162,7 +162,7 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                 variant="outline"
                 disabled={busy}
                 onClick={() => {
-                  void registry.refetch()
+                  void registry.refetch();
                 }}
               >
                 <RotateCw data-icon="inline-start" />
@@ -172,9 +172,9 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                 <Button
                   disabled={!latest || busy}
                   onClick={() => {
-                    setScopeName("")
-                    setValidationError("")
-                    setAdding(true)
+                    setScopeName("");
+                    setValidationError("");
+                    setAdding(true);
                   }}
                 >
                   <Plus data-icon="inline-start" />
@@ -307,28 +307,28 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
           <form
             id="add-oauth-scope"
             onSubmit={(event) => {
-              event.preventDefault()
-              if (!canPublish || !latest || result.isLoading) return
-              const parsed = oauthScopeNameSchema.safeParse(scopeName.trim())
+              event.preventDefault();
+              if (!canPublish || !latest || result.isLoading) return;
+              const parsed = oauthScopeNameSchema.safeParse(scopeName.trim());
               if (!parsed.success) {
                 setValidationError(
-                  "Use 1–128 characters without spaces, double quotes or backslashes."
-                )
-                return
+                  "Use 1–128 characters without spaces, double quotes or backslashes.",
+                );
+                return;
               }
               if (scopes.includes(parsed.data)) {
-                setValidationError("This scope already exists.")
-                return
+                setValidationError("This scope already exists.");
+                return;
               }
               if (scopes.length >= 512) {
-                setValidationError("The registry supports at most 512 scopes.")
-                return
+                setValidationError("The registry supports at most 512 scopes.");
+                return;
               }
-              setDraft((current) => [...current, parsed.data])
+              setDraft((current) => [...current, parsed.data]);
               setRemoved((current) =>
-                current.filter((scope) => scope !== parsed.data)
-              )
-              setAdding(false)
+                current.filter((scope) => scope !== parsed.data),
+              );
+              setAdding(false);
             }}
           >
             <FieldGroup>
@@ -338,8 +338,8 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                   id="oauth-scope-name"
                   value={scopeName}
                   onChange={(event) => {
-                    setScopeName(event.target.value)
-                    setValidationError("")
+                    setScopeName(event.target.value);
+                    setValidationError("");
                   }}
                   maxLength={128}
                   placeholder="chat:read"
@@ -370,5 +370,5 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

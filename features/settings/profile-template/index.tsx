@@ -1,4 +1,4 @@
-import { LockKeyhole } from "@gorth-io/primitive/cores/lucide"
+import { LockKeyhole } from "@gorth-com/primitive/cores/lucide";
 
 import {
   Breadcrumb,
@@ -6,23 +6,23 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@gorth-io/primitive/default/breadcrumb"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/breadcrumb";
+import { Separator } from "@gorth-com/primitive/default/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-io/primitive/custom/tabs"
+} from "@gorth-com/primitive/custom/tabs";
 
-import type { ProfileRecord } from "./_components/profile-data"
-import { ProfileDocuments } from "./_components/profile-documents"
-import { EmploymentDetails } from "./_components/profile-employment-details"
-import { ProfileHeader } from "./_components/profile-header"
-import { ProfileOverview } from "./_components/profile-overview"
-import { PersonalDetails } from "./_components/profile-personal-details"
-import { ProfileStatusSidebar } from "./_components/profile-status-sidebar"
-import { TimeOffDetails } from "./_components/profile-time-off-details"
+import { ProfileDocuments } from "./_components/profile-documents";
+import { EmploymentDetails } from "./_components/profile-employment-details";
+import { ProfileHeader } from "./_components/profile-header";
+import { ProfileOverview } from "./_components/profile-overview";
+import { PersonalDetails } from "./_components/profile-personal-details";
+import { ProfileStatusSidebar } from "./_components/profile-status-sidebar";
+import { TimeOffDetails } from "./_components/profile-time-off-details";
+import type { ProfileRecord } from "@/utils/interface";
 
 export function ProfilePage({ profile }: { profile: ProfileRecord }) {
   return (
@@ -110,5 +110,5 @@ export function ProfilePage({ profile }: { profile: ProfileRecord }) {
         </div>
       </Tabs>
     </div>
-  )
+  );
 }

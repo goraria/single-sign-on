@@ -1,52 +1,52 @@
-"use client"
+"use client";
 
-import { TableLoading } from "@/features/shared/loading"
+import { TableLoading } from "@/features/shared/loading";
 
-import { useMemo, useState } from "react"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
-import { DataTable } from "@gorth-io/primitive/custom/data-table"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Input } from "@gorth-io/primitive/default/input"
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { useMemo, useState } from "react";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import { DataTable } from "@gorth-com/primitive/custom/data-table";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@gorth-io/primitive/default/dialog"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { useAdminTable } from "@/hooks/use-admin-table"
-import { formatDateTime } from "@/utils/client/formatter"
+} from "@gorth-com/primitive/default/dialog";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { useTable } from "@/hooks/use-table";
+import { formatDateTime } from "@/utils/formatter";
 import {
-  type OAuthConsent,
   useOAuthConsentsQuery,
   useRevokeOAuthConsentMutation,
-} from "@/services/client/admin"
+} from "@/queries/admin";
+import type { OAuthConsent } from "@/utils/interface";
 
 export function OAuthConsents() {
-  const table = useAdminTable()
+  const table = useTable();
   const [filters, setFilters] = useState<{
-    userId?: string
-    clientId?: string
-  }>({})
-  const [selected, setSelected] = useState<OAuthConsent | null>(null)
+    userId?: string;
+    clientId?: string;
+  }>({});
+  const [selected, setSelected] = useState<OAuthConsent | null>(null);
   const query = useOAuthConsentsQuery({
     page: table.pagination.pageIndex + 1,
     limit: table.pagination.pageSize,
     search: table.search || undefined,
     ...filters,
-  })
-  const [revoke, mutation] = useRevokeOAuthConsentMutation()
-  const error = query.error ?? mutation.error
+  });
+  const [revoke, mutation] = useRevokeOAuthConsentMutation();
+  const error = query.error ?? mutation.error;
   const columns = useMemo<DataTableProps<OAuthConsent>["columns"]>(
     () => [
       {
@@ -130,18 +130,18 @@ export function OAuthConsents() {
                 onClick={async () => {
                   if (
                     !window.confirm(
-                      `Revoke every consent and stored grant for ${row.original.userEmail ?? row.original.userId} and ${row.original.clientName ?? row.original.clientId}? Refresh and stored access tokens will be revoked. Self-contained JWTs may remain valid until expiry. Clients configured to skip consent may obtain new grants after authorization.`
+                      `Revoke every consent and stored grant for ${row.original.userEmail ?? row.original.userId} and ${row.original.clientName ?? row.original.clientId}? Refresh and stored access tokens will be revoked. Self-contained JWTs may remain valid until expiry. Clients configured to skip consent may obtain new grants after authorization.`,
                     )
                   )
-                    return
+                    return;
                   try {
-                    await revoke(row.original.id).unwrap()
-                    setSelected(null)
+                    await revoke(row.original.id).unwrap();
+                    setSelected(null);
                     toast.add({
                       type: "success",
                       description:
                         "Consent and stored grants revoked. JWTs may remain valid until expiry.",
-                    })
+                    });
                   } catch {
                     /* Caller reports errors. */
                   }
@@ -154,24 +154,24 @@ export function OAuthConsents() {
         ),
       },
     ],
-    [mutation.isLoading, revoke]
-  )
+    [mutation.isLoading, revoke],
+  );
 
   const grantFilters = (
     <form
       className="flex flex-wrap gap-2"
       onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
         setFilters({
           userId: String(data.get("userId") ?? "").trim() || undefined,
           clientId: String(data.get("clientId") ?? "").trim() || undefined,
-        })
-        table.resetPage()
+        });
+        table.resetPage();
       }}
       onReset={() => {
-        setFilters({})
-        table.resetPage()
+        setFilters({});
+        table.resetPage();
       }}
     >
       <Input
@@ -193,7 +193,7 @@ export function OAuthConsents() {
         Reset
       </Button>
     </form>
-  )
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -225,7 +225,7 @@ export function OAuthConsents() {
       <Dialog
         open={Boolean(selected)}
         onOpenChange={(open) => {
-          if (!open) setSelected(null)
+          if (!open) setSelected(null);
         }}
       >
         {selected && (
@@ -278,5 +278,5 @@ export function OAuthConsents() {
         )}
       </Dialog>
     </div>
-  )
+  );
 }

@@ -2,16 +2,16 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Ellipsis,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 export function AnalyticsKpiStrip() {
   return (
@@ -154,5 +154,5 @@ export function AnalyticsKpiStrip() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

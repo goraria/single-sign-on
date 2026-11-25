@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useLayoutEffect, useRef } from "react"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
+import { useLayoutEffect, useRef } from "react";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import {
   Camera,
   RotateCcw,
   Save,
   ShieldCheck,
   Trash2,
-} from "@gorth-io/primitive/cores/lucide"
-import { NavProfile } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
+} from "@gorth-com/primitive/cores/lucide";
+import { NavProfile } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@gorth-io/primitive/default/accordion"
+} from "@gorth-com/primitive/default/accordion";
 import {
   Card,
   CardContent,
@@ -24,10 +24,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { Input } from "@gorth-io/primitive/default/input"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@gorth-com/primitive/default/card";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Select,
   SelectContent,
@@ -35,18 +35,18 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { Toaster, toast } from "@gorth-io/primitive/custom/toast"
-import { Spinner } from "@gorth-io/primitive/pattern/spinner"
+} from "@gorth-com/primitive/custom/select";
+import { Toaster, toast } from "@gorth-com/primitive/custom/toast";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 
-import { ChangePasswordForm } from "@/components/auth/change-password-form"
-import { FieldError } from "@/components/auth/field-error"
-import { LoadingScreen } from "@/features/shared/loading"
-import { useAuth, type AuthUser } from "@/hooks/use-auth"
-import { useUser } from "@/hooks/use-user"
-import { auth } from "@/lib/auth/client"
-import { getUsernameAvailabilityError } from "@/lib/auth/client/username"
-import { useUploadProfileImageMutation } from "@/services/client/media"
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { FieldError } from "@/components/auth/field-error";
+import { LoadingScreen } from "@/features/shared/loading";
+import { useAuth } from "@/hooks/use-auth";
+import { useUser } from "@/hooks/use-user";
+import { authClient } from "@/lib/auth/client";
+import { getUsernameAvailabilityError } from "@/lib/auth/client/flow";
+import { useUploadProfileImageMutation } from "@/queries/media";
 import {
   formatDisplayName,
   formatDate,
@@ -54,8 +54,9 @@ import {
   getAccountProfileDefaults,
   sanitizeUsernameInput,
   type DisplayNameFormat,
-} from "@/utils/client/formatter"
-import { accountProfileSchema } from "@/schemas/auth"
+} from "@/utils/formatter";
+import { accountProfileSchema } from "@/schemas/auth";
+import type { AuthUser } from "@/utils/interface";
 
 function AccountDetail({ label, value }: { label: string; value: string }) {
   return (
@@ -65,11 +66,11 @@ function AccountDetail({ label, value }: { label: string; value: string }) {
       </dt>
       <dd className="text-sm font-medium break-words">{value || "Unknown"}</dd>
     </div>
-  )
+  );
 }
 
 function AccountDetailsCard({ account }: { account: AuthUser }) {
-  const user = useUser()
+  const user = useUser();
   const details = [
     ["Account ID", account.id],
     ["Username", account.username ?? "Unknown"],
@@ -85,7 +86,7 @@ function AccountDetailsCard({ account }: { account: AuthUser }) {
       "Updated at",
       account.updatedAt ? formatDate(account.updatedAt) : "Unknown",
     ],
-  ] as const
+  ] as const;
 
   return (
     <Card>
@@ -122,77 +123,77 @@ function AccountDetailsCard({ account }: { account: AuthUser }) {
         </Accordion>
       </CardFooter>
     </Card>
-  )
+  );
 }
 
 function ProfileCard() {
-  const authState = useAuth()
-  const account = authState.account
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const authState = useAuth();
+  const account = authState.account;
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadProfileImage, uploadProfileImageState] =
-    useUploadProfileImageMutation()
-  const uploading = uploadProfileImageState.isLoading
+    useUploadProfileImageMutation();
+  const uploading = uploadProfileImageState.isLoading;
   const form = useForm({
     defaultValues: getAccountProfileDefaults(account),
     validators: { onChange: accountProfileSchema },
     onSubmit: async ({ value }) => {
       try {
-        const result = await auth.updateUser({
+        const result = await authClient.updateUser({
           name: formatDisplayName(value.nameFormat, value),
           username: value.username.trim(),
           firstName: value.firstName.trim(),
           lastName: value.lastName.trim(),
           image: value.image.trim() || null,
-        } as Parameters<typeof auth.updateUser>[0] & {
-          username: string
-          firstName: string
-          lastName: string
-        })
+        } as Parameters<typeof authClient.updateUser>[0] & {
+          username: string;
+          firstName: string;
+          lastName: string;
+        });
 
         if (result.error) {
-          const message = result.error.message ?? "Unable to update account."
-          toast.add({ type: "error", description: message, priority: "high" })
-          return
+          const message = result.error.message ?? "Unable to update account.";
+          toast.add({ type: "error", description: message, priority: "high" });
+          return;
         }
 
         toast.add({
           type: "success",
           description: "Account information has been updated.",
-        })
+        });
       } catch (cause) {
         const message =
-          cause instanceof Error ? cause.message : "Unable to update account."
-        toast.add({ type: "error", description: message, priority: "high" })
+          cause instanceof Error ? cause.message : "Unable to update account.";
+        toast.add({ type: "error", description: message, priority: "high" });
       }
     },
-  })
+  });
 
   useLayoutEffect(() => {
-    form.reset(getAccountProfileDefaults(account))
-  }, [account, form])
+    form.reset(getAccountProfileDefaults(account));
+  }, [account, form]);
 
   async function uploadImage(file: File, onChange: (value: string) => void) {
-    if (!account) return
+    if (!account) return;
 
     try {
-      const uploaded = await uploadProfileImage(file).unwrap()
-      onChange(uploaded.url)
+      const uploaded = await uploadProfileImage(file).unwrap();
+      onChange(uploaded.url);
       toast.add({
         type: "success",
         description:
           "Image uploaded. Save your changes to apply it to your account.",
-      })
+      });
     } catch (cause) {
       const message =
-        cause instanceof Error ? cause.message : "Unable to upload image."
-      toast.add({ type: "error", description: message, priority: "high" })
+        cause instanceof Error ? cause.message : "Unable to upload image.";
+      toast.add({ type: "error", description: message, priority: "high" });
     } finally {
-      if (fileInputRef.current) fileInputRef.current.value = ""
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }
 
   if (authState.loading || !account) {
-    return <LoadingScreen />
+    return <LoadingScreen />;
   }
 
   return (
@@ -208,9 +209,9 @@ function ProfileCard() {
           <form
             className="flex flex-col gap-6"
             onSubmit={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              void form.handleSubmit()
+              event.preventDefault();
+              event.stopPropagation();
+              void form.handleSubmit();
             }}
           >
             <form.Field name="image">
@@ -237,8 +238,8 @@ function ProfileCard() {
                       className="sr-only"
                       type="file"
                       onChange={(event) => {
-                        const file = event.target.files?.[0]
-                        if (file) void uploadImage(file, field.handleChange)
+                        const file = event.target.files?.[0];
+                        if (file) void uploadImage(file, field.handleChange);
                       }}
                     />
                     <div className="flex flex-wrap gap-2">
@@ -260,7 +261,7 @@ function ProfileCard() {
                           field.state.value === (account.image ?? "")
                         }
                         onClick={() => {
-                          field.handleChange(account.image ?? "")
+                          field.handleChange(account.image ?? "");
                         }}
                         type="button"
                         variant="secondary"
@@ -324,7 +325,7 @@ function ProfileCard() {
                     getUsernameAvailabilityError(
                       value,
                       signal,
-                      account.username
+                      account.username,
                     ),
                 }}
               >
@@ -347,7 +348,7 @@ function ProfileCard() {
                       onBlur={field.handleBlur}
                       onChange={(event) =>
                         field.handleChange(
-                          sanitizeUsernameInput(event.target.value)
+                          sanitizeUsernameInput(event.target.value),
                         )
                       }
                     />
@@ -380,17 +381,17 @@ function ProfileCard() {
                       }
                     >
                       {([firstName, lastName, username]) => {
-                        const values = { firstName, lastName, username }
+                        const values = { firstName, lastName, username };
                         const hasFullName = Boolean(
-                          firstName.trim() && lastName.trim()
-                        )
+                          firstName.trim() && lastName.trim(),
+                        );
                         const usernameLabel = formatUsernameLabel(
                           username,
-                          "Unknown"
-                        )
+                          "Unknown",
+                        );
                         const lockedDisplayName = username.trim()
                           ? usernameLabel
-                          : account.name?.trim() || "Unknown"
+                          : account.name?.trim() || "Unknown";
 
                         return (
                           <Select
@@ -409,7 +410,7 @@ function ProfileCard() {
                                 {hasFullName
                                   ? formatDisplayName(
                                       field.state.value,
-                                      values
+                                      values,
                                     ) || usernameLabel
                                   : lockedDisplayName}
                               </SelectValue>
@@ -437,7 +438,7 @@ function ProfileCard() {
                               </SelectGroup>
                             </SelectContent>
                           </Select>
-                        )
+                        );
                       }}
                     </form.Subscribe>
                   </div>
@@ -501,7 +502,7 @@ function ProfileCard() {
                   <Button
                     disabled={!isDirty}
                     onClick={() => {
-                      form.reset(getAccountProfileDefaults(account))
+                      form.reset(getAccountProfileDefaults(account));
                     }}
                     type="button"
                     variant="secondary"
@@ -516,7 +517,7 @@ function ProfileCard() {
       </Card>
       <AccountDetailsCard account={account} />
     </div>
-  )
+  );
 }
 
 function TwoFactorCard() {
@@ -540,7 +541,7 @@ function TwoFactorCard() {
         </Button>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function DeleteAccountCard() {
@@ -560,7 +561,7 @@ function DeleteAccountCard() {
         </Button>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function SecuritySettingsPage() {
@@ -575,5 +576,5 @@ export function SecuritySettingsPage() {
         </div>
       </div>
     </Toaster>
-  )
+  );
 }

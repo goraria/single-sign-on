@@ -1,27 +1,11 @@
-import { cn } from "@gorth-io/primitive/cores/cn"
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { PatientRecord } from "./data"
-import {
-  type EcgLead,
-  usePatientWaveformSeries,
-} from "./use-patient-vital-series"
-import { VitalWaveform, type WaveformKind } from "./vital-waveform"
-
-interface PatientDetailProps {
-  hasActiveAlarm: boolean
-  patient: PatientRecord
-}
-
-interface TraceRowProps {
-  calibration?: string
-  kind: WaveformKind
-  label: string
-  lead?: EcgLead
-  patient: PatientRecord
-}
+import { usePatientWaveformSeries } from "./use-patient-vital-series";
+import { VitalWaveform } from "./vital-waveform";
+import type { PatientDetailProps, TraceRowProps } from "@/utils/interface";
 
 function TraceRow({ calibration, kind, label, lead, patient }: TraceRowProps) {
-  const series = usePatientWaveformSeries({ kind, lead, patient })
+  const series = usePatientWaveformSeries({ kind, lead, patient });
 
   return (
     <div className="grid min-h-16 grid-cols-[6.5rem_minmax(0,1fr)] border-border border-b">
@@ -32,7 +16,7 @@ function TraceRow({ calibration, kind, label, lead, patient }: TraceRowProps) {
             kind === "ecg" && "text-lime-500 dark:text-lime-400",
             kind === "pleth" && "text-cyan-500 dark:text-cyan-400",
             kind === "respiration" && "text-amber-500 dark:text-amber-400",
-            kind === "arterial" && "text-red-500 dark:text-red-400"
+            kind === "arterial" && "text-red-500 dark:text-red-400",
           )}
         >
           {label}
@@ -45,7 +29,7 @@ function TraceRow({ calibration, kind, label, lead, patient }: TraceRowProps) {
       </div>
       <VitalWaveform kind={kind} showGrid {...series} />
     </div>
-  )
+  );
 }
 
 function NumericVital({
@@ -55,11 +39,11 @@ function NumericVital({
   unit,
   value,
 }: {
-  color: string
-  label: string
-  limits: string
-  unit: string
-  value: number | string
+  color: string;
+  label: string;
+  limits: string;
+  unit: string;
+  value: number | string;
 }) {
   return (
     <div className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center border-border border-b px-3 py-1">
@@ -70,13 +54,13 @@ function NumericVital({
       <div
         className={cn(
           "flex items-baseline gap-0.5 text-right font-medium text-4xl tabular-nums leading-none",
-          color
+          color,
         )}
       >
         {value} <span className="text-xs">{unit}</span>
       </div>
     </div>
-  )
+  );
 }
 
 export function PatientDetail({ hasActiveAlarm, patient }: PatientDetailProps) {
@@ -161,5 +145,5 @@ export function PatientDetail({ hasActiveAlarm, patient }: PatientDetailProps) {
         />
       </dl>
     </div>
-  )
+  );
 }

@@ -1,82 +1,88 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
-import { Loader2, LogIn } from "@gorth-io/primitive/cores/lucide"
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
+import { Loader2, LogIn } from "@gorth-com/primitive/cores/lucide";
 
-import { PasswordInput } from "@gorth-io/primitive/custom/input-password"
-import { SocialForm } from "@/components/auth/social-form"
-import { useAuth } from "@/hooks/use-auth"
-import { signInWithIdentifier } from "@/lib/auth/client/username"
-import { setPendingVerification } from "@/lib/auth/client/pending-verification"
-import { signInSchema } from "@/schemas/auth"
+import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { SocialForm } from "@/components/auth/social-form";
+import { useAuth } from "@/hooks/use-auth";
+import { useProgress } from "@/hooks/use-progress";
+import {
+  setPendingVerification,
+  signInWithIdentifier,
+} from "@/lib/auth/client/flow";
+import { signInSchema } from "@/schemas/auth";
 import {
   buildLegacyDisabledPath,
   buildOAuthAuthorizePath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/oauth-client"
-import { resolveInternalPath } from "@/utils/client/formatter"
-import { defaultAuthRedirect } from "@/utils/constant"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@/utils/oauth";
+import { resolveInternalPath } from "@/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
 
 export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect
-  const oauthQueryString = searchParams.toString()
-  const { account } = useAuth()
-  const navigationStarted = useRef(false)
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const oauthQueryString = searchParams.toString();
+  const { account } = useAuth();
+  const { pending, start, fail } = useProgress();
+  const navigationStarted = useRef(false);
 
   const getAuthenticationDestination = useCallback(() => {
-    const oauthQuery = new URLSearchParams(oauthQueryString)
+    const oauthQuery = new URLSearchParams(oauthQueryString);
 
     if (hasOAuthQuery(oauthQuery)) {
-      if (addAccount) return `/auth/select-account?${oauthQueryString}`
-      return buildOAuthAuthorizePath(oauthQuery)
+      if (addAccount) return `/auth/select-account?${oauthQueryString}`;
+      return buildOAuthAuthorizePath(oauthQuery);
     }
 
     if (isExternalRedirect(redirect)) {
-      return buildLegacyDisabledPath()
+      return buildLegacyDisabledPath();
     }
 
-    return resolveInternalPath(redirect, defaultAuthRedirect)
-  }, [addAccount, oauthQueryString, redirect])
+    return resolveInternalPath(redirect, defaultAuthRedirect);
+  }, [addAccount, oauthQueryString, redirect]);
 
   const continueAfterAuthentication = useCallback(
     (replace: boolean) => {
-      if (navigationStarted.current) return
-      navigationStarted.current = true
+      if (navigationStarted.current) return;
+      navigationStarted.current = true;
+      start();
 
-      const destination = getAuthenticationDestination()
-      if (replace) window.location.replace(destination)
-      else window.location.assign(destination)
+      const destination = getAuthenticationDestination();
+      if (replace) window.location.replace(destination);
+      else window.location.assign(destination);
     },
-    [getAuthenticationDestination]
-  )
+    [start, getAuthenticationDestination],
+  );
 
   useEffect(() => {
-    if (!account || addAccount) return
-    continueAfterAuthentication(true)
-  }, [account, addAccount, continueAfterAuthentication])
+    if (!account || addAccount) return;
+    continueAfterAuthentication(true);
+  }, [account, addAccount, continueAfterAuthentication]);
 
   const form = useForm({
     defaultValues: { identifier: "", password: "", rememberMe: true },
     validators: { onChange: signInSchema },
     onSubmit: async ({ value }) => {
-      setSubmitError(null)
+      if (!start()) return;
+      setSubmitError(null);
       try {
         const result = await signInWithIdentifier(
           value,
           getAuthenticationDestination(),
-          addAccount
-        )
+          addAccount,
+        );
         if (result.error) {
           if (
             result.error.code === "EMAIL_NOT_VERIFIED" ||
@@ -84,9 +90,10 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
           ) {
             if (!value.identifier.includes("@")) {
               setSubmitError(
-                "Email not verified. Sign in with your email address to continue verification."
-              )
-              return
+                "Email not verified. Sign in with your email address to continue verification.",
+              );
+              fail("Sign in with your email address to continue verification.");
+              return;
             }
             setPendingVerification({
               email: value.identifier,
@@ -94,30 +101,32 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
               source: "sign-in",
               redirect,
               oauthQuery: oauthQueryString,
-            })
-            router.replace("/auth/verify")
-            return
+            });
+            router.replace("/auth/verify");
+            return;
           }
 
-          setSubmitError(result.error.message ?? "Login failed")
-          return
+          setSubmitError(result.error.message ?? "Login failed");
+          fail("Sign in failed. Please check your details and try again.");
+          return;
         }
-        continueAfterAuthentication(false)
+        continueAfterAuthentication(false);
       } catch (cause) {
+        fail("Sign in is unavailable. Please try again.");
         setSubmitError(
-          cause instanceof Error ? cause.message : "An error occurred"
-        )
+          cause instanceof Error ? cause.message : "An error occurred",
+        );
       }
     },
-  })
+  });
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
       }}
     >
       <form.Field name="identifier">
@@ -210,7 +219,8 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
           <Button
             className="mt-1 w-full"
             type="submit"
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || pending}
+            aria-busy={isSubmitting || pending}
           >
             {isSubmitting ? <Loader2 className="animate-spin" /> : <LogIn />}
             {isSubmitting ? "Signing in..." : "Sign in"}
@@ -219,5 +229,5 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
       </form.Subscribe>
       <SocialForm addAccount={addAccount} />
     </form>
-  )
+  );
 }

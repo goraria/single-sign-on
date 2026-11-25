@@ -1,13 +1,13 @@
 import { useMemo } from "react"
 
-import type { CardiacRhythm, PatientRecord } from "./data"
+import type { CardiacRhythm } from "./data"
 import {
   COMPACT_WAVEFORM_TICK_INTERVAL_MS,
   DETAIL_WAVEFORM_TICK_INTERVAL_MS,
   useTrendTick,
   useWaveformTick,
 } from "./use-realtime-tick"
-import type { SignalPoint, WaveformKind } from "./vital-waveform"
+import type { WaveformKind } from "./vital-waveform"
 import {
   arterialTemplate,
   ecgTemplates,
@@ -15,33 +15,16 @@ import {
   plethTemplate,
   respirationTemplate,
 } from "./waveform-data"
+import type {
+  PatientRecord,
+  PatientTrendSeriesOptions,
+  PatientWaveformSeriesOptions,
+  TrendDefinition,
+  VitalPoint,
+} from "@/utils/interface"
 
 export type EcgLead = "II" | "V5"
 export type TrendKind = "heart-rate" | "map" | "spo2"
-
-export interface TrendPoint {
-  value: number
-}
-
-interface TrendDefinition {
-  baseline: "arterialMap" | "heartRate" | "spo2"
-  domain: [number, number]
-  getVariation: (patient: PatientRecord) => number
-  phaseOffset: number
-  ticks: number[]
-}
-
-interface PatientTrendSeriesOptions {
-  kind: TrendKind
-  patient: PatientRecord
-}
-
-interface PatientWaveformSeriesOptions {
-  compact?: boolean
-  kind: WaveformKind
-  lead?: EcgLead
-  patient: PatientRecord
-}
 
 const SAMPLE_STEP_SECONDS = 0.025
 const TREND_POINT_COUNT = 90
@@ -170,7 +153,7 @@ function createSignalWindow(
   sampleCount: number,
   endTime: number
 ) {
-  return Array.from({ length: sampleCount }, (_, index): SignalPoint => {
+  return Array.from({ length: sampleCount }, (_, index): VitalPoint => {
     const time = endTime - (sampleCount - index - 1) * SAMPLE_STEP_SECONDS
     return { value: getSignalValue(patient, kind, time, lead) }
   })
@@ -203,7 +186,7 @@ function createTrendWindow(
   definition: TrendDefinition,
   endSample: number
 ) {
-  return Array.from({ length: TREND_POINT_COUNT }, (_, index): TrendPoint => {
+  return Array.from({ length: TREND_POINT_COUNT }, (_, index): VitalPoint => {
     const sample = endSample - (TREND_POINT_COUNT - index - 1)
     return { value: getTrendValue(patient, definition, sample) }
   })

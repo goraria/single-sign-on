@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { countVisibleScopes } from "@/utils/client/oauth-scope-layout"
+import { countVisibleScopes } from "@/utils/oauth"
 import {
   adminOAuthResourceListQuerySchema,
   adminSsoApplicationListQuerySchema,

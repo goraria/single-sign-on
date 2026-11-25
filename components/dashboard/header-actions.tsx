@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import type { ComponentProps } from "react"
-import type { Header } from "@gorth-io/primitive/layouts/header"
-import { ModeSwitcher } from "@gorth-io/primitive/element/mode-toggle"
-import { Customizer } from "@gorth-io/primitive/element/customizer"
-import { Shortcut } from "@gorth-io/primitive/element/shortcut"
-import { NavUser } from "@/components/dashboard/nav-user"
+import type { ComponentProps } from "react";
+import type { Header } from "@gorth-com/primitive/layouts/header";
+import { ModeSwitcher } from "@gorth-com/primitive/element/mode-toggle";
+import { Customizer } from "@gorth-com/primitive/element/customizer";
+import { Shortcut } from "@gorth-com/primitive/element/shortcut";
+import { NavUser } from "@/components/dashboard/nav-user";
 
 export function HeaderActions({
   user,
@@ -27,5 +27,5 @@ export function HeaderActions({
         size="icon"
       />
     </>
-  )
+  );
 }

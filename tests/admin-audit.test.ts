@@ -1,25 +1,27 @@
-import { Hono } from "hono"
+import { Hono, type MiddlewareHandler } from "hono"
 import { HTTPException } from "hono/http-exception"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const state = vi.hoisted(() => ({ write: vi.fn(), called: vi.fn() }))
-vi.mock("@/services/audit", () => ({
-  recordAdminAudit: state.write,
-  newAuditRequestId: () => "audit-request",
+vi.mock("@/models/audit-log", () => ({
+  rawRecordAuditManagement: state.write,
+  rawNewAuditRequestId: () => "audit-request",
 }))
 import { auditAdminMutation } from "@/middlewares/admin-audit"
+import type { AuditActor } from "@/utils/interface"
 
 const id = "c50d1ac3-bc90-4b7d-8efa-c81b67f0c3ed"
+const setActor: MiddlewareHandler<{ Variables: { adminActor: AuditActor } }> =
+  async (ctx, next) => {
+    ctx.set("adminActor", { id, name: "Admin", email: "admin@example.com" })
+    await next()
+  }
+
 function router(fail = false) {
-  return new Hono<{
-    Variables: { adminActor: { id: string; name: string; email: string } }
-  }>()
+  return new Hono()
     .post(
       "/user",
-      async (ctx, next) => {
-        ctx.set("adminActor", { id, name: "Admin", email: "admin@example.com" })
-        await next()
-      },
+      setActor,
       auditAdminMutation("user"),
       (ctx) => {
         state.called()

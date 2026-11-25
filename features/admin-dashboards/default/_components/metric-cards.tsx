@@ -5,16 +5,16 @@ import {
   UserPlus,
   Users,
   Waves,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 export function MetricCards() {
   return (
@@ -119,5 +119,5 @@ export function MetricCards() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

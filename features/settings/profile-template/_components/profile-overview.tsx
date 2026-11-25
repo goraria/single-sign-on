@@ -1,16 +1,11 @@
-import { Users } from "@gorth-io/primitive/cores/lucide"
+import { Users } from "@gorth-com/primitive/cores/lucide";
 
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Separator } from "@gorth-io/primitive/default/separator"
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Separator } from "@gorth-com/primitive/default/separator";
+import type { ProfileComponentProps } from "@/utils/interface";
 
-import type { ProfileRecord } from "./profile-data"
-
-interface ProfileOverviewProps {
-  profile: ProfileRecord
-}
-
-export function ProfileOverview({ profile }: ProfileOverviewProps) {
+export function ProfileOverview({ profile }: ProfileComponentProps) {
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -97,5 +92,5 @@ export function ProfileOverview({ profile }: ProfileOverviewProps) {
         </div>
       </div>
     </>
-  )
+  );
 }

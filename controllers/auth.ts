@@ -1,19 +1,31 @@
 import type { Context } from "hono"
-import {
-  oauthProviderAuthServerMetadata,
-  oauthProviderOpenIdConfigMetadata,
-} from "@better-auth/oauth-provider"
-
-import { getAuth } from "@/lib/auth/server/index"
+import { authServer } from "@/lib/auth/server/index"
 import { appUrl } from "@/utils/environment"
 import { oauthTimeoutSchema } from "@/schemas/oauth-timeout"
-import { prepareOAuthTimeout as prepareOAuthTimeoutServices } from "@/services/oauth-timeout"
+import { rawPrepareOAuthTimeout } from "@/services/oauth-timeout"
 
-export async function splat(context: Context) {
-  return (await getAuth()).handler(context.req.raw)
+export async function actSplat(context: Context) {
+  return authServer.handler(context.req.raw)
 }
 
-export async function prepareOAuthTimeout(context: Context) {
+export function actLegacyAuthDisabled() {
+  return Response.json(
+    {
+      error: "legacy_sso_issue_disabled",
+      message: "Use /auth/oauth2/authorize with authorization_code + PKCE.",
+    },
+    {
+      status: 410,
+      headers: {
+        "Cache-Control": "no-store",
+        Deprecation: "true",
+        Link: '</auth/oauth2/authorize>; rel="successor-version"',
+      },
+    }
+  )
+}
+
+export async function actPrepareOAuthTimeout(context: Context) {
   context.header("Cache-Control", "no-store")
   context.header("Referrer-Policy", "no-referrer")
   try {
@@ -31,7 +43,7 @@ export async function prepareOAuthTimeout(context: Context) {
       return context.json({ error: "invalid_request" }, 413)
     const input = oauthTimeoutSchema.parse(await context.req.json())
     return context.json(
-      await prepareOAuthTimeoutServices(input.oauth_query),
+      await rawPrepareOAuthTimeout(input.oauth_query),
       200
     )
   } catch {
@@ -40,10 +52,10 @@ export async function prepareOAuthTimeout(context: Context) {
   }
 }
 
-export async function oauthAuthorizationServerMetadata(context: Context) {
-  return oauthProviderAuthServerMetadata(await getAuth())(context.req.raw)
+export async function actOauthAuthorizationServerMetadata(context: Context) {
+  return authServer.authorizationMetadata(context.req.raw)
 }
 
-export async function openIdConfigurationMetadata(context: Context) {
-  return oauthProviderOpenIdConfigMetadata(await getAuth())(context.req.raw)
+export async function actOpenIdConfigurationMetadata(context: Context) {
+  return authServer.openIdMetadata(context.req.raw)
 }

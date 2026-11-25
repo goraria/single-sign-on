@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { Suspense } from "react"
 import { expect, it, vi } from "vitest"
 import { defaultAuthRedirect } from "@/utils/constant"
-import { resolveInternalPath } from "@/utils/client/formatter"
+import { resolveInternalPath } from "@/utils/formatter"
 vi.mock("@/features/role-dashboard/redirect", () => ({
   DashboardRedirect: () => null,
 }))

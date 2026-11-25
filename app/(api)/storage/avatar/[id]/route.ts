@@ -1,30 +1,16 @@
-import { NextResponse } from "next/server"
-import { getSsoMediaRegistration } from "@/services/media-registration"
-import { mediaAssetIdSchema } from "@/schemas/media"
+import { handle } from "@hono/vercel"
+import { Hono } from "hono"
+import { legacyAvatarRoute } from "@/routes/storage"
 
-// Stable public avatar address. Media permits only ready, non-private assets;
-// it signs a fresh read URL using the asset's registered storage profile.
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const parsed = mediaAssetIdSchema.safeParse((await params).id)
-  if (!parsed.success)
-    return NextResponse.json({ error: "invalid_asset" }, { status: 400 })
-  const registration = await getSsoMediaRegistration().catch(() => null)
-  if (!registration)
-    return NextResponse.json(
-      { error: "media_not_configured" },
-      {
-        status: 503,
-        headers: { "Cache-Control": "no-store" },
-      }
-    )
-  return NextResponse.redirect(
-    new URL(`/media/public/${parsed.data}`, registration.identifier),
-    {
-      status: 307,
-      headers: { "Cache-Control": "no-store" },
-    }
-  )
-}
+const router = new Hono()
+router.route("/storage", legacyAvatarRoute)
+
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+export const GET = handle(router)
+export const HEAD = handle(router)
+export const POST = handle(router)
+export const PUT = handle(router)
+export const PATCH = handle(router)
+export const DELETE = handle(router)
+export const OPTIONS = handle(router)

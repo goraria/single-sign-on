@@ -1,25 +1,19 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@gorth-io/primitive/default/button"
-import { Badge } from "@gorth-io/primitive/default/badge"
-import { Input } from "@gorth-io/primitive/default/input"
-import { cn } from "@gorth-io/primitive/cores/cn"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { useProgress } from "@gorth-io/primitive/cores/progress/next"
-import {
-  useHealthQuery,
-  useParamQuery,
-  useSearchQuery,
-} from "@/services/client/demo"
-import { useAuth } from "@/hooks/use-auth"
-import { IconDefault } from "@/assets/icon/brand/icon-default"
+import { useState } from "react";
+import { useRouter } from "@gorth-com/primitive/cores/progress/next";
+import { Button } from "@gorth-com/primitive/default/button";
+import { Badge } from "@gorth-com/primitive/default/badge";
+import { Input } from "@gorth-com/primitive/default/input";
+import { cn } from "@gorth-com/primitive/cores/cn";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useHealthQuery, useParamQuery, useSearchQuery } from "@/queries/demo";
+import { useAuth } from "@/hooks/use-auth";
+import { IconDefault } from "@/assets/icon/brand/icon-default";
 
 export default function DemoPage() {
-  const router = useRouter()
-  const { start } = useProgress()
-  const { account, logout } = useAuth()
+  const router = useRouter();
+  const { account, logout, login, register } = useAuth();
 
   const {
     data: healthData = [],
@@ -29,10 +23,10 @@ export default function DemoPage() {
     isFetching: isHealthFetching,
     isSuccess: isHealthSuccess,
     isError: isHealthError,
-  } = useHealthQuery(undefined)
+  } = useHealthQuery(undefined);
 
-  const [paramId, setParamId] = useState("123")
-  const [queryText, setQueryText] = useState("abc")
+  const [paramId, setParamId] = useState("123");
+  const [queryText, setQueryText] = useState("abc");
 
   const {
     data: paramData = null,
@@ -40,7 +34,7 @@ export default function DemoPage() {
     refetch: refetchParam,
     isLoading: isParamLoading,
     isFetching: isParamFetching,
-  } = useParamQuery({ id: paramId })
+  } = useParamQuery({ id: paramId });
 
   const {
     data: queryData = null,
@@ -48,22 +42,21 @@ export default function DemoPage() {
     refetch: refetchQuery,
     isLoading: isQueryLoading,
     isFetching: isQueryFetching,
-  } = useSearchQuery({ q: queryText })
+  } = useSearchQuery({ q: queryText });
 
   const fetchParam = async () => {
-    await refetchParam()
-    toast.add({ type: "success", description: `param = ${paramId}` })
-  }
+    await refetchParam();
+    toast.add({ type: "success", description: `param = ${paramId}` });
+  };
 
   const fetchQuery = async () => {
-    await refetchQuery()
-    toast.add({ type: "success", description: `query = ${queryText}` })
-  }
+    await refetchQuery();
+    toast.add({ type: "success", description: `query = ${queryText}` });
+  };
 
   const signOut = async () => {
-    start()
-    await logout("/")
-  }
+    await logout("/");
+  };
 
   return (
     <>
@@ -77,7 +70,7 @@ export default function DemoPage() {
               variant="default"
               className=""
               onClick={() => {
-                router.push("/admin")
+                router.push("/admin");
               }}
             >
               Button X
@@ -85,7 +78,7 @@ export default function DemoPage() {
             <Button
               variant="default"
               onClick={() => {
-                router.push("/settings")
+                router.push("/settings");
               }}
             >
               Dashboard
@@ -96,16 +89,10 @@ export default function DemoPage() {
               </Button>
             ) : (
               <>
-                <Button
-                  variant="default"
-                  onClick={() => router.push("/auth/sign-in")}
-                >
+                <Button variant="default" onClick={() => login()}>
                   Sign in
                 </Button>
-                <Button
-                  variant="default"
-                  onClick={() => router.push("/auth/sign-up")}
-                >
+                <Button variant="default" onClick={() => register()}>
                   Sign up
                 </Button>
               </>
@@ -153,7 +140,7 @@ export default function DemoPage() {
                   placeholder="id"
                 />
                 <Button variant="default" onClick={fetchParam}>
-                  /param/:id
+                  /internal/demo/param/:id
                 </Button>
                 <div className="font-mono text-xs leading-6 text-muted-foreground">
                   <div>isLoading: {String(isParamLoading)}</div>
@@ -173,7 +160,7 @@ export default function DemoPage() {
                   placeholder="q"
                 />
                 <Button variant="default" onClick={fetchQuery}>
-                  /query?q=abc
+                  /internal/demo/query?q=abc
                 </Button>
                 <div className="font-mono text-xs leading-6 text-muted-foreground">
                   <div>isLoading: {String(isQueryLoading)}</div>
@@ -194,7 +181,7 @@ export default function DemoPage() {
         </div>
       </div>
       <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-        <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between bg-transparent px-16 py-32 sm:items-start dark:bg-black">
+        <div className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between bg-transparent px-16 py-32 sm:items-start dark:bg-black">
           {/*<Image*/}
           {/*  className="dark:invert"*/}
           {/*  src="/next.svg"*/}
@@ -259,8 +246,8 @@ export default function DemoPage() {
             {/*  Documentation*/}
             {/*</a>*/}
           </div>
-        </main>
+        </div>
       </div>
     </>
-  )
+  );
 }

@@ -5,33 +5,33 @@ import {
   Ship,
   Star,
   Truck,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@gorth-io/primitive/default/alert"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/alert";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Separator } from "@gorth-com/primitive/default/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-io/primitive/custom/tabs"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/custom/tabs";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { Shipment } from "./shipment-data"
-import { ShipmentRouteMap } from "./shipment-route-map"
+import type { Shipment } from "./shipment-data";
+import { ShipmentRouteMap } from "./shipment-route-map";
 
 const modeIcons = {
   air: Plane,
   land: Truck,
   sea: Ship,
-} as const
+} as const;
 
 const progressRingClasses: Record<Shipment["status"], string> = {
   Scheduled: "text-muted-foreground",
@@ -41,7 +41,7 @@ const progressRingClasses: Record<Shipment["status"], string> = {
   Delayed: "text-destructive",
   "On Hold": "text-amber-500",
   "Customs Hold": "text-amber-500",
-}
+};
 
 const statusBadgeClasses: Record<Shipment["status"], string> = {
   Scheduled: "border-muted bg-muted/50 text-muted-foreground",
@@ -53,34 +53,34 @@ const statusBadgeClasses: Record<Shipment["status"], string> = {
     "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
   "Customs Hold":
     "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-}
+};
 
 type ShipmentDetailsProps = {
-  shipment: Shipment | null
-}
+  shipment: Shipment | null;
+};
 
 function getContactLabel(mode: Shipment["mode"]) {
   if (mode === "land") {
-    return "Call Driver"
+    return "Call Driver";
   }
 
   if (mode === "air") {
-    return "Call Airline Support"
+    return "Call Airline Support";
   }
 
-  return "Call Captain"
+  return "Call Captain";
 }
 
 function getTransportNumberLabel(mode: Shipment["mode"]) {
   if (mode === "land") {
-    return "Vehicle number"
+    return "Vehicle number";
   }
 
   if (mode === "air") {
-    return "Flight number"
+    return "Flight number";
   }
 
-  return "Vessel number"
+  return "Vessel number";
 }
 
 function EmptyShipmentOverview() {
@@ -88,13 +88,13 @@ function EmptyShipmentOverview() {
     <div className="grid min-h-48 place-items-center rounded-lg border border-dashed text-muted-foreground text-sm">
       Select a shipment to view details.
     </div>
-  )
+  );
 }
 
 function ShipmentOverview({ shipment }: { shipment: Shipment }) {
-  const ContactIcon = modeIcons[shipment.mode]
-  const contactLabel = getContactLabel(shipment.mode)
-  const transportNumberLabel = getTransportNumberLabel(shipment.mode)
+  const ContactIcon = modeIcons[shipment.mode];
+  const contactLabel = getContactLabel(shipment.mode);
+  const transportNumberLabel = getTransportNumberLabel(shipment.mode);
 
   return (
     <div className="flex flex-col gap-3">
@@ -116,7 +116,7 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
             <span
               className={cn(
                 "size-1.5 rounded-full bg-current",
-                progressRingClasses[shipment.status]
+                progressRingClasses[shipment.status],
               )}
             />
             {shipment.status}
@@ -241,7 +241,7 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
         </AlertDescription>
       </Alert>
     </div>
-  )
+  );
 }
 
 export function ShipmentDetails({ shipment }: ShipmentDetailsProps) {
@@ -255,7 +255,7 @@ export function ShipmentDetails({ shipment }: ShipmentDetailsProps) {
           <EmptyShipmentOverview />
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -313,5 +313,5 @@ export function ShipmentDetails({ shipment }: ShipmentDetailsProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

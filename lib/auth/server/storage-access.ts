@@ -1,16 +1,16 @@
 import "server-only"
 import { verifyAccessTokenRequest } from "better-auth/oauth2"
 import { betterAuthUrl, isProduction } from "@/utils/environment"
-import { createServiceError } from "@/services/helper"
-import { authorizeStorageClient } from "@/services/storage-credential"
-import { isLoopbackUrl } from "@/utils/url"
+import { rawCreateServiceError } from "@/models/index"
+import { rawAuthorizeStorageClient } from "@/services/storage-credential"
+import { isLoopbackUrl } from "@/utils/formatter"
 import {
   accessTokenAlgorithms,
   requireServerBearerInput,
 } from "@/lib/auth/server/bearer"
 
 export function storageCredentialAudience() {
-  if (!betterAuthUrl) throw createServiceError("auth_not_configured", 503)
+  if (!betterAuthUrl) throw rawCreateServiceError("auth_not_configured", 503)
   const origin = new URL(betterAuthUrl)
   if (
     origin.username ||
@@ -23,7 +23,7 @@ export function storageCredentialAudience() {
       (!isProduction && origin.protocol === "http:" && isLoopbackUrl(origin))
     )
   ) {
-    throw createServiceError("invalid_auth_configuration", 503)
+    throw rawCreateServiceError("invalid_auth_configuration", 503)
   }
   return new URL("/internal/storage/credential", origin).href
 }
@@ -54,7 +54,7 @@ export function requireMediaStorageClient() {
       typeof claims.iat !== "number" ||
       claims.exp - claims.iat > 120
     )
-      throw createServiceError("forbidden_storage_client", 403)
-    await authorizeStorageClient(claims.client_id, audience)
+      throw rawCreateServiceError("forbidden_storage_client", 403)
+    await rawAuthorizeStorageClient(claims.client_id, audience)
   }
 }

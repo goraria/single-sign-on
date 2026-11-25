@@ -1,21 +1,19 @@
 import "server-only"
 import { eq, sql } from "drizzle-orm"
-import { getAuth } from "@/lib/auth/server/index"
+import { authServer } from "@/lib/auth/server/index"
 import { storageCredentialAudience } from "@/lib/auth/server/storage-access"
 import { database } from "@/database"
 import { oauthClient, oauthResource } from "@/database/schema"
-import { createServiceError } from "@/services/helper"
+import { rawCreateServiceError } from "@/models/index"
 
 // Operator-only provisioning. Better Auth creates/hashes the secret; never hand-roll it.
-export async function registerMediaStorageClient(headers: Headers) {
-  const session = await (
-    await getAuth()
-  ).api.getSession({
+export async function rawRegisterMediaStorageClient(headers: Headers) {
+  const session = await authServer.api.getSession({
     headers,
     query: { disableCookieCache: true },
   })
-  if (!session?.user) throw createServiceError("unauthorized", 401)
-  if (session.user.role !== "master") throw createServiceError("forbidden", 403)
+  if (!session?.user) throw rawCreateServiceError("unauthorized", 401)
+  if (session.user.role !== "master") throw rawCreateServiceError("forbidden", 403)
   const existing = await database
     .select({ id: oauthClient.clientId })
     .from(oauthClient)
@@ -24,7 +22,7 @@ export async function registerMediaStorageClient(headers: Headers) {
     )
     .limit(1)
   if (existing.length)
-    throw createServiceError("media_client_already_registered", 409)
+    throw rawCreateServiceError("media_client_already_registered", 409)
   const identifier = storageCredentialAudience()
   const [resource] = await database
     .select({ identifier: oauthResource.identifier })
@@ -32,9 +30,7 @@ export async function registerMediaStorageClient(headers: Headers) {
     .where(eq(oauthResource.identifier, identifier))
     .limit(1)
   if (resource) {
-    await (
-      await getAuth()
-    ).api.adminUpdateOAuthResource({
+    await authServer.api.adminUpdateOAuthResource({
       headers,
       params: { identifier },
       body: {
@@ -45,9 +41,7 @@ export async function registerMediaStorageClient(headers: Headers) {
       },
     })
   } else {
-    await (
-      await getAuth()
-    ).api.adminCreateOAuthResource({
+    await authServer.api.adminCreateOAuthResource({
       headers,
       body: {
         identifier,
@@ -58,9 +52,7 @@ export async function registerMediaStorageClient(headers: Headers) {
       },
     })
   }
-  const client = await (
-    await getAuth()
-  ).api.adminCreateOAuthClient({
+  const client = await authServer.api.adminCreateOAuthClient({
     headers,
     body: {
       client_name: "Media storage credential reader",
@@ -72,10 +64,8 @@ export async function registerMediaStorageClient(headers: Headers) {
   })
   try {
     if (!client.client_secret)
-      throw createServiceError("media_client_secret_missing", 503)
-    await (
-      await getAuth()
-    ).api.adminLinkClientResource({
+      throw rawCreateServiceError("media_client_secret_missing", 503)
+    await authServer.api.adminLinkClientResource({
       headers,
       params: { identifier, client_id: client.client_id },
     })
@@ -83,16 +73,14 @@ export async function registerMediaStorageClient(headers: Headers) {
     // A secret is not recoverable from its hash. Clean up failed provisioning
     // through Better Auth itself so a subsequent operator retry can succeed.
     try {
-      await (
-        await getAuth()
-      ).api.deleteOAuthClient({
+      await authServer.api.deleteOAuthClient({
         headers,
         body: { client_id: client.client_id },
       })
     } catch {
       console.error("[media-client-registration]", { code: "cleanup_failed" })
     }
-    throw createServiceError("media_client_registration_failed", 503)
+    throw rawCreateServiceError("media_client_registration_failed", 503)
   }
   // Returned once to the master operator, not to an upload/browser session.
   return {

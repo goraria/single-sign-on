@@ -1,25 +1,25 @@
-import z from "@gorth-io/structure/cores/zod"
-import { sql } from "drizzle-orm"
+import z from "@gorth-com/structure/cores/zod";
+import { sql } from "drizzle-orm";
 import {
   auditLog,
   oauthClient,
   oauthConsent,
   session,
   user,
-} from "@/database/schema"
+} from "@/database/schema";
 
 const pageQuery = z.object({
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   search: z.string().trim().max(256).default(""),
-})
-const optionalId = z.string().uuid().optional()
+});
+const optionalId = z.string().uuid().optional();
 
-export const adminSessionQuerySchema = pageQuery.extend({ userId: optionalId })
+export const adminSessionQuerySchema = pageQuery.extend({ userId: optionalId });
 export const adminConsentQuerySchema = pageQuery.extend({
   userId: optionalId,
   clientId: z.string().trim().min(1).max(256).optional(),
-})
+});
 export const adminAuditQuerySchema = pageQuery
   .extend({
     actorUserId: optionalId,
@@ -37,10 +37,10 @@ export const adminAuditQuerySchema = pageQuery
               "oauth-resource",
               "sso-application",
               "auth-admin",
-            ])
+            ]),
           )
           .min(1)
-          .max(6)
+          .max(6),
       )
       .optional(),
     from: z.iso.datetime({ offset: true }).optional(),
@@ -49,8 +49,8 @@ export const adminAuditQuerySchema = pageQuery
   .refine(
     (value) =>
       !value.from || !value.to || new Date(value.from) <= new Date(value.to),
-    { message: "Invalid date range" }
-  )
+    { message: "Invalid date range" },
+  );
 
 export const adminSessionSelection = {
   id: session.id,
@@ -62,7 +62,7 @@ export const adminSessionSelection = {
   expiresAt: session.expiresAt,
   createdAt: session.createdAt,
   updatedAt: session.updatedAt,
-}
+};
 export const adminConsentSelection = {
   id: oauthConsent.id,
   clientId: oauthConsent.clientId,
@@ -75,7 +75,7 @@ export const adminConsentSelection = {
   scopes: oauthConsent.scopes,
   createdAt: oauthConsent.createdAt,
   updatedAt: oauthConsent.updatedAt,
-}
+};
 export const adminAuditSelection = {
   id: auditLog.id,
   actorUserId: auditLog.actorUserId,
@@ -91,7 +91,7 @@ export const adminAuditSelection = {
   status: sql<string | null>`${auditLog.metadata}->>'status'`,
   subjectUserId: sql<string | null>`${auditLog.metadata}->>'subjectUserId'`,
   clientId: sql<string | null>`${auditLog.metadata}->>'clientId'`,
-}
-export type AdminSessionQuery = z.infer<typeof adminSessionQuerySchema>
-export type AdminConsentQuery = z.infer<typeof adminConsentQuerySchema>
-export type AdminAuditQuery = z.infer<typeof adminAuditQuerySchema>
+};
+export type AdminSessionQuery = z.infer<typeof adminSessionQuerySchema>;
+export type AdminConsentQuery = z.infer<typeof adminConsentQuerySchema>;
+export type AdminAuditQuery = z.infer<typeof adminAuditQuerySchema>;

@@ -1,11 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import type { BrowserAccount } from "@/schemas/browser-account"
+
 import {
   changeBrowserAccount,
   listBrowserAccounts,
-} from "@/services/client/browser-account"
+} from "@/queries/browser-account"
+import type { BrowserAccount } from "@/utils/interface"
 
 export function useBrowserAccounts(
   enabled: boolean,

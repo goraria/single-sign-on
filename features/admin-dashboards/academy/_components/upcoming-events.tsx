@@ -1,14 +1,14 @@
-import { addDays, format } from "date-fns"
-import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
+import { addDays, format } from "date-fns";
+import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 const upcomingEvents = [
   {
@@ -41,10 +41,10 @@ const upcomingEvents = [
     time: "03:30 PM - 04:30 PM",
     type: "Meeting",
   },
-]
+];
 
 export function UpcomingEvents() {
-  const today = new Date()
+  const today = new Date();
 
   return (
     <Card>
@@ -56,7 +56,7 @@ export function UpcomingEvents() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {upcomingEvents.map((event) => {
-          const eventDate = addDays(today, event.dayOffset)
+          const eventDate = addDays(today, event.dayOffset);
 
           return (
             <div
@@ -89,9 +89,9 @@ export function UpcomingEvents() {
                 {event.type}
               </Badge>
             </div>
-          )
+          );
         })}
       </CardContent>
     </Card>
-  )
+  );
 }

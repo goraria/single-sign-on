@@ -2,13 +2,13 @@
 
 Cập nhật 2026-11-05. Các thay đổi này nằm trong phạm vi SSO được phê duyệt cho Marketplace/Restaurant; genericOAuth của ứng dụng được giữ nguyên.
 
-SSO sở hữu toàn bộ organization/member/team/teamMember/invitation. Endpoint bearer /auth/commerce/organization/[operation] là phần mở rộng Gorth, không phải API bearer sẵn có của Organization plugin. Nó xác minh OAuth bằng module Better Auth, kiểm tra binding resource/client và scope đọc/ghi, đối chiếu subject với phiên SSO đang hoạt động và gọi native OAuth UserInfo để kiểm tra grant bị thu hồi. Session chỉ được truyền nội bộ bằng AsyncLocalStorage trước khi gọi API native. Không tạo cookie giả, không nhận session do browser cung cấp.
+SSO sở hữu toàn bộ organization/member/team/teamMember/invitation. Endpoint bearer /external/commerce/organization/[operation] là phần mở rộng Gorth, không phải API bearer sẵn có của Organization plugin. Nó xác minh OAuth bằng module Better Auth, kiểm tra binding resource/client và scope đọc/ghi, đối chiếu subject với phiên SSO đang hoạt động và gọi native OAuth UserInfo để kiểm tra grant bị thu hồi. Session chỉ được truyền nội bộ bằng AsyncLocalStorage trước khi gọi API native. Không tạo cookie giả, không nhận session do browser cung cấp.
 
 Các thao tác được cho phép: list/create/update/leave organization; list/create/update/remove team; list/update-role/remove member; list/add/remove team member; invitation create/list/cancel/accept/reject và danh sách lời mời của chính user. Input strict; không cho caller truyền userId tạo org cho người khác hoặc chọn tên auth.api tùy ý.
 
 Owner/admin org được đọc roster mọi team mà không cần assignment. Team manager vẫn là member cấp org: không có quyền mời/xóa member org hoặc tạo team từ role manager. Extension team-member-role chỉ đổi role thấp hơn trong đúng team, không tự nâng quyền hay sửa/cấp manager. Các thay đổi role team có audit transaction. Không khẳng định tất cả thao tác native khác đã có audit nghiệp vụ bổ sung.
 
-Client confidential Media ban đầu là draft disabled. API quản trị POST /admin/gateway/sso-application/:id/credential:
+Client confidential Media ban đầu là draft disabled. API quản trị POST /internal/admin/oauth/client/:id/credential:
 
 - Kiểm tra quyền admin, CSRF và client managed/confidential.
 - Client đã có secret: dùng native rotateClientSecret.

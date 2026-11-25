@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
+import { useMemo, useState } from "react";
 import {
   ArrowDownAZ,
   ArrowUpAZ,
   SlidersHorizontal,
   Share2,
   Waypoints,
-} from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Input } from "@gorth-io/primitive/default/input"
+} from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
 import {
   Select,
   SelectGroup,
@@ -17,17 +17,21 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { Card, CardContent, CardHeader } from "@gorth-io/primitive/default/card"
-import { compareText, matchesSearchQuery } from "@/utils/client/formatter"
-import { appConnection } from "@/utils/constant"
+} from "@gorth-com/primitive/custom/select";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+} from "@gorth-com/primitive/default/card";
+import { compareText, matchesSearchQuery } from "@/utils/formatter";
+import { appConnection } from "@/utils/constant";
 
-type AppFilter = "all" | "connected" | "notConnected"
+type AppFilter = "all" | "connected" | "notConnected";
 
 export function Apps() {
-  const [query, setQuery] = useState("")
-  const [filter, setFilter] = useState<AppFilter>("all")
-  const [sort, setSort] = useState<"asc" | "desc">("asc")
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<AppFilter>("all");
+  const [sort, setSort] = useState<"asc" | "desc">("asc");
   const filteredApps = useMemo(
     () =>
       [...appConnection]
@@ -36,12 +40,12 @@ export function Apps() {
             ? isActive
             : filter === "notConnected"
               ? !isActive
-              : true
+              : true,
         )
         .filter(({ title }) => matchesSearchQuery(title, query))
         .sort((a, b) => compareText(a.title, b.title, sort)),
-    [filter, query, sort]
-  )
+    [filter, query, sort],
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6">
@@ -124,5 +128,5 @@ export function Apps() {
         ))}
       </ul>
     </div>
-  )
+  );
 }

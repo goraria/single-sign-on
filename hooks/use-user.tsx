@@ -2,16 +2,9 @@
 
 import { useAuth } from "@/hooks/use-auth"
 import { visitor } from "@/utils/constant"
-import type { UserRole } from "@/utils/client/formatter"
+import type { NavigationUser } from "@/utils/interface"
 
-export interface User {
-  name: string
-  email: string
-  avatar: string
-  role: UserRole
-}
-
-export function useUser(): User {
+export function useUser(): NavigationUser {
   const { account } = useAuth()
 
   if (!account) return visitor

@@ -1,41 +1,41 @@
-"use client"
+"use client";
 
-import { TableLoading } from "@/features/shared/loading"
+import { TableLoading } from "@/features/shared/loading";
 
-import { useMemo } from "react"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
-import { DataTable } from "@gorth-io/primitive/custom/data-table"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { useMemo } from "react";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import { DataTable } from "@gorth-com/primitive/custom/data-table";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { useAdminTable } from "@/hooks/use-admin-table"
-import { formatDateTime } from "@/utils/client/formatter"
+} from "@gorth-com/primitive/custom/dropdown";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { useTable } from "@/hooks/use-table";
+import { formatDateTime } from "@/utils/formatter";
 import {
-  type AdminSession,
   useAdminSessionsQuery,
   useRevokeAdminSessionMutation,
   useRevokeAdminUserSessionsMutation,
-} from "@/services/client/admin"
+} from "@/queries/admin";
+import type { AdminSession } from "@/utils/interface";
 
 export function AdminSessions() {
-  const table = useAdminTable()
+  const table = useTable();
   const query = useAdminSessionsQuery({
     page: table.pagination.pageIndex + 1,
     limit: table.pagination.pageSize,
     search: table.search || undefined,
-  })
-  const [revokeSession, sessionMutation] = useRevokeAdminSessionMutation()
+  });
+  const [revokeSession, sessionMutation] = useRevokeAdminSessionMutation();
   const [revokeUserSessions, userMutation] =
-    useRevokeAdminUserSessionsMutation()
-  const pending = sessionMutation.isLoading || userMutation.isLoading
-  const error = query.error ?? sessionMutation.error ?? userMutation.error
+    useRevokeAdminUserSessionsMutation();
+  const pending = sessionMutation.isLoading || userMutation.isLoading;
+  const error = query.error ?? sessionMutation.error ?? userMutation.error;
   const columns = useMemo<DataTableProps<AdminSession>["columns"]>(
     () => [
       {
@@ -102,16 +102,16 @@ export function AdminSessions() {
                 onClick={async () => {
                   if (
                     !window.confirm(
-                      `Revoke this session for ${row.original.userEmail}? If this is your current session, you will be signed out.`
+                      `Revoke this session for ${row.original.userEmail}? If this is your current session, you will be signed out.`,
                     )
                   )
-                    return
+                    return;
                   try {
-                    await revokeSession(row.original.id).unwrap()
+                    await revokeSession(row.original.id).unwrap();
                     toast.add({
                       type: "success",
                       description: "Session revoked.",
-                    })
+                    });
                   } catch {
                     /* Caller reports errors. */
                   }
@@ -125,16 +125,16 @@ export function AdminSessions() {
                 onClick={async () => {
                   if (
                     !window.confirm(
-                      `Revoke ALL SSO sessions for ${row.original.userEmail}? This includes the current session if this is your account. Offline OAuth grants are not revoked by this action.`
+                      `Revoke ALL SSO sessions for ${row.original.userEmail}? This includes the current session if this is your account. Offline OAuth grants are not revoked by this action.`,
                     )
                   )
-                    return
+                    return;
                   try {
-                    await revokeUserSessions(row.original.userId).unwrap()
+                    await revokeUserSessions(row.original.userId).unwrap();
                     toast.add({
                       type: "success",
                       description: "All SSO sessions revoked.",
-                    })
+                    });
                   } catch {
                     /* Caller reports errors. */
                   }
@@ -147,8 +147,8 @@ export function AdminSessions() {
         ),
       },
     ],
-    [pending, revokeSession, revokeUserSessions]
-  )
+    [pending, revokeSession, revokeUserSessions],
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -177,5 +177,5 @@ export function AdminSessions() {
         onReload={() => void query.refetch()}
       />
     </div>
-  )
+  );
 }

@@ -1,9 +1,5 @@
 import type { CardiacRhythm } from "./data"
-
-export interface WaveformTemplate {
-  beats: number
-  samples: readonly number[]
-}
+import type { WaveformTemplate } from "@/utils/interface"
 
 const sinus = [
   0, 0, 0, 0.02, 0.05, 0.09, 0.07, 0.03, 0, -0.08, 0.24, 1, -0.36, -0.08, 0,

@@ -1,4 +1,4 @@
-type PatientStatus = "alarm" | "stable"
+import type { PatientRecord } from "@/utils/interface"
 
 export type CardiacRhythm =
   | "atrial-fibrillation"
@@ -9,39 +9,6 @@ export type CardiacRhythm =
   | "sinus-bradycardia"
   | "sinus-tachycardia"
   | "st-depression"
-
-interface SignalProfile {
-  amplitude: number
-  phase: number
-  rhythm: CardiacRhythm
-}
-
-interface PatientEvent {
-  label: string
-  time: string
-}
-
-export interface PatientRecord {
-  age: number
-  alarm?: string
-  alarmDuration?: string
-  arterialMap: number
-  arterialPressure: string
-  bed: string
-  diagnosis: string
-  heartRate: number
-  id: string
-  map: number
-  name: string
-  nibp: string
-  recentEvents: PatientEvent[]
-  respirationRate: number
-  sex: "F" | "M"
-  signalProfile: SignalProfile
-  spo2: number
-  status: PatientStatus
-  temperature: string
-}
 
 export const patients = [
   {

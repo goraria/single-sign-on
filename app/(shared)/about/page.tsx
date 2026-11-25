@@ -1,12 +1,12 @@
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
-export const metadata: Metadata = { title: "About" }
+export const metadata: Metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
@@ -48,5 +48,5 @@ export default function AboutPage() {
         ))}
       </div>
     </div>
-  )
+  );
 }

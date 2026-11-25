@@ -1,4 +1,4 @@
-import { z } from "@gorth-io/structure/cores/zod"
+import { z } from "@gorth-com/structure/cores/zod";
 
 // Private upstream shape. Tokens never leave the Next.js boundary in this UI.
 export const deviceSessionSchema = z.object({
@@ -9,17 +9,11 @@ export const deviceSessionSchema = z.object({
     email: z.email(),
     image: z.string().nullable().optional(),
   }),
-})
+});
 
 export const browserAccountActionSchema = z
   .object({
     operation: z.enum(["switch", "revoke"]),
     sessionId: z.string().min(1).max(256),
   })
-  .strict()
-
-export interface BrowserAccount {
-  sessionId: string
-  user: { id: string; name: string; email: string; image?: string | null }
-  active: boolean
-}
+  .strict();

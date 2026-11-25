@@ -280,8 +280,8 @@ export const oauthResource = pgTable("oauth_resource", {
   metadata: jsonb("metadata"),
 })
 
-export const oauthClientResource = pgTable(
-  "oauth_client_resource",
+export const oauthBinding = pgTable(
+  "oauth_binding",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     clientId: text("client_id")
@@ -300,9 +300,9 @@ export const oauthClientResource = pgTable(
     createdAt: timestamp("created_at", timestampConfig).notNull().defaultNow(),
   },
   (table) => [
-    index("oauth_client_resource_client_id_idx").on(table.clientId),
-    index("oauth_client_resource_resource_id_idx").on(table.resourceId),
-    uniqueIndex("oauth_client_resource_client_resource_key").on(
+    index("oauth_binding_client_id_idx").on(table.clientId),
+    index("oauth_binding_resource_id_idx").on(table.resourceId),
+    uniqueIndex("oauth_binding_client_resource_key").on(
       table.clientId,
       table.resourceId
     ),
@@ -696,22 +696,22 @@ export const accountRelations = relations(account, ({ one }) => ({
 }))
 
 export const oauthClientRelations = relations(oauthClient, ({ many }) => ({
-  resources: many(oauthClientResource),
+  resources: many(oauthBinding),
 }))
 
 export const oauthResourceRelations = relations(oauthResource, ({ many }) => ({
-  clients: many(oauthClientResource),
+  clients: many(oauthBinding),
 }))
 
-export const oauthClientResourceRelations = relations(
-  oauthClientResource,
+export const oauthBindingRelations = relations(
+  oauthBinding,
   ({ one }) => ({
     client: one(oauthClient, {
-      fields: [oauthClientResource.clientId],
+      fields: [oauthBinding.clientId],
       references: [oauthClient.clientId],
     }),
     resource: one(oauthResource, {
-      fields: [oauthClientResource.resourceId],
+      fields: [oauthBinding.resourceId],
       references: [oauthResource.identifier],
     }),
   })
@@ -774,7 +774,8 @@ export const betterAuthSchema = {
 
   oauthClient,
   oauthResource,
-  oauthClientResource,
+  // Better Auth's native model key maps to the local oauth_binding table.
+  oauthClientResource: oauthBinding,
   oauthRefreshToken,
   oauthAccessToken,
   oauthConsent,
@@ -799,7 +800,7 @@ export type Jwks = typeof jwks.$inferSelect
 export type ProjectConfig = typeof projectConfig.$inferSelect
 export type OAuthClient = typeof oauthClient.$inferSelect
 export type OAuthResource = typeof oauthResource.$inferSelect
-export type OAuthClientResource = typeof oauthClientResource.$inferSelect
+export type OAuthBinding = typeof oauthBinding.$inferSelect
 export type OAuthRefreshToken = typeof oauthRefreshToken.$inferSelect
 export type OAuthAccessToken = typeof oauthAccessToken.$inferSelect
 export type OAuthConsent = typeof oauthConsent.$inferSelect

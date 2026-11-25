@@ -1,30 +1,34 @@
-"use client"
+"use client";
 
-import { type FormEvent, useEffect, useRef, useState } from "react"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { useRouter } from "next/navigation"
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useRouter } from "next/navigation";
 import {
   InputGroup,
   InputGroupInput,
   InputGroupAddon,
   InputGroupButton,
-} from "@gorth-io/primitive/default/input-group"
+} from "@gorth-com/primitive/default/input-group";
 import {
+  forgetOAuthCredential,
   handoffOAuthCredential,
   readOAuthCredential,
-  forgetOAuthCredential,
-} from "@/utils/client/oauth-credential-handoff"
-import { Button } from "@gorth-io/primitive/custom/button"
+} from "@/utils/oauth";
+import {
+  toSsoApplicationFormState,
+  toSsoApplicationPayload,
+} from "@/utils/formatter";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@gorth-com/primitive/default/card";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Select,
   SelectGroup,
@@ -32,39 +36,38 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@gorth-io/primitive/default/dialog"
-import { Check, Copy, RefreshCw } from "@gorth-io/primitive/cores/lucide"
-import { LoadingScreen } from "@/features/shared/loading"
+} from "@gorth-com/primitive/default/dialog";
+import { Check, Copy, RefreshCw } from "@gorth-com/primitive/cores/lucide";
+import { LoadingScreen } from "@/features/shared/loading";
 import {
   useAdoptOAuthClientMutation,
   useOAuthScopeRegistryQuery,
-  type SsoApplication,
   useCreateSsoApplicationMutation,
   useRotateSsoApplicationCredentialMutation,
   useDeleteSsoApplicationMutation,
   useSsoApplicationQuery,
   useUpdateSsoApplicationMutation,
-} from "@/services/client/admin"
-import {
-  toSsoApplicationFormState,
-  toSsoApplicationPayload,
-  type SsoApplicationFormState,
-} from "@/utils/client/oauth-client"
-import { OAuthClientResources } from "@/components/admin/oauth-client-resources"
-import { oauthAdminPaths } from "@/utils/constant"
+} from "@/queries/admin";
+
+import { OAuthBindings } from "@/components/admin/oauth-binding";
+import { oauthAdminPaths } from "@/utils/constant";
 import {
   TextField,
   TextAreaField,
   MultiSelectField,
   UriTableField,
-} from "@/components/admin/oauth-fields"
+} from "@/components/admin/oauth-fields";
+import type {
+  SsoApplication,
+  SsoApplicationFormState,
+} from "@/utils/interface";
 
 const emptyApplication: SsoApplicationFormState = {
   id: "",
@@ -86,132 +89,133 @@ const emptyApplication: SsoApplicationFormState = {
   tokenEndpointAuthMethod: "client_secret_basic",
   skipConsent: true,
   disabled: false,
-}
+};
 
 const grantTypeOptions = [
   "authorization_code",
   "refresh_token",
   "client_credentials",
-] as const
+] as const;
 
-const responseTypeOptions = ["code"] as const
+const responseTypeOptions = ["code"] as const;
 
-const tokenEndpointAuthMethodOptions = ["none", "client_secret_basic"] as const
+const tokenEndpointAuthMethodOptions = ["none", "client_secret_basic"] as const;
 
 export function ApplicationEditor({ id }: { id: string }) {
-  const applicationQuery = useSsoApplicationQuery(id)
-  const application = applicationQuery.data
-  const error = applicationQuery.error?.message
+  const applicationQuery = useSsoApplicationQuery(id);
+  const application = applicationQuery.data;
+  const error = applicationQuery.error?.message;
 
-  if (applicationQuery.isLoading) return <LoadingScreen />
+  if (applicationQuery.isLoading) return <LoadingScreen />;
   if (error || !application)
     return (
       <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
         {error ?? "Application not found"}
       </div>
-    )
+    );
 
-  return <ApplicationForm key={application.id} application={application} />
+  return <ApplicationForm key={application.id} application={application} />;
 }
 
 export function ApplicationForm({
   application,
 }: {
-  application?: SsoApplication
+  application?: SsoApplication;
 }) {
-  const registry = useOAuthScopeRegistryQuery()
-  const scopeOptions = registry.data?.active.scopes ?? []
-  const router = useRouter()
+  const registry = useOAuthScopeRegistryQuery();
+  const scopeOptions = registry.data?.active.scopes ?? [];
+  const router = useRouter();
   const [form, setForm] = useState(() =>
-    application ? toSsoApplicationFormState(application) : emptyApplication
-  )
+    application ? toSsoApplicationFormState(application) : emptyApplication,
+  );
   const [createdCredential, setCreatedCredential] = useState<{
-    id: string
-    clientId?: string
-    secret: string
-  } | null>(() => (application ? readOAuthCredential(application.id) : null))
-  const [copied, setCopied] = useState({ id: false, secret: false })
+    id: string;
+    clientId?: string;
+    secret: string;
+  } | null>(() => (application ? readOAuthCredential(application.id) : null));
+  const [copied, setCopied] = useState({ id: false, secret: false });
   const copyTimers = useRef<
     Partial<Record<"id" | "secret", ReturnType<typeof setTimeout>>>
-  >({})
+  >({});
   useEffect(
     () => () => {
-      for (const timer of Object.values(copyTimers.current)) clearTimeout(timer)
+      for (const timer of Object.values(copyTimers.current))
+        clearTimeout(timer);
     },
-    []
-  )
-  const applicationId = application?.id
+    [],
+  );
+  const applicationId = application?.id;
   useEffect(() => {
-    if (applicationId) forgetOAuthCredential(applicationId)
-  }, [applicationId])
+    if (applicationId) forgetOAuthCredential(applicationId);
+  }, [applicationId]);
   const changed =
     !application ||
     JSON.stringify(toSsoApplicationPayload(form)) !==
       JSON.stringify(
-        toSsoApplicationPayload(toSsoApplicationFormState(application))
-      )
+        toSsoApplicationPayload(toSsoApplicationFormState(application)),
+      );
   const copy = async (value: string, field: "id" | "secret") => {
     try {
-      await navigator.clipboard.writeText(value)
-      clearTimeout(copyTimers.current[field])
-      setCopied((current) => ({ ...current, [field]: true }))
+      await navigator.clipboard.writeText(value);
+      clearTimeout(copyTimers.current[field]);
+      setCopied((current) => ({ ...current, [field]: true }));
       // Match the existing Base UI toast provider's default timeout.
       copyTimers.current[field] = setTimeout(() => {
-        setCopied((current) => ({ ...current, [field]: false }))
-      }, 5000)
+        setCopied((current) => ({ ...current, [field]: false }));
+      }, 5000);
     } catch {
       toast.add({
         type: "error",
         description: "Unable to copy to clipboard. Please try again.",
-      })
+      });
     }
-  }
-  const [adopt, adoption] = useAdoptOAuthClientMutation()
-  const [createApplication, createResult] = useCreateSsoApplicationMutation()
+  };
+  const [adopt, adoption] = useAdoptOAuthClientMutation();
+  const [createApplication, createResult] = useCreateSsoApplicationMutation();
   const [rotateCredential, rotateResult] =
-    useRotateSsoApplicationCredentialMutation()
-  const [confirmRotation, setConfirmRotation] = useState(false)
-  const [updateApplication, updateResult] = useUpdateSsoApplicationMutation()
-  const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation()
+    useRotateSsoApplicationCredentialMutation();
+  const [confirmRotation, setConfirmRotation] = useState(false);
+  const [updateApplication, updateResult] = useUpdateSsoApplicationMutation();
+  const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation();
   const saving =
     createResult.isLoading ||
     updateResult.isLoading ||
     deleteResult.isLoading ||
-    rotateResult.isLoading
+    rotateResult.isLoading;
   const error =
     createResult.error ??
     updateResult.error ??
     deleteResult.error ??
-    rotateResult.error
+    rotateResult.error;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (saving || !changed) return
+    event.preventDefault();
+    if (saving || !changed) return;
     try {
-      const payload = toSsoApplicationPayload(form)
+      const payload = toSsoApplicationPayload(form);
       const saved = application
         ? await updateApplication({ id: application.id, payload }).unwrap()
-        : await createApplication(payload).unwrap()
+        : await createApplication(payload).unwrap();
       if (saved.clientSecret) {
         handoffOAuthCredential({
           id: saved.id,
           clientId: saved.clientId,
           secret: saved.clientSecret,
-        })
-        router.replace(`${oauthAdminPaths.client}/edit/${saved.id}`)
-        return
+        });
+        router.replace(`${oauthAdminPaths.client}/edit/${saved.id}`);
+        return;
       }
       router.replace(
         application
           ? oauthAdminPaths.client
-          : `${oauthAdminPaths.client}/edit/${saved.id}`
-      )
+          : `${oauthAdminPaths.client}/edit/${saved.id}`,
+      );
       if (application)
         toast.add({
           type: "success",
           description: "OAuth client updated successfully.",
-        })
-      router.refresh()
+        });
+      router.refresh();
     } catch {
       // Caller exposes the normalized error through the mutation result.
     }
@@ -221,18 +225,18 @@ export function ApplicationForm({
     if (
       !application ||
       !window.confirm(
-        `Delete ${application.name}? Existing grants will be revoked.`
+        `Delete ${application.name}? Existing grants will be revoked.`,
       )
     )
-      return
+      return;
     try {
-      await deleteApplication(application.id).unwrap()
+      await deleteApplication(application.id).unwrap();
       toast.add({
         type: "success",
         description: "OAuth client deleted successfully.",
-      })
-      router.replace(oauthAdminPaths.client)
-      router.refresh()
+      });
+      router.replace(oauthAdminPaths.client);
+      router.refresh();
     } catch {
       // Caller exposes the normalized error through the mutation result.
     }
@@ -240,35 +244,35 @@ export function ApplicationForm({
 
   function update<Key extends keyof SsoApplicationFormState>(
     key: Key,
-    value: SsoApplicationFormState[Key]
+    value: SsoApplicationFormState[Key],
   ) {
-    if (key === "clientId") setCopied((current) => ({ ...current, id: false }))
-    setForm((current) => ({ ...current, [key]: value }))
+    if (key === "clientId") setCopied((current) => ({ ...current, id: false }));
+    setForm((current) => ({ ...current, [key]: value }));
   }
 
   function updateListItem(
     key: "redirectUris" | "postLogoutRedirectUris",
     index: number,
-    value: string
+    value: string,
   ) {
     update(
       key,
-      form[key].map((item, itemIndex) => (itemIndex === index ? value : item))
-    )
+      form[key].map((item, itemIndex) => (itemIndex === index ? value : item)),
+    );
   }
 
   function appendListItem(key: "redirectUris" | "postLogoutRedirectUris") {
-    update(key, [...form[key], ""])
+    update(key, [...form[key], ""]);
   }
 
   function removeListItem(
     key: "redirectUris" | "postLogoutRedirectUris",
-    index: number
+    index: number,
   ) {
     update(
       key,
-      form[key].filter((_, itemIndex) => itemIndex !== index)
-    )
+      form[key].filter((_, itemIndex) => itemIndex !== index),
+    );
   }
 
   return (
@@ -295,7 +299,7 @@ export function ApplicationForm({
             ) : null}
             {application &&
               ["client_secret_basic", "client_secret_post"].includes(
-                application.tokenEndpointAuthMethod
+                application.tokenEndpointAuthMethod,
               ) &&
               !createdCredential && (
                 <Button
@@ -346,29 +350,29 @@ export function ApplicationForm({
               type="button"
               disabled={saving}
               onClick={async () => {
-                if (!application) return
+                if (!application) return;
                 try {
                   const result = await rotateCredential({
                     id: application.id,
-                  }).unwrap()
-                  clearTimeout(copyTimers.current.secret)
-                  setCopied((current) => ({ ...current, secret: false }))
+                  }).unwrap();
+                  clearTimeout(copyTimers.current.secret);
+                  setCopied((current) => ({ ...current, secret: false }));
                   if (result.id !== application.id) {
                     handoffOAuthCredential({
                       id: result.id,
                       clientId: result.clientId,
                       secret: result.clientSecret,
-                    })
+                    });
                     router.replace(
-                      `${oauthAdminPaths.client}/edit/${result.id}`
-                    )
+                      `${oauthAdminPaths.client}/edit/${result.id}`,
+                    );
                   } else
                     setCreatedCredential({
                       id: result.id,
                       clientId: result.clientId,
                       secret: result.clientSecret,
-                    })
-                  setConfirmRotation(false)
+                    });
+                  setConfirmRotation(false);
                 } catch {
                   /* The caller exposes the normalized native error. */
                 }
@@ -394,7 +398,7 @@ export function ApplicationForm({
                       void adopt(application.id)
                         .unwrap()
                         .then(() => router.refresh())
-                        .catch(() => undefined)
+                        .catch(() => undefined);
                     }}
                   >
                     Adopt for central management (master)
@@ -434,7 +438,7 @@ export function ApplicationForm({
                               onClick={() =>
                                 update(
                                   "clientId",
-                                  crypto.randomUUID().replaceAll("-", "")
+                                  crypto.randomUUID().replaceAll("-", ""),
                                 )
                               }
                             >
@@ -507,7 +511,7 @@ export function ApplicationForm({
                       onValueChange={(value) =>
                         update(
                           "environment",
-                          value === "local" ? "local" : "production"
+                          value === "local" ? "local" : "production",
                         )
                       }
                     >
@@ -538,7 +542,7 @@ export function ApplicationForm({
                         "commerceApplication",
                         value === "marketplace" || value === "restaurant"
                           ? value
-                          : null
+                          : null,
                       )
                     }
                   >
@@ -591,7 +595,7 @@ export function ApplicationForm({
               </CardContent>
             </Card>
 
-            {application ? <OAuthClientResources id={application.id} /> : null}
+            {application ? <OAuthBindings id={application.id} /> : null}
             <UriTableField
               title="Redirect URIs"
               description="Allowed callback destinations after authorization."
@@ -664,9 +668,9 @@ export function ApplicationForm({
                   onValueChange={(value) => {
                     update(
                       "tokenEndpointAuthMethod",
-                      value ?? "client_secret_basic"
-                    )
-                    update("public", value === "none")
+                      value ?? "client_secret_basic",
+                    );
+                    update("public", value === "none");
                   }}
                   disabled={Boolean(application)}
                 >
@@ -746,5 +750,5 @@ export function ApplicationForm({
         </div>
       </form>
     </div>
-  )
+  );
 }

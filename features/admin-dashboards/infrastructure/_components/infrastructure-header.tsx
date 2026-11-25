@@ -7,16 +7,16 @@ import {
   Search,
   Server,
   Settings,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-io/primitive/default/input-group"
-import { Kbd } from "@gorth-io/primitive/default/kbd"
+} from "@gorth-com/primitive/default/input-group";
+import { Kbd } from "@gorth-com/primitive/default/kbd";
 
 export function InfrastructureHeader() {
   return (
@@ -117,5 +117,5 @@ export function InfrastructureHeader() {
         </div>
       </div>
     </div>
-  )
+  );
 }

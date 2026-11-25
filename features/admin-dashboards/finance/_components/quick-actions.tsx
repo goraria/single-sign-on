@@ -8,31 +8,31 @@ import {
   QrCode,
   SendHorizontal,
   Smartphone,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Field } from "@gorth-io/primitive/default/field"
+} from "@gorth-com/primitive/default/card";
+import { Field } from "@gorth-com/primitive/default/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@gorth-io/primitive/default/input-group"
+} from "@gorth-com/primitive/default/input-group";
 
 const contacts = [
   { id: 1, initials: "AR" },
   { id: 2, initials: "SC" },
   { id: 3, initials: "MJ" },
   { id: 4, initials: "ED" },
-]
+];
 
 const shortcuts = [
   { id: 1, label: "Scan QR", icon: QrCode },
@@ -43,7 +43,7 @@ const shortcuts = [
   { id: 6, label: "Electricity", icon: Lightbulb },
   { id: 7, label: "Water", icon: Droplet },
   { id: 8, label: "More", icon: MoreHorizontal },
-]
+];
 
 export function QuickActions() {
   return (
@@ -89,7 +89,7 @@ export function QuickActions() {
         <CardContent>
           <div className="grid grid-cols-4 gap-4">
             {shortcuts.map((shortcut) => {
-              const Icon = shortcut.icon
+              const Icon = shortcut.icon;
               return (
                 <div
                   key={shortcut.id}
@@ -102,11 +102,11 @@ export function QuickActions() {
                     {shortcut.label}
                   </span>
                 </div>
-              )
+              );
             })}
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

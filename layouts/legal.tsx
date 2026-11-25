@@ -1,16 +1,4 @@
-import type { ReactNode } from "react"
-
-export interface LegalSection {
-  title: string
-  content: ReactNode
-}
-
-export interface LegalPageProps {
-  description: string
-  lastUpdated: string
-  sections: LegalSection[]
-  title: string
-}
+import type { LegalPageProps } from "@/utils/interface"
 
 export function LegalPage({
   description,

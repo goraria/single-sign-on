@@ -1,51 +1,51 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
-import { AuthLayout } from "@/layouts/auth"
-import { auth } from "@/lib/auth/client"
-import { parseSpaceSeparatedValues } from "@/utils/client/formatter"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { AuthLayout } from "@/layouts/auth";
+import { authClient } from "@/lib/auth/client";
+import { parseSpaceSeparatedValues } from "@/utils/formatter";
+import { Button } from "@gorth-com/primitive/custom/button";
 
 export default function ConsentPage() {
-  const searchParams = useSearchParams()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const clientId = searchParams.get("client_id") ?? "application"
-  const scope = searchParams.get("scope") ?? "openid profile email"
-  const scopes = useMemo(() => parseSpaceSeparatedValues(scope), [scope])
+  const clientId = searchParams.get("client_id") ?? "application";
+  const scope = searchParams.get("scope") ?? "openid profile email";
+  const scopes = useMemo(() => parseSpaceSeparatedValues(scope), [scope]);
 
   async function submitConsent(accept: boolean) {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
 
     try {
-      const result = await auth.oauth2.consent({
+      const result = await authClient.oauth2.consent({
         accept,
         scope,
         oauth_query: searchParams.toString(),
-      })
+      });
 
       if (result.error) {
-        setError(result.error.message ?? "Unable to complete OAuth consent")
-        return
+        setError(result.error.message ?? "Unable to complete OAuth consent");
+        return;
       }
 
-      const data = result.data as { redirect_uri?: string } | null
+      const data = result.data as { redirect_uri?: string } | null;
 
       if (data?.redirect_uri) {
-        window.location.assign(data.redirect_uri)
+        window.location.assign(data.redirect_uri);
       }
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "Unable to complete OAuth consent"
-      )
+          : "Unable to complete OAuth consent",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -87,5 +87,5 @@ export default function ConsentPage() {
         </div>
       </div>
     </AuthLayout>
-  )
+  );
 }

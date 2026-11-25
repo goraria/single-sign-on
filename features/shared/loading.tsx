@@ -1,5 +1,5 @@
-import { cn } from "@gorth-io/primitive/cores/cn"
-import { Spinner } from "@gorth-io/primitive/pattern/spinner"
+import { cn } from "@gorth-com/primitive/cores/cn";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 
 export function TableLoading() {
   return (
@@ -10,7 +10,7 @@ export function TableLoading() {
     >
       <Spinner aria-hidden="true" size={32} variant="infinite" />
     </div>
-  )
+  );
 }
 
 export function LoadingScreen({ className }: { className?: string }) {
@@ -20,7 +20,7 @@ export function LoadingScreen({ className }: { className?: string }) {
       aria-live="polite"
       className={cn(
         className,
-        "fixed inset-0 z-[9999] flex h-[100vh] min-h-[100vh] w-screen items-center justify-center overflow-hidden bg-transparent"
+        "fixed inset-0 z-[9999] flex h-[100vh] min-h-[100vh] w-screen items-center justify-center overflow-hidden bg-transparent",
       )}
       role="status"
       style={{ height: "100vh", minHeight: "100vh" }}
@@ -28,5 +28,5 @@ export function LoadingScreen({ className }: { className?: string }) {
       <Spinner aria-hidden="true" size={32} variant="infinite" />
       <span className="sr-only">Loading...</span>
     </div>
-  )
+  );
 }

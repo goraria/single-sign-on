@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
-import { KeyRound } from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
+import { KeyRound } from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Label } from "@gorth-io/primitive/default/label"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { Spinner } from "@gorth-io/primitive/pattern/spinner"
+} from "@gorth-com/primitive/default/card";
+import { Label } from "@gorth-com/primitive/default/label";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 
-import { PasswordInput } from "@gorth-io/primitive/custom/input-password"
-import { auth } from "@/lib/auth/client"
-import { accountPasswordSchema } from "@/schemas/auth"
+import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { authClient } from "@/lib/auth/client";
+import { accountPasswordSchema } from "@/schemas/auth";
 
 export function ChangePasswordForm() {
   const form = useForm({
@@ -28,26 +28,26 @@ export function ChangePasswordForm() {
     validators: { onChange: accountPasswordSchema },
     onSubmit: async ({ value }) => {
       try {
-        const result = await auth.changePassword({
+        const result = await authClient.changePassword({
           currentPassword: value.currentPassword,
           newPassword: value.newPassword,
           revokeOtherSessions: true,
-        })
+        });
 
         if (result.error) {
           toast.add({
             type: "error",
             description: result.error.message ?? "Unable to change password.",
             priority: "high",
-          })
-          return
+          });
+          return;
         }
 
-        form.reset()
+        form.reset();
         toast.add({
           type: "success",
           description: "Your password has been changed.",
-        })
+        });
       } catch (cause) {
         toast.add({
           type: "error",
@@ -56,10 +56,10 @@ export function ChangePasswordForm() {
               ? cause.message
               : "Unable to change password.",
           priority: "high",
-        })
+        });
       }
     },
-  })
+  });
 
   return (
     <Card>
@@ -73,9 +73,9 @@ export function ChangePasswordForm() {
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            void form.handleSubmit()
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
           }}
         >
           <form.Field name="currentPassword">
@@ -197,5 +197,5 @@ export function ChangePasswordForm() {
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }

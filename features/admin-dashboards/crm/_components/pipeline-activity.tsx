@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   Bar,
@@ -6,7 +6,7 @@ import {
   CartesianGrid,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -14,14 +14,14 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
-import { Progress } from "@gorth-io/primitive/default/progress"
+} from "@gorth-com/primitive/default/chart";
+import { Progress } from "@gorth-com/primitive/default/progress";
 import {
   Select,
   SelectContent,
@@ -29,53 +29,53 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 
 const pipelineChartValues = [
   34, 38, 31, 47, 42, 51, 44, 40, 58, 46, 43, 49,
-] as const
+] as const;
 
 const pipelineChartConfig = {
   qualified: {
     label: "Qualified",
     color: "var(--chart-2)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const pipelineRangeItems = [
   { value: "last-30-days", label: "Last 30 days" },
   { value: "last-quarter", label: "Last quarter" },
   { value: "last-12-months", label: "Last 12 months" },
-] as const
+] as const;
 
-const axisMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" })
+const axisMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" });
 const tooltipMonthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "2-digit",
-})
+});
 
 function getRollingMonthData(values: readonly number[]) {
   return values.map((qualified, index) => {
-    const date = new Date()
-    date.setMonth(date.getMonth() - (values.length - 1 - index))
+    const date = new Date();
+    date.setMonth(date.getMonth() - (values.length - 1 - index));
 
     return {
       date: date.toISOString(),
       qualified,
-    }
-  })
+    };
+  });
 }
 
 export function PipelineActivity() {
-  const pipelineChartData = getRollingMonthData(pipelineChartValues)
+  const pipelineChartData = getRollingMonthData(pipelineChartValues);
   const totalQualified = pipelineChartData.reduce(
     (sum, item) => sum + item.qualified,
-    0
-  )
-  const discoveryCallsBooked = 184
+    0,
+  );
+  const discoveryCallsBooked = 184;
   const discoveryProgress = Math.round(
-    (discoveryCallsBooked / totalQualified) * 100
-  )
+    (discoveryCallsBooked / totalQualified) * 100,
+  );
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
@@ -217,5 +217,5 @@ export function PipelineActivity() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,13 +1,13 @@
-import { addDays, format } from "date-fns"
+import { addDays, format } from "date-fns";
 import {
   ClipboardCheck,
   Globe,
   Orbit,
   Plus,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -15,8 +15,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Progress } from "@gorth-io/primitive/default/progress"
+} from "@gorth-com/primitive/default/card";
+import { Progress } from "@gorth-com/primitive/default/progress";
 import {
   Select,
   SelectContent,
@@ -24,9 +24,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 
-const today = new Date()
+const today = new Date();
 
 const projects = [
   {
@@ -53,13 +53,13 @@ const projects = [
     due: `Due ${format(addDays(today, 18), "MMM d")}`,
     icon: ClipboardCheck,
   },
-] as const
+] as const;
 
 const projectFilterItems = [
   { value: "active", label: "Active" },
   { value: "planning", label: "Planning" },
   { value: "completed", label: "Completed" },
-] as const
+] as const;
 
 export function ProjectsSection() {
   return (
@@ -120,5 +120,5 @@ export function ProjectsSection() {
         ))}
       </div>
     </section>
-  )
+  );
 }

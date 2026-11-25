@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
+import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   XAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -14,7 +14,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
@@ -22,7 +22,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const chartData = [
   { className: "G11A", submitted: 14, pending: 18, overdue: 2 },
@@ -30,18 +30,18 @@ const chartData = [
   { className: "G11C", submitted: 10, pending: 19, overdue: 5 },
   { className: "G11D", submitted: 17, pending: 15, overdue: 6 },
   { className: "G11E", submitted: 24, pending: 4, overdue: 2 },
-]
+];
 
 function SubmittedLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-chart-3" />
+  return <span className="block size-2 rounded-[2px] bg-chart-3" />;
 }
 
 function PendingLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-chart-2" />
+  return <span className="block size-2 rounded-[2px] bg-chart-2" />;
 }
 
 function OverdueLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-destructive" />
+  return <span className="block size-2 rounded-[2px] bg-destructive" />;
 }
 
 const chartConfig = {
@@ -60,7 +60,7 @@ const chartConfig = {
     color: "var(--destructive)",
     icon: OverdueLegendIcon,
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 function AssignmentDotPattern({ color, id }: { color: string; id: string }) {
   return (
@@ -69,7 +69,7 @@ function AssignmentDotPattern({ color, id }: { color: string; id: string }) {
       <circle cx="1.5" cy="1.5" r="0.8" fill={color} fillOpacity="0.25" />
       <circle cx="4.5" cy="4.5" r="0.8" fill={color} fillOpacity="0.25" />
     </pattern>
-  )
+  );
 }
 
 export function AssignmentStatus() {
@@ -145,5 +145,5 @@ export function AssignmentStatus() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

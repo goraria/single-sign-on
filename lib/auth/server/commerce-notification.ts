@@ -5,15 +5,16 @@ import {
   requireServerBearerInput,
 } from "@/lib/auth/server/bearer"
 import { betterAuthUrl } from "@/utils/environment"
-import { createServiceError } from "@/services/helper"
-import { checkCommerceNotificationClient } from "@/services/commerce-notification"
+import { rawCreateServiceError } from "@/models/index"
+import { rawCheckCommerceNotificationClient } from "@/services/commerce-notification"
 
 export async function requireCommerceNotificationClient(
   request: Request,
   application: string
 ) {
   const input = requireServerBearerInput(request, "machine_request_required")
-  if (!betterAuthUrl) throw createServiceError("sso_not_configured", 503)
+  if (!betterAuthUrl) throw rawCreateServiceError("sso_not_configured", 503)
+  // Both Route Handlers use the same registered OAuth resource identifier.
   const audience = new URL(
     "/auth/commerce/notification-recipient",
     betterAuthUrl
@@ -42,6 +43,6 @@ export async function requireCommerceNotificationClient(
     claims.exp - claims.iat > 120 ||
     (claims.status !== undefined && claims.status !== "active")
   )
-    throw createServiceError("machine_request_required", 403)
-  await checkCommerceNotificationClient(claims.client_id, application, audience)
+    throw rawCreateServiceError("machine_request_required", 403)
+  await rawCheckCommerceNotificationClient(claims.client_id, application, audience)
 }

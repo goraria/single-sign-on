@@ -1,8 +1,8 @@
 import type { OAuthClientRedirectPolicy } from "@/schemas/sso"
-import { isOAuthClientRedirectAllowed } from "@/services/oauth-client"
+import { rawIsOAuthClientRedirectAllowed } from "@/models/oauth-client"
 
-export async function getOAuthClientRedirectPolicy(
+export async function rawGetOAuthClientRedirectPolicy(
   input: OAuthClientRedirectPolicy
 ) {
-  return isOAuthClientRedirectAllowed(input.url, input.purpose)
+  return rawIsOAuthClientRedirectAllowed(input.url, input.purpose)
 }

@@ -1,9 +1,9 @@
-import { Suspense, type ReactNode } from "react"
-import Link from "next/link"
-import { OAuthTimeout } from "@/components/auth/oauth-timeout"
-import { AuthIllustration } from "@/components/auth/illustration"
+import { Suspense } from "react";
+import Link from "next/link";
+import { OAuthTimeout } from "@/components/auth/oauth-timeout";
+import { AuthIllustration } from "@/components/auth/illustration";
 
-import { IconDefault } from "@/assets/icon/brand/icon-default"
+import { IconDefault } from "@/assets/icon/brand/icon-default";
 import {
   Card,
   CardContent,
@@ -11,16 +11,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { cn } from "@gorth-io/primitive/cores/cn"
-
-export interface AuthLayoutProps {
-  children: ReactNode
-  className?: string
-  description?: ReactNode
-  footer?: ReactNode
-  title: ReactNode
-}
+} from "@gorth-com/primitive/default/card";
+import { cn } from "@gorth-com/primitive/cores/cn";
+import type { AuthLayoutProps } from "@/utils/interface";
 
 export function AuthLayout({
   children,
@@ -40,7 +33,7 @@ export function AuthLayout({
             <Card
               className={cn(
                 "relative isolate w-full max-w-sm overflow-hidden border bg-gradient-to-b from-muted/50 to-card py-8 shadow-lg/5 ring-0 [--card-spacing:--spacing(8)] dark:from-card/80 dark:shadow-xl",
-                className
+                className,
               )}
             >
               <div
@@ -85,5 +78,5 @@ export function AuthLayout({
         </Card>
       </div>
     </main>
-  )
+  );
 }

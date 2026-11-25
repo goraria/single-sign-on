@@ -1,30 +1,31 @@
-import "server-only"
-import { verifyAccessTokenRequest } from "better-auth/oauth2"
+import "server-only";
+import { verifyAccessTokenRequest } from "better-auth/oauth2";
 import {
   APIError,
   createAuthEndpoint,
   sessionMiddleware,
-} from "better-auth/api"
-import { HTTPException } from "hono/http-exception"
-import { betterAuthUrl } from "@/utils/environment"
-import { createServiceError } from "@/services/helper"
+} from "better-auth/api";
+import { HTTPException } from "hono/http-exception";
+import { betterAuthUrl } from "@/utils/environment";
+import { rawCreateServiceError } from "@/models/index"
 import {
-  getCommerceRegistration,
-  updateCommerceTeamRole,
-} from "@/services/commerce-access"
-import { commerceTeamRoleInput } from "@/schemas/commerce-access"
+  rawGetCommerceRegistration,
+  rawUpdateCommerceTeamRole,
+} from "@/services/commerce-access";
+import { teamMemberRoleInput } from "@/schemas/team-member";
 import {
   accessTokenAlgorithms,
   requireServerBearerInput,
-} from "@/lib/auth/server/bearer"
+} from "@/lib/auth/server/bearer";
 export async function requireCommerceUser(request: Request, mutation = false) {
   const input = requireServerBearerInput(request, "server_request_required"),
-    resource = request.headers.get("x-oauth-resource")
+    resource = request.headers.get("x-oauth-resource");
   if (!betterAuthUrl || !resource)
-    throw createServiceError("commerce_resource_required", 400)
-  const clientIdHeader = request.headers.get("x-oauth-client-id")
-  if (!clientIdHeader) throw createServiceError("commerce_client_required", 403)
-  const application = await getCommerceRegistration(resource, clientIdHeader)
+    throw rawCreateServiceError("commerce_resource_required", 400);
+  const clientIdHeader = request.headers.get("x-oauth-client-id");
+  if (!clientIdHeader)
+    throw rawCreateServiceError("commerce_client_required", 403);
+  const application = await rawGetCommerceRegistration(resource, clientIdHeader);
   const claims = await verifyAccessTokenRequest(input, {
     jwksUrl: new URL("/auth/jwks", betterAuthUrl).href,
     requiredScopes: [application + (mutation ? ":write" : ":read")],
@@ -37,7 +38,7 @@ export async function requireCommerceUser(request: Request, mutation = false) {
       maxTokenAge: 600,
       clockTolerance: 0,
     },
-  })
+  });
   if (
     typeof claims.sub !== "string" ||
     claims.sub === clientIdHeader ||
@@ -47,8 +48,8 @@ export async function requireCommerceUser(request: Request, mutation = false) {
     claims.exp - claims.iat > 600 ||
     claims.exp <= claims.iat
   )
-    throw createServiceError("invalid_user_token", 401)
-  return { subject: claims.sub, resource, sessionId: claims.sid }
+    throw rawCreateServiceError("invalid_user_token", 401);
+  return { subject: claims.sub, resource, sessionId: claims.sid };
 }
 export function commerceTeamAccess() {
   return {
@@ -70,17 +71,17 @@ export function commerceTeamAccess() {
         "/organization/update-team-member-role",
         {
           method: "POST",
-          body: commerceTeamRoleInput,
+          body: teamMemberRoleInput,
           use: [sessionMiddleware],
         },
         async (ctx) => {
           try {
             return ctx.json(
-              await updateCommerceTeamRole(
+              await rawUpdateCommerceTeamRole(
                 ctx.context.session.user.id,
-                ctx.body
-              )
-            )
+                ctx.body,
+              ),
+            );
           } catch (error) {
             if (error instanceof HTTPException) {
               const status =
@@ -90,13 +91,13 @@ export function commerceTeamAccess() {
                     ? "NOT_FOUND"
                     : error.status === 409
                       ? "CONFLICT"
-                      : "BAD_REQUEST"
-              throw new APIError(status, { message: error.message })
+                      : "BAD_REQUEST";
+              throw new APIError(status, { message: error.message });
             }
-            throw error
+            throw error;
           }
-        }
+        },
       ),
     },
-  }
+  };
 }

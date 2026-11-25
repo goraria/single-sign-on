@@ -26,7 +26,7 @@ const browserAuthOptions = {
   },
 } satisfies NonNullable<Parameters<typeof createAuthClient>[0]>
 
-export const auth = createAuthClient({
+export const authClient = createAuthClient({
   ...browserAuthOptions,
   plugins: [
     multiSessionClient(),

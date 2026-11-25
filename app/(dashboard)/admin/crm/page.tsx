@@ -1,12 +1,8 @@
 import Dashboard from "@/features/admin-dashboards/crm"
-import { isAdminRole } from "@/utils/client/formatter"
-import { getSession } from "@/services/session"
-import { redirect } from "next/navigation"
+import { requireAdminPageSession } from "@/layouts/guard"
 
 export default async function Page() {
-  const session = await getSession()
-  if (!session?.user) redirect("/")
-  if (!isAdminRole(session.user.role)) redirect("/dashboard")
+  await requireAdminPageSession({ forbidden: "/dashboard" })
 
   return <Dashboard />
 }

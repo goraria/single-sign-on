@@ -3,8 +3,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/card";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
 export function IncomeBreakdown() {
   return (
@@ -69,5 +69,5 @@ export function IncomeBreakdown() {
         </section>
       </CardContent>
     </Card>
-  )
+  );
 }

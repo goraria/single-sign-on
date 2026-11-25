@@ -4,32 +4,32 @@ import {
   Ship,
   SlidersHorizontal,
   Truck,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-io/primitive/default/input-group"
-import { ScrollArea } from "@gorth-io/primitive/default/scroll-area"
-import { Tabs, TabsList, TabsTrigger } from "@gorth-io/primitive/custom/tabs"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/input-group";
+import { ScrollArea } from "@gorth-com/primitive/default/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { Shipment } from "./shipment-data"
+import type { Shipment } from "./shipment-data";
 
 const modeIcons = {
   air: Plane,
   land: Truck,
   sea: Ship,
-} as const
+} as const;
 
 const progressRingClasses: Record<Shipment["status"], string> = {
   Scheduled: "text-muted-foreground",
@@ -39,47 +39,47 @@ const progressRingClasses: Record<Shipment["status"], string> = {
   Delayed: "text-destructive",
   "On Hold": "text-amber-500",
   "Customs Hold": "text-amber-500",
-}
+};
 
 function getProgressRingClass(status: Shipment["status"]) {
   return cn(
     "grid size-3 place-items-center rounded-full p-[0.5px] bg-[conic-gradient(currentColor_0deg_var(--angle),transparent_var(--angle)_360deg)]",
-    progressRingClasses[status]
-  )
+    progressRingClasses[status],
+  );
 }
 
 type ShipmentCardProps = {
-  active?: boolean
-  onSelectShipment: (shipmentId: Shipment["id"]) => void
-  shipment: Shipment
-}
+  active?: boolean;
+  onSelectShipment: (shipmentId: Shipment["id"]) => void;
+  shipment: Shipment;
+};
 
 type ShipmentListProps = {
-  onSelectShipment: (shipmentId: Shipment["id"]) => void
-  selectedShipmentId: Shipment["id"] | null
-  shipments: Shipment[]
-}
+  onSelectShipment: (shipmentId: Shipment["id"]) => void;
+  selectedShipmentId: Shipment["id"] | null;
+  shipments: Shipment[];
+};
 
 function ShipmentCard({
   shipment,
   active,
   onSelectShipment,
 }: ShipmentCardProps) {
-  const angle = (shipment.progress / 100) * 360
-  const Icon = modeIcons[shipment.mode]
+  const angle = (shipment.progress / 100) * 360;
+  const Icon = modeIcons[shipment.mode];
 
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={(event) => {
-        event.currentTarget.blur()
-        onSelectShipment(shipment.id)
+        event.currentTarget.blur();
+        onSelectShipment(shipment.id);
       }}
       className={cn(
         "flex w-full flex-col gap-5 rounded-xl border p-3 text-left transition-colors",
         "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        active && "border-primary bg-muted/50"
+        active && "border-primary bg-muted/50",
       )}
     >
       <div className="flex items-center justify-between">
@@ -103,7 +103,7 @@ function ShipmentCard({
           <div
             className={cn(
               `flag:${shipment.origin.countryCode.toUpperCase()}`,
-              "rounded-xs text-3xl outline"
+              "rounded-xs text-3xl outline",
             )}
           />
           <div className="flex flex-col gap-0.5">
@@ -128,7 +128,7 @@ function ShipmentCard({
           <div
             className={cn(
               `flag:${shipment.destination.countryCode.toUpperCase()}`,
-              "rounded-xs text-3xl outline"
+              "rounded-xs text-3xl outline",
             )}
           />
         </div>
@@ -170,7 +170,7 @@ function ShipmentCard({
         </div>
       </div>
     </button>
-  )
+  );
 }
 
 export function ShipmentList({
@@ -233,5 +233,5 @@ export function ShipmentList({
         </ScrollArea>
       </CardContent>
     </Card>
-  )
+  );
 }

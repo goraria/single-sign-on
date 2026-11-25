@@ -1,5 +1,10 @@
 import { isDeepStrictEqual } from "node:util"
-import type { OAuthResourceSeed } from "./seeds/oauth-resources"
+import type {
+  OAuthResourceSeed,
+  ResourcePortConnection,
+  ResourcePortLink,
+  ResourcePortRow,
+} from "@/utils/interface"
 
 export const serviceResourcePortMappings = [
   { application: "shared-notification-center", oldPort: 7072, newPort: 5052 },
@@ -14,22 +19,6 @@ export const serviceResourcePortMappings = [
   oldIdentifier: `http://localhost:${entry.oldPort}`,
   identifier: `http://localhost:${entry.newPort}`,
 }))
-
-export interface ResourcePortRow extends Record<string, unknown> {
-  identifier: string
-  metadata: { application?: string } | null
-}
-
-export interface ResourcePortConnection {
-  query<Row extends Record<string, unknown> = Record<string, unknown>>(
-    statement: string,
-    parameters?: unknown[]
-  ): Promise<{ rows: Row[]; rowCount: number | null }>
-}
-
-interface ResourcePortLink extends Record<string, unknown> {
-  resource_id: string
-}
 
 export function planServiceResourcePorts(rows: ResourcePortRow[]) {
   return serviceResourcePortMappings.map((mapping) => {
@@ -83,7 +72,7 @@ export async function migrateServiceResourcePorts(
   )
   const plan = planServiceResourcePorts(rows.rows)
   const constraints = await client.query<{ definition: string }>(
-    "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE contype = 'f' AND conrelid = 'oauth_client_resource'::regclass AND confrelid = 'oauth_resource'::regclass"
+    "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE contype = 'f' AND conrelid = 'oauth_binding'::regclass AND confrelid = 'oauth_resource'::regclass"
   )
   if (
     constraints.rows.length !== 1 ||
@@ -91,7 +80,7 @@ export async function migrateServiceResourcePorts(
   )
     throw new Error("resource_link_cascade_required")
   const beforeLinks = await client.query<ResourcePortLink>(
-    "SELECT * FROM oauth_client_resource WHERE resource_id = ANY($1::text[]) ORDER BY id FOR UPDATE",
+    "SELECT * FROM oauth_binding WHERE resource_id = ANY($1::text[]) ORDER BY id FOR UPDATE",
     [identifiers]
   )
   if (!apply)
@@ -132,7 +121,7 @@ export async function migrateServiceResourcePorts(
     [identifiers]
   )
   const afterLinks = await client.query<ResourcePortLink>(
-    "SELECT * FROM oauth_client_resource WHERE resource_id = ANY($1::text[]) ORDER BY id",
+    "SELECT * FROM oauth_binding WHERE resource_id = ANY($1::text[]) ORDER BY id",
     [identifiers]
   )
   const expectedLinks = beforeLinks.rows.map((link) => ({

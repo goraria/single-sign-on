@@ -3,14 +3,14 @@ import {
   Clock3,
   Focus,
   TrendingUp,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 const summaryCards = [
   { title: "Today", value: "4", description: "tasks scheduled", icon: Clock3 },
@@ -26,7 +26,7 @@ const summaryCards = [
     description: "2 hours remaining",
     icon: Focus,
   },
-] as const
+] as const;
 
 export function SummaryCards() {
   return (
@@ -59,5 +59,5 @@ export function SummaryCards() {
         </Card>
       ))}
     </div>
-  )
+  );
 }

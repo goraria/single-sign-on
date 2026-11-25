@@ -1,4 +1,4 @@
-import z from "@gorth-io/structure/cores/zod"
+import z from "@gorth-com/structure/cores/zod";
 
 export const recentCustomersSchema = z.object({
   id: z.string(),
@@ -8,6 +8,6 @@ export const recentCustomersSchema = z.object({
   status: z.string(),
   billing: z.string(),
   joined: z.string(),
-})
+});
 
-export type RecentCustomerRow = z.infer<typeof recentCustomersSchema>
+export type RecentCustomerRow = z.infer<typeof recentCustomersSchema>;

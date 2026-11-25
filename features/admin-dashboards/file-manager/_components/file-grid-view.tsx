@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 
-import { Star } from "@gorth-io/primitive/cores/lucide"
+import { Star } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -12,25 +12,26 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/card";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { type FileManagerFile, fileIcons, fileKindLabels } from "./data"
-import { FileActions } from "./file-actions"
+import { fileIcons, fileKindLabels } from "./data";
+import { FileActions } from "./file-actions";
+import type { FileManagerFile } from "@/utils/interface";
 
 export function FileGridView({ files }: { files: FileManagerFile[] }) {
-  const [gridFiles, setGridFiles] = useState(files)
+  const [gridFiles, setGridFiles] = useState(files);
   const toggleStar = (fileId: string) =>
     setGridFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, starred: !file.starred } : file
-      )
-    )
+        file.id === fileId ? { ...file, starred: !file.starred } : file,
+      ),
+    );
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {gridFiles.map((file) => {
-        const FileIcon = fileIcons[file.kind]
+        const FileIcon = fileIcons[file.kind];
         return (
           <Card key={file.id} size="sm" className="group/file">
             <CardContent>
@@ -44,7 +45,7 @@ export function FileGridView({ files }: { files: FileManagerFile[] }) {
                   size="icon-sm"
                   className={cn(
                     "absolute top-2 right-2 opacity-0 focus-visible:opacity-100 group-hover/file:opacity-100",
-                    file.starred && "opacity-100"
+                    file.starred && "opacity-100",
                   )}
                   aria-label={
                     file.starred ? `Unstar ${file.name}` : `Star ${file.name}`
@@ -72,8 +73,8 @@ export function FileGridView({ files }: { files: FileManagerFile[] }) {
               </CardAction>
             </CardHeader>
           </Card>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { Ellipsis } from "@gorth-io/primitive/cores/lucide"
+import { Ellipsis } from "@gorth-com/primitive/cores/lucide";
 import {
   CartesianGrid,
   ComposedChart,
   Line,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -15,13 +15,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const qualitySeries = [
   {
@@ -392,7 +392,7 @@ const qualitySeries = [
     actualQuality: 4.8,
     baselineQuality: 4.8,
   },
-]
+];
 
 const chartConfig = {
   actualQuality: {
@@ -403,19 +403,19 @@ const chartConfig = {
     color: "var(--muted-foreground)",
     label: "Baseline quality",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const chartData = qualitySeries.map((item, index) => ({
   ...item,
   dayIndex: 1 + (index * 27) / (qualitySeries.length - 1),
-}))
+}));
 
-const weeklyTicks = [4, 11, 18, 25]
+const weeklyTicks = [4, 11, 18, 25];
 
 function formatWeek(value: number) {
-  const weekIndex = weeklyTicks.indexOf(value)
+  const weekIndex = weeklyTicks.indexOf(value);
 
-  return weekIndex >= 0 ? `Week ${weekIndex + 1}` : ""
+  return weekIndex >= 0 ? `Week ${weekIndex + 1}` : "";
 }
 
 export function TrafficQuality() {
@@ -484,5 +484,5 @@ export function TrafficQuality() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

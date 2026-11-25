@@ -1,4 +1,4 @@
-@gorth-io/sso
+@gorth-com/sso
 single-sign-on
 ├── authentication
 │   ├── sign-up
@@ -39,3 +39,416 @@ single-sign-on
     ├── audit
     ├── access-control
     └── authentication-event
+
+============================================================
+DANH SÁCH ENDPOINT SSO
+============================================================
+
+Các đường dẫn tính từ origin SSO. :id, :param và :operation là tham số path.
+Danh sách ghi method nghiệp vụ chính. HEAD/OPTIONS có thể được Next.js
+hoặc middleware xử lý tùy handler. Route được khai báo không đồng nghĩa
+với truy cập công khai. Điều kiện session, bearer, scope và quyền vẫn áp dụng.
+
+1. API DO SSO KHAI BÁO
+
+Auth — Route Handler riêng và route OAuth timeout
+GET, POST  /auth/browser-account
+GET        /auth/callback
+GET        /auth/confirm
+POST       /auth/exchange                       (đã ngừng, trả 410)
+GET, POST  /auth/issue                          (đã ngừng, trả 410)
+GET        /auth/oauth
+POST       /auth/oauth-timeout
+GET, POST, OPTIONS /auth/sign-out
+
+Internal — Admin
+POST       /internal/admin/media-client
+GET        /internal/admin/audit-log
+GET, POST  /internal/admin/user
+GET, PATCH /internal/admin/user/:id
+DELETE     /internal/admin/user/:id/session
+GET        /internal/admin/session
+DELETE     /internal/admin/session/:id
+GET, POST  /internal/admin/oauth/client
+GET, PATCH, DELETE /internal/admin/oauth/client/:id
+POST       /internal/admin/oauth/client/:id/credential
+POST       /internal/admin/oauth/client/:id/management
+GET        /internal/admin/oauth/client/:id/resource
+POST, DELETE /internal/admin/oauth/client/:id/resource/:resourceId
+GET        /internal/admin/oauth/consent
+DELETE     /internal/admin/oauth/consent/:id
+GET, POST  /internal/admin/oauth/resource
+GET, PATCH, DELETE /internal/admin/oauth/resource/:id
+GET, POST  /internal/admin/oauth/scope
+
+Internal — Demo
+GET        /internal/demo/health
+GET        /internal/demo/param/:param
+GET        /internal/demo/query
+
+External — Commerce
+GET        /external/commerce/authorization
+GET        /external/commerce/notification-recipient
+GET, POST  /external/commerce/organization/:operation
+
+Giá trị của :operation theo method
+GET        list, team, member, team-member, invitation, my-invitation
+POST       create, update, leave, team-create, team-update, team-remove,
+           member-role, member-remove, team-member-add, team-member-remove,
+           team-member-role, invitation-create, invitation-cancel,
+           invitation-accept, invitation-reject
+
+External — Discovery và chính sách OAuth
+GET        /external/discovery/gorth-application
+GET        /external/discovery/oauth-authorization-server
+GET        /external/discovery/oauth-authorization-server/auth
+GET        /external/discovery/openid-configuration
+POST       /external/oauth-client/redirect-policy
+
+External — Storage
+GET        /external/storage/avatar/:id
+POST       /external/storage/avatar
+POST, DELETE /external/storage/avatar/upload/:id
+POST       /external/storage/credential
+
+External — Kiểm tra trạng thái service
+GET        /external/notify/health
+GET        /external/resource/health
+GET        /external/discovery/health
+GET        /external/payment/health
+GET        /external/billing/health
+GET        /external/media/health
+GET        /external/insight/health
+GET        /external/commerce/health
+
+URL công khai và URL tương thích — Route Handler trực tiếp trong app/(api)
+GET        /auth/commerce/authorization
+GET        /auth/commerce/notification-recipient
+GET, POST  /auth/commerce/organization/:operation
+GET        /.well-known/gorth-application
+GET        /.well-known/openid-configuration
+GET        /.well-known/oauth-authorization-server
+GET        /.well-known/oauth-authorization-server/auth
+POST       /internal/oauth-client/redirect-policy
+POST       /internal/storage/credential
+GET        /storage/avatar/:id
+GET        /health
+
+2. TRANG TRÌNH DUYỆT NEXT.JS
+
+URL lấy từ page.tsx. Một số trang có thể chuyển hướng theo session hoặc quyền.
+
+Trang xác thực
+/auth/add-account
+/auth/change-password
+/auth/consent
+/auth/error
+/auth/forgot-password
+/auth/otp
+/auth/protected
+/auth/reset-password
+/auth/select-account
+/auth/sign-in
+/auth/sign-up
+/auth/success
+/auth/verify
+
+Dashboard và cài đặt
+/admin
+/admin/academy
+/admin/analytics
+/admin/audit-log
+/admin/crm
+/admin/ecommerce
+/admin/file-manager
+/admin/finance
+/admin/infrastructure
+/admin/logistics
+/admin/oauth/client
+/admin/oauth/client/create
+/admin/oauth/client/edit/[id]
+/admin/oauth/consent
+/admin/oauth/resource
+/admin/oauth/resource/create
+/admin/oauth/resource/edit/[id]
+/admin/oauth/scope
+/admin/patient-monitoring
+/admin/productivity
+/admin/role
+/admin/session
+/admin/user
+/admin/user/[id]
+/admin/user/create
+/admin/user/edit/[id]
+/dashboard
+/settings
+/settings/[section]
+/settings/app
+/settings/browser-account
+/settings/notification
+/settings/security
+/settings/session
+/settings/task
+/user
+/user/role
+/vice
+/vice/role
+
+Trang chung
+/
+/about
+/career
+/cookie-policy
+/demo
+/privacy-policy
+/term
+
+/settings/[section] nhận profile, account, appearance và display.
+
+3. API BETTER AUTH DƯỚI /auth/[[...route]]
+
+Nguồn là endpoint metadata của các plugin đang đăng ký và Better Auth core
+trong dependency cài tại workspace. Đây là danh sách khai báo, chưa gọi
+HTTP tới từng endpoint. API server-only không nằm trong danh sách này.
+GET /auth/error được trang Next.js /auth/error xử lý. /auth/sign-out
+dùng Route Handler riêng ở mục 1. GET /auth/token bị tắt trong cấu hình.
+POST /auth/oauth2/register được khai báo, nhưng đăng ký động bị tắt.
+
+core
+GET         /auth/account-info
+GET, POST   /auth/callback/:id
+POST        /auth/change-email
+POST        /auth/change-password
+POST        /auth/delete-user
+GET         /auth/delete-user/callback
+POST        /auth/get-access-token
+GET, POST   /auth/get-session
+POST        /auth/link-social
+GET         /auth/list-accounts
+GET         /auth/list-sessions
+GET         /auth/ok
+POST        /auth/refresh-token
+POST        /auth/request-password-reset
+POST        /auth/reset-password
+GET         /auth/reset-password/:token
+POST        /auth/revoke-other-sessions
+POST        /auth/revoke-session
+POST        /auth/revoke-sessions
+POST        /auth/send-verification-email
+POST        /auth/sign-in/email
+POST        /auth/sign-in/social
+POST        /auth/sign-up/email
+POST        /auth/unlink-account
+POST        /auth/update-session
+POST        /auth/update-user
+GET         /auth/verify-email
+POST        /auth/verify-password
+
+admin
+POST        /auth/admin/ban-user
+POST        /auth/admin/create-user
+GET         /auth/admin/get-user
+POST        /auth/admin/has-permission
+POST        /auth/admin/impersonate-user
+POST        /auth/admin/list-user-sessions
+GET         /auth/admin/list-users
+POST        /auth/admin/remove-user
+POST        /auth/admin/revoke-user-session
+POST        /auth/admin/revoke-user-sessions
+POST        /auth/admin/set-role
+POST        /auth/admin/set-user-password
+POST        /auth/admin/stop-impersonating
+POST        /auth/admin/unban-user
+POST        /auth/admin/update-user
+
+dash
+GET         /auth/dash/accept-invitation
+POST        /auth/dash/ban-many-users
+POST        /auth/dash/ban-user
+POST        /auth/dash/check-user-exists
+POST        /auth/dash/complete-invitation
+GET         /auth/dash/complete-invitation-handoff
+GET         /auth/dash/complete-invitation-social
+POST        /auth/dash/complete-two-factor-setup
+GET         /auth/dash/config
+POST        /auth/dash/create-user
+POST        /auth/dash/delete-many-users
+POST        /auth/dash/delete-user
+GET         /auth/dash/directory-sync/connection-count
+POST        /auth/dash/disable-two-factor
+POST        /auth/dash/enable-two-factor
+POST        /auth/dash/execute-adapter
+GET         /auth/dash/export-organizations
+GET         /auth/dash/export-users
+POST        /auth/dash/generate-backup-codes
+GET         /auth/dash/impersonate-user
+GET         /auth/dash/list-organizations
+GET         /auth/dash/list-users
+GET         /auth/dash/organization/:id
+GET         /auth/dash/organization/:id/directories
+POST        /auth/dash/organization/:id/directories
+GET         /auth/dash/organization/:id/directories/:providerId
+POST        /auth/dash/organization/:id/directories/:providerId/credentials/:credentialId/revoke
+POST        /auth/dash/organization/:id/directories/:providerId/credentials/rotate
+POST        /auth/dash/organization/:id/directories/:providerId/decommission
+GET         /auth/dash/organization/:id/directories/:providerId/events
+GET         /auth/dash/organization/:id/directories/:providerId/field-mappings
+PUT         /auth/dash/organization/:id/directories/:providerId/field-mappings
+POST        /auth/dash/organization/:id/directories/:providerId/unpair
+GET         /auth/dash/organization/:id/directory-field-mapping-options
+GET         /auth/dash/organization/:id/invitations
+GET         /auth/dash/organization/:id/members
+POST        /auth/dash/organization/:id/sso-provider/create
+POST        /auth/dash/organization/:id/sso-provider/delete
+POST        /auth/dash/organization/:id/sso-provider/mark-domain-verified
+POST        /auth/dash/organization/:id/sso-provider/request-verification-token
+POST        /auth/dash/organization/:id/sso-provider/update
+POST        /auth/dash/organization/:id/sso-provider/verify-domain
+GET         /auth/dash/organization/:id/sso-providers
+GET         /auth/dash/organization/:id/teams
+GET         /auth/dash/organization/:orgId/teams/:teamId/members
+POST        /auth/dash/organization/add-member
+POST        /auth/dash/organization/add-team-member
+POST        /auth/dash/organization/cancel-invitation
+POST        /auth/dash/organization/check-user-by-email
+POST        /auth/dash/organization/create
+POST        /auth/dash/organization/create-team
+POST        /auth/dash/organization/delete
+POST        /auth/dash/organization/delete-many
+POST        /auth/dash/organization/delete-team
+POST        /auth/dash/organization/directory/create
+POST        /auth/dash/organization/directory/delete
+POST        /auth/dash/organization/directory/regenerate-token
+POST        /auth/dash/organization/invite-member
+GET         /auth/dash/organization/options
+POST        /auth/dash/organization/remove-member
+POST        /auth/dash/organization/remove-team-member
+POST        /auth/dash/organization/resend-invitation
+POST        /auth/dash/organization/update
+POST        /auth/dash/organization/update-member
+POST        /auth/dash/organization/update-member-role
+POST        /auth/dash/organization/update-team
+POST        /auth/dash/send-many-verification-emails
+POST        /auth/dash/send-reset-password-email
+POST        /auth/dash/send-verification-email
+POST        /auth/dash/sessions/revoke
+POST        /auth/dash/sessions/revoke-all
+POST        /auth/dash/sessions/revoke-many
+POST        /auth/dash/set-password
+POST        /auth/dash/set-user-role
+GET         /auth/dash/sso/connection-count
+POST        /auth/dash/unban-user
+POST        /auth/dash/unlink-account
+POST        /auth/dash/update-user
+GET         /auth/dash/user
+GET         /auth/dash/user-graph-data
+GET         /auth/dash/user-organizations
+GET         /auth/dash/user-retention-data
+GET         /auth/dash/user-stats
+GET         /auth/dash/validate
+POST        /auth/dash/view-backup-codes
+POST        /auth/dash/view-two-factor-totp-uri
+GET         /auth/events/all-audit-logs
+GET         /auth/events/audit-logs
+GET         /auth/events/list
+GET         /auth/events/types
+
+email-otp
+POST        /auth/email-otp/change-email
+POST        /auth/email-otp/check-verification-otp
+POST        /auth/email-otp/request-email-change
+POST        /auth/email-otp/request-password-reset
+POST        /auth/email-otp/reset-password
+POST        /auth/email-otp/send-verification-otp
+POST        /auth/email-otp/verify-email
+POST        /auth/forget-password/email-otp
+POST        /auth/sign-in/email-otp
+
+jwt
+GET         /auth/jwks
+
+multi-session
+GET         /auth/multi-session/list-device-sessions
+POST        /auth/multi-session/revoke
+POST        /auth/multi-session/set-active
+
+oauth-provider
+GET, POST   /auth/oauth2/authorize
+POST        /auth/oauth2/client/rotate-keys
+POST        /auth/oauth2/client/rotate-secret
+POST        /auth/oauth2/consent
+POST        /auth/oauth2/continue
+POST        /auth/oauth2/create-client
+POST        /auth/oauth2/delete-client
+POST        /auth/oauth2/delete-consent
+GET, POST   /auth/oauth2/end-session
+POST        /auth/oauth2/end-session/confirm
+GET         /auth/oauth2/get-client
+GET         /auth/oauth2/get-clients
+GET         /auth/oauth2/get-consent
+GET         /auth/oauth2/get-consents
+POST        /auth/oauth2/introspect
+GET         /auth/oauth2/public-client
+POST        /auth/oauth2/public-client-prelogin
+POST        /auth/oauth2/register
+POST        /auth/oauth2/revoke
+POST        /auth/oauth2/token
+POST        /auth/oauth2/update-client
+POST        /auth/oauth2/update-consent
+GET, POST   /auth/oauth2/userinfo
+
+open-api
+GET         /auth/open-api/generate-schema
+GET         /auth/reference
+
+organization
+POST        /auth/organization/accept-invitation
+POST        /auth/organization/add-team-member
+POST        /auth/organization/cancel-invitation
+POST        /auth/organization/check-slug
+POST        /auth/organization/create
+POST        /auth/organization/create-team
+POST        /auth/organization/delete
+GET         /auth/organization/get-active-member
+GET         /auth/organization/get-active-member-role
+GET         /auth/organization/get-full-organization
+GET         /auth/organization/get-invitation
+GET         /auth/organization/get-organization
+POST        /auth/organization/has-permission
+POST        /auth/organization/invite-member
+POST        /auth/organization/leave
+GET         /auth/organization/list
+GET         /auth/organization/list-invitations
+GET         /auth/organization/list-members
+GET         /auth/organization/list-team-members
+GET         /auth/organization/list-teams
+GET         /auth/organization/list-user-invitations
+GET         /auth/organization/list-user-teams
+POST        /auth/organization/reject-invitation
+POST        /auth/organization/remove-member
+POST        /auth/organization/remove-team
+POST        /auth/organization/remove-team-member
+POST        /auth/organization/set-active
+POST        /auth/organization/set-active-team
+POST        /auth/organization/update
+POST        /auth/organization/update-member-role
+POST        /auth/organization/update-team
+POST        /auth/organization/update-team-member-role
+
+sso
+POST        /auth/sign-in/sso
+GET         /auth/sso/callback
+GET         /auth/sso/callback/:providerId
+POST        /auth/sso/delete-provider
+GET         /auth/sso/get-provider
+GET         /auth/sso/providers
+POST        /auth/sso/register
+POST        /auth/sso/saml2/logout/:providerId
+GET, POST   /auth/sso/saml2/sp/acs/:providerId
+GET         /auth/sso/saml2/sp/metadata
+GET, POST   /auth/sso/saml2/sp/slo/:providerId
+POST        /auth/sso/update-provider
+
+username
+POST        /auth/is-username-available
+POST        /auth/sign-in/username

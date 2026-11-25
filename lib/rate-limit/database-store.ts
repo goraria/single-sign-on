@@ -1,25 +1,21 @@
-import { sql } from "drizzle-orm"
-import type { Store } from "@gorth-io/principle/cores/hono/rate-limiter"
+import { sql } from "drizzle-orm";
+import type { Store } from "@gorth-com/principle/cores/hono/rate-limiter";
 
-import { database } from "@/database"
-
-interface RateLimitRow extends Record<string, unknown> {
-  count: number
-  lastRequest: number
-}
+import { database } from "@/database";
+import type { RateLimitRow } from "@/utils/interface";
 
 export class DatabaseRateLimitStore implements Store {
-  readonly localKeys = false
-  readonly prefix = "hono:"
+  readonly localKeys = false;
+  readonly prefix = "hono:";
 
-  private windowMs = 60_000
+  private windowMs = 60_000;
 
   init(options: { windowMs: number }) {
-    this.windowMs = options.windowMs
+    this.windowMs = options.windowMs;
   }
 
   async get(key: string) {
-    const now = Date.now()
+    const now = Date.now();
     const result = await database.execute<RateLimitRow>(sql`
       SELECT
         "count",
@@ -28,19 +24,19 @@ export class DatabaseRateLimitStore implements Store {
       WHERE "key" = ${this.toKey(key)}
         AND "last_request" + ${this.windowMs} > ${now}
       LIMIT 1
-    `)
-    const row = result.rows[0]
+    `);
+    const row = result.rows[0];
 
-    if (!row) return undefined
+    if (!row) return undefined;
 
     return {
       totalHits: Number(row.count),
       resetTime: new Date(Number(row.lastRequest) + this.windowMs),
-    }
+    };
   }
 
   async increment(key: string) {
-    const now = Date.now()
+    const now = Date.now();
     const result = await database.execute<RateLimitRow>(sql`
       INSERT INTO "rate_limit" ("key", "count", "last_request")
       VALUES (${this.toKey(key)}, 1, ${now})
@@ -58,15 +54,15 @@ export class DatabaseRateLimitStore implements Store {
       RETURNING
         "count",
         "last_request" AS "lastRequest"
-    `)
-    const row = result.rows[0]
+    `);
+    const row = result.rows[0];
 
-    if (!row) throw new Error("rate_limit_increment_failed")
+    if (!row) throw new Error("rate_limit_increment_failed");
 
     return {
       totalHits: Number(row.count),
       resetTime: new Date(Number(row.lastRequest) + this.windowMs),
-    }
+    };
   }
 
   async decrement(key: string) {
@@ -74,17 +70,17 @@ export class DatabaseRateLimitStore implements Store {
       UPDATE "rate_limit"
       SET "count" = GREATEST("count" - 1, 0)
       WHERE "key" = ${this.toKey(key)}
-    `)
+    `);
   }
 
   async resetKey(key: string) {
     await database.execute(sql`
       DELETE FROM "rate_limit"
       WHERE "key" = ${this.toKey(key)}
-    `)
+    `);
   }
 
   private toKey(key: string) {
-    return `${this.prefix}${key}`
+    return `${this.prefix}${key}`;
   }
 }

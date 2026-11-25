@@ -1,11 +1,12 @@
+vi.mock("server-only", () => ({}))
 import { createHash, randomBytes } from "node:crypto"
 import { expect, it, vi } from "vitest"
 import { betterAuth } from "better-auth"
 import { memoryAdapter } from "better-auth/adapters/memory"
 import { jwt } from "better-auth/plugins/jwt"
 import { oauthProvider } from "@better-auth/oauth-provider"
-import { allowLocalAppRedirect } from "@/utils/url"
-import { createOAuthClientRegistrationPolicy } from "@/utils/oauth-client-authentication"
+import { allowLocalAppRedirect } from "@/utils/formatter"
+import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
 
 it.each([
   ["client_secret_basic", "https://unified-app.test/auth/callback/gorth"],

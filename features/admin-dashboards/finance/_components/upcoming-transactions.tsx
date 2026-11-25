@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import { addDays, format, set } from "date-fns"
-import { ChevronRight, Zap } from "@gorth-io/primitive/cores/lucide"
-import { siClaude, siLinear, siResend } from "simple-icons"
+import { addDays, format, set } from "date-fns";
+import { ChevronRight, Zap } from "@gorth-com/primitive/cores/lucide";
+import { siClaude, siLinear, siResend } from "simple-icons";
 
-import { SimpleIcon } from "@/components/dashboard/simple-icon"
+import { SimpleIcon } from "@/components/dashboard/simple-icon";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   Item,
   ItemActions,
@@ -19,7 +19,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@gorth-io/primitive/default/item"
+} from "@gorth-com/primitive/default/item";
 
 const transactions = [
   {
@@ -27,7 +27,7 @@ const transactions = [
     title: "Claude Pro Subscription",
     date: format(
       set(addDays(new Date(), 2), { hours: 14, minutes: 45 }),
-      "hh.mm a '•' MMMM dd, yyyy"
+      "hh.mm a '•' MMMM dd, yyyy",
     ),
     icon: siClaude,
   },
@@ -36,7 +36,7 @@ const transactions = [
     title: "Resend Pro Team",
     date: format(
       set(addDays(new Date(), 4), { hours: 7, minutes: 0 }),
-      "hh.mm a '•' MMMM dd, yyyy"
+      "hh.mm a '•' MMMM dd, yyyy",
     ),
     icon: siResend,
   },
@@ -45,11 +45,11 @@ const transactions = [
     title: "Linear Plus Plan",
     date: format(
       set(addDays(new Date(), 10), { hours: 7, minutes: 0 }),
-      "hh.mm a '•' MMMM dd, yyyy"
+      "hh.mm a '•' MMMM dd, yyyy",
     ),
     icon: siLinear,
   },
-]
+];
 
 export function UpcomingTransactions() {
   return (
@@ -98,5 +98,5 @@ export function UpcomingTransactions() {
         </ItemGroup>
       </CardContent>
     </Card>
-  )
+  );
 }

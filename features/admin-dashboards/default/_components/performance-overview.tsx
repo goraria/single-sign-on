@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { addHours, endOfToday, format, parseISO, subHours } from "date-fns"
+import { addHours, endOfToday, format, parseISO, subHours } from "date-fns";
 import {
   Area,
   CartesianGrid,
   ComposedChart,
   Line,
   XAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -17,7 +17,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
@@ -25,7 +25,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -34,7 +34,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 
 const chartValues = [
   { newCustomers: 23840, activeAccounts: 6630, returningUsers: 4880 },
@@ -217,15 +217,15 @@ const chartValues = [
   { newCustomers: 8293, activeAccounts: 6186, returningUsers: 4595 },
   { newCustomers: 8744, activeAccounts: 6464, returningUsers: 4615 },
   { newCustomers: 10727, activeAccounts: 6189, returningUsers: 4693 },
-]
+];
 
-const endDate = endOfToday()
-const startDate = subHours(endDate, (chartValues.length - 1) * 12)
+const endDate = endOfToday();
+const startDate = subHours(endDate, (chartValues.length - 1) * 12);
 
 const chartData = chartValues.map((point, index) => ({
   date: format(addHours(startDate, index * 12), "yyyy-MM-dd"),
   ...point,
-}))
+}));
 
 const chartConfig = {
   newCustomers: {
@@ -240,17 +240,17 @@ const chartConfig = {
     label: "Returning Users",
     color: "var(--chart-3)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const performancePeriodItems = [
   { value: "quarter", label: "3 months" },
-] as const
+] as const;
 
 const performanceSegmentItems = [
   { value: "all", label: "All segments" },
   { value: "paid", label: "Paid" },
   { value: "organic", label: "Organic" },
-] as const
+] as const;
 
 export function PerformanceOverview() {
   return (
@@ -384,5 +384,5 @@ export function PerformanceOverview() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

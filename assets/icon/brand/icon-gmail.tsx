@@ -1,5 +1,5 @@
-import { type SVGProps } from "react"
-import { cn } from "@gorth-io/primitive/cores/cn"
+import { type SVGProps } from "react";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
 export function IconGmail({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -24,5 +24,5 @@ export function IconGmail({ className, ...props }: SVGProps<SVGSVGElement>) {
       <path d="M16 4l-4 4l-4 -4" />
       <path d="M4 6.5l8 7.5l8 -7.5" />
     </svg>
-  )
+  );
 }

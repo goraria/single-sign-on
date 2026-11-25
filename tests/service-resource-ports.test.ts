@@ -5,7 +5,7 @@ import {
 } from "@/database/service-resource-ports"
 import {
   oauthResourceSeeds,
-  oauthClientResourceSeeds,
+  oauthBindingSeeds,
 } from "@/database/seeds/oauth-resources"
 
 const previous = () =>
@@ -22,7 +22,7 @@ it("renames existing resources and creates only missing Insight without new app 
     plan.filter((row) => row.action === "create").map((row) => row.identifier)
   ).toEqual(["http://localhost:5058"])
   expect(
-    oauthClientResourceSeeds.every(
+    oauthBindingSeeds.every(
       (client) =>
         !client.resourceIds.some((id) => String(id) === "http://localhost:5058")
     )
@@ -60,7 +60,7 @@ it("keeps seed ports and Video resource grants aligned with the seven services",
   expect(
     oauthResourceSeeds.some((row) => /localhost:707[2-8]/.test(row.identifier))
   ).toBe(false)
-  const video = oauthClientResourceSeeds.find(
+  const video = oauthBindingSeeds.find(
     (row) => row.clientId === "gorth-video-streaming-platform"
   )!
   expect(video.resourceIds).toEqual([

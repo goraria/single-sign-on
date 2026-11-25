@@ -4,9 +4,9 @@ import {
   Focus,
   Orbit,
   Upload,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 
 const quickActions = [
   { label: "New Note", icon: FileText },
@@ -14,7 +14,7 @@ const quickActions = [
   { label: "New Project", icon: Orbit },
   { label: "New Goal", icon: Focus },
   { label: "Upload", icon: Upload },
-] as const
+] as const;
 
 export function QuickActions() {
   return (
@@ -33,5 +33,5 @@ export function QuickActions() {
         ))}
       </div>
     </section>
-  )
+  );
 }

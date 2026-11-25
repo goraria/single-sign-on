@@ -1,12 +1,12 @@
-import { z } from "@gorth-io/structure/cores/zod"
+import { z } from "@gorth-com/structure/cores/zod";
 
 export const forgotPasswordSchema = z.object({
   email: z.email("Please enter a valid email."),
-})
+});
 
 export const changePasswordSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters long."),
-})
+});
 
 export const resetPasswordSchema = z
   .object({
@@ -16,7 +16,7 @@ export const resetPasswordSchema = z
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Passwords don't match.",
     path: ["confirmPassword"],
-  })
+  });
 
 export const usernameSchema = z
   .string()
@@ -25,8 +25,8 @@ export const usernameSchema = z
   .max(32, "Username must be no more than 32 characters long.")
   .regex(
     /^[a-z0-9._]+$/,
-    "Username may only contain lowercase English letters, numbers, periods, and underscores."
-  )
+    "Username may only contain lowercase English letters, numbers, periods, and underscores.",
+  );
 
 export const signInSchema = z.object({
   identifier: z
@@ -35,11 +35,11 @@ export const signInSchema = z.object({
     .pipe(
       z.union([z.email(), usernameSchema], {
         error: "Please enter a valid email or username.",
-      })
+      }),
     ),
   password: z.string().min(8, "Password must be at least 8 characters long."),
   rememberMe: z.boolean(),
-})
+});
 
 export const signUpSchema = z
   .object({
@@ -53,7 +53,7 @@ export const signUpSchema = z
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "Passwords don't match.",
     path: ["confirmPassword"],
-  })
+  });
 
 export const accountProfileSchema = z.object({
   nameFormat: z.enum(["first-last", "last-first", "first", "last", "username"]),
@@ -67,9 +67,9 @@ export const accountProfileSchema = z.object({
     .max(2048, "The image URL is too long.")
     .refine(
       (value) => value.length === 0 || URL.canParse(value),
-      "Please enter a valid image URL."
+      "Please enter a valid image URL.",
     ),
-})
+});
 
 export const accountPasswordSchema = z
   .object({
@@ -86,9 +86,9 @@ export const accountPasswordSchema = z
     {
       message: "Passwords don't match.",
       path: ["confirmPassword"],
-    }
-  )
+    },
+  );
 
 export const oneTimePasswordSchema = z.object({
   otp: z.string().regex(/^\d{6}$/, "Please enter the 6-digit code."),
-})
+});

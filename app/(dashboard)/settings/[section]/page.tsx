@@ -6,7 +6,7 @@ import {
   DisplaySettings,
   ProfileSettings,
 } from "@/features/settings/[section]"
-import { getSession } from "@/services/session"
+import { rawGetSession } from "@/services/session"
 
 const sections = {
   profile: ProfileSettings,
@@ -39,7 +39,7 @@ export default async function SettingsSectionPage({
 }: {
   params: Promise<{ section: string }>
 }) {
-  const session = await getSession()
+  const session = await rawGetSession()
   if (!session?.user) redirect("/")
 
   const { section } = await params

@@ -1,9 +1,3 @@
-import { NextResponse } from "next/server"
-import { copyUrlSearch } from "@/utils/client/formatter"
+export { actAuthCallback as GET } from "@/controllers/auth-callback"
 
-export function GET(request: Request) {
-  const url = new URL(request.url)
-  return NextResponse.redirect(
-    copyUrlSearch(url, new URL("/auth/oauth", url.origin))
-  )
-}
+export const runtime = "nodejs"

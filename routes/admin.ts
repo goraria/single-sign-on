@@ -1,149 +1,151 @@
-import { Hono } from "hono"
+import { Hono } from "hono";
 
 import {
-  createSsoApplication,
-  rotateSsoApplicationCredential,
-  createUser,
-  deleteSsoApplication,
-  getSsoApplication,
-  getUserById,
-  listOAuthConsents,
-  listOAuthResources,
-  listSessions,
-  listSsoApplications,
-  listUsers,
-  updateSsoApplication,
-  updateUser,
-  getOAuthResource,
-  createOAuthResource,
-  updateOAuthResource,
-  deleteOAuthResource,
-  listAuditLogs,
-  revokeAdminSession,
-  revokeAdminUserSessions,
-  revokeOAuthConsent,
-} from "@/controllers/admin"
-import { requireAdmin } from "@/middlewares/admin"
-import { auditAdminMutation } from "@/middlewares/admin-audit"
+  actCreateSsoApplication,
+  actRotateSsoApplicationCredential,
+  actCreateUser,
+  actDeleteSsoApplication,
+  actGetSsoApplication,
+  actGetUserById,
+  actListOAuthConsents,
+  actListOAuthResources,
+  actListSessions,
+  actListSsoApplications,
+  actListUsers,
+  actUpdateSsoApplication,
+  actUpdateUser,
+  actGetOAuthResource,
+  actCreateOAuthResource,
+  actUpdateOAuthResource,
+  actDeleteOAuthResource,
+  actListAuditLogs,
+  actRevokeAdminSession,
+  actRevokeAdminUserSessions,
+  actRevokeOAuthConsent,
+} from "@/controllers/admin";
+import { requireAdmin } from "@/middlewares/admin";
+import { auditAdminMutation } from "@/middlewares/admin-audit";
+import { actRegisterMediaClient } from "@/controllers/media-client";
 
 import {
-  adoptOAuthClient,
-  listOAuthScopeRevisions,
-  publishOAuthScopeRevision,
-} from "@/controllers/oauth-registry"
+  actAdoptOAuthClient,
+  actListOAuthScopeRevisions,
+  actPublishOAuthScopeRevision,
+} from "@/controllers/oauth-registry";
 import {
-  listOAuthClientResources,
-  linkOAuthClientResource,
-  unlinkOAuthClientResource,
-} from "@/controllers/oauth-client-resource"
+  actListOAuthBindings,
+  actLinkOAuthBinding,
+  actUnlinkOAuthBinding,
+} from "@/controllers/oauth-binding";
 
-const router = new Hono()
-router.post(
-  "/sso-application/:id/management",
+const route = new Hono();
+route.post("/media-client", actRegisterMediaClient);
+route.post(
+  "/oauth/client/:id/management",
   requireAdmin(),
   auditAdminMutation("oauth-client", "oauth-client.adopt"),
-  adoptOAuthClient
-)
-router.get("/oauth-scope", requireAdmin(), listOAuthScopeRevisions)
-router.post(
-  "/oauth-scope",
+  actAdoptOAuthClient,
+);
+route.get("/oauth/scope", requireAdmin(), actListOAuthScopeRevisions);
+route.post(
+  "/oauth/scope",
   requireAdmin(),
   auditAdminMutation("oauth-scope", "oauth-scope.publish"),
-  publishOAuthScopeRevision
-)
-router.get(
-  "/sso-application/:id/resource",
+  actPublishOAuthScopeRevision,
+);
+route.get(
+  "/oauth/client/:id/resource",
   requireAdmin(),
-  listOAuthClientResources
-)
-router.post(
-  "/sso-application/:id/resource/:resourceId",
-  requireAdmin(),
-  auditAdminMutation("client-resource"),
-  linkOAuthClientResource
-)
-router.delete(
-  "/sso-application/:id/resource/:resourceId",
+  actListOAuthBindings,
+);
+route.post(
+  "/oauth/client/:id/resource/:resourceId",
   requireAdmin(),
   auditAdminMutation("client-resource"),
-  unlinkOAuthClientResource
-)
+  actLinkOAuthBinding,
+);
+route.delete(
+  "/oauth/client/:id/resource/:resourceId",
+  requireAdmin(),
+  auditAdminMutation("client-resource"),
+  actUnlinkOAuthBinding,
+);
 
-router.get("/user", requireAdmin(), listUsers)
-router.post(
-  "/sso-application/:id/credential",
+route.get("/user", requireAdmin(), actListUsers);
+route.post(
+  "/oauth/client/:id/credential",
   requireAdmin(),
   auditAdminMutation("oauth-client", "oauth-client.credential.rotate"),
-  rotateSsoApplicationCredential
-)
-router.get("/user/:id", requireAdmin(), getUserById)
-router.post("/user", requireAdmin(), auditAdminMutation("user"), createUser)
-router.patch(
+  actRotateSsoApplicationCredential,
+);
+route.get("/user/:id", requireAdmin(), actGetUserById);
+route.post("/user", requireAdmin(), auditAdminMutation("user"), actCreateUser);
+route.patch(
   "/user/:id",
   requireAdmin(),
   auditAdminMutation("user"),
-  updateUser
-)
-router.get("/session", requireAdmin(), listSessions)
-router.delete(
+  actUpdateUser,
+);
+route.get("/session", requireAdmin(), actListSessions);
+route.delete(
   "/session/:id",
   requireAdmin(),
   auditAdminMutation("session"),
-  revokeAdminSession
-)
-router.delete(
+  actRevokeAdminSession,
+);
+route.delete(
   "/user/:id/session",
   requireAdmin(),
   auditAdminMutation("session", "session.revoke-all"),
-  revokeAdminUserSessions
-)
-router.get("/audit-log", requireAdmin(), listAuditLogs)
-router.get("/oauth-resource", requireAdmin(), listOAuthResources)
-router.get("/oauth-resource/:id", requireAdmin(), getOAuthResource)
-router.post(
-  "/oauth-resource",
+  actRevokeAdminUserSessions,
+);
+route.get("/audit-log", requireAdmin(), actListAuditLogs);
+route.get("/oauth/resource", requireAdmin(), actListOAuthResources);
+route.get("/oauth/resource/:id", requireAdmin(), actGetOAuthResource);
+route.post(
+  "/oauth/resource",
   requireAdmin(),
   auditAdminMutation("oauth-resource"),
-  createOAuthResource
-)
-router.patch(
-  "/oauth-resource/:id",
+  actCreateOAuthResource,
+);
+route.patch(
+  "/oauth/resource/:id",
   requireAdmin(),
   auditAdminMutation("oauth-resource"),
-  updateOAuthResource
-)
-router.delete(
-  "/oauth-resource/:id",
+  actUpdateOAuthResource,
+);
+route.delete(
+  "/oauth/resource/:id",
   requireAdmin(),
   auditAdminMutation("oauth-resource"),
-  deleteOAuthResource
-)
-router.get("/oauth-consent", requireAdmin(), listOAuthConsents)
-router.delete(
-  "/oauth-consent/:id",
+  actDeleteOAuthResource,
+);
+route.get("/oauth/consent", requireAdmin(), actListOAuthConsents);
+route.delete(
+  "/oauth/consent/:id",
   requireAdmin(),
   auditAdminMutation("oauth-consent"),
-  revokeOAuthConsent
-)
-router.get("/sso-application", requireAdmin(), listSsoApplications)
-router.get("/sso-application/:id", requireAdmin(), getSsoApplication)
-router.post(
-  "/sso-application",
+  actRevokeOAuthConsent,
+);
+route.get("/oauth/client", requireAdmin(), actListSsoApplications);
+route.get("/oauth/client/:id", requireAdmin(), actGetSsoApplication);
+route.post(
+  "/oauth/client",
   requireAdmin(),
   auditAdminMutation("sso-application"),
-  createSsoApplication
-)
-router.patch(
-  "/sso-application/:id",
+  actCreateSsoApplication,
+);
+route.patch(
+  "/oauth/client/:id",
   requireAdmin(),
   auditAdminMutation("sso-application"),
-  updateSsoApplication
-)
-router.delete(
-  "/sso-application/:id",
+  actUpdateSsoApplication,
+);
+route.delete(
+  "/oauth/client/:id",
   requireAdmin(),
   auditAdminMutation("sso-application"),
-  deleteSsoApplication
-)
+  actDeleteSsoApplication,
+);
 
-export default router
+export { route as adminRoute };

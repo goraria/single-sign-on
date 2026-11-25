@@ -4,16 +4,16 @@ import {
   siEthereum,
   siHsbc,
   siRevolut,
-} from "simple-icons"
+} from "simple-icons";
 
-import { SimpleIcon } from "@/components/dashboard/simple-icon"
+import { SimpleIcon } from "@/components/dashboard/simple-icon";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/card";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
 const walletCards = [
   {
@@ -41,7 +41,7 @@ const walletCards = [
     icon: siBarclays,
     iconColor: "fill-foreground",
   },
-]
+];
 
 const cryptoAssets = [
   {
@@ -60,7 +60,7 @@ const cryptoAssets = [
     usdValue: "$12,420.10",
     icon: siEthereum,
   },
-]
+];
 
 export function Wallet() {
   return (
@@ -127,5 +127,5 @@ export function Wallet() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -1,12 +1,7 @@
 import type { ReactNode } from "react"
-import { redirect } from "next/navigation"
 import { DashboardShell } from "@/layouts/dashboard-shell"
-import { getSession } from "@/services/session"
-import {
-  canAccessDashboard,
-  getDashboardPath,
-  type DashboardRole,
-} from "@/utils/dashboard"
+import { requireDashboardSession } from "@/layouts/guard"
+import type { DashboardRole } from "@/utils/formatter"
 
 export async function RoleDashboardLayout({
   children,
@@ -15,9 +10,6 @@ export async function RoleDashboardLayout({
   children: ReactNode
   role: DashboardRole
 }) {
-  const session = await getSession()
-  if (!session?.user) redirect(`/auth/sign-in?redirect=%2F${role}`)
-  if (!canAccessDashboard(session.user.role, role))
-    redirect(getDashboardPath(session.user.role))
+  await requireDashboardSession(role)
   return <DashboardShell section={role}>{children}</DashboardShell>
 }

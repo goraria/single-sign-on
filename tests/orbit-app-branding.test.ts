@@ -1,4 +1,4 @@
-import { expect, it } from "vitest"
+import { expect, it } from "vitest";
 import {
   Clapperboard,
   SatelliteDish,
@@ -6,8 +6,8 @@ import {
   ListTodo,
   Store,
   MessageCircle,
-} from "@gorth-io/primitive/cores/lucide"
-import { authOrbitData } from "@/utils/constant"
+} from "@gorth-com/primitive/cores/lucide";
+import { authOrbitData } from "@/utils/constant";
 
 it("uses each app's canonical name, Lucide icon and professional background in the orbit", () => {
   expect(authOrbitData.navSecondary).toEqual([
@@ -47,5 +47,5 @@ it("uses each app's canonical name, Lucide icon and professional background in t
       icon: Store,
       description: "var(--professional-primary-1)",
     },
-  ])
-})
+  ]);
+});

@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { format, parse } from "date-fns"
+import { format, parse } from "date-fns";
 import {
   ArrowUpRight,
   DollarSign,
@@ -9,7 +9,7 @@ import {
   RotateCcw,
   ShoppingBag,
   Users,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 import {
   Area,
   Bar,
@@ -17,7 +17,7 @@ import {
   ComposedChart,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -26,13 +26,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const revenueBucketRanges = [
   "01-05",
@@ -41,8 +41,8 @@ const revenueBucketRanges = [
   "16-20",
   "21-25",
   "26-31",
-] as const
-const profitMultipliers = [0.24, 0.28, 0.26] as const
+] as const;
+const profitMultipliers = [0.24, 0.28, 0.26] as const;
 
 const revenueBucketValues = [
   [4820, 5150, 5060, 5520, 5990, 6880],
@@ -57,25 +57,25 @@ const revenueBucketValues = [
   [6520, 6840, 7060, 7420, 7160, 8280],
   [6980, 7320, 7640, 7160, 8040, 8620],
   [6900, 7400, 8100, 8600, 8200, 9360],
-] as const
+] as const;
 
-const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" })
+const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" });
 
 function getRollingRevenueBuckets() {
-  const currentMonth = new Date()
-  currentMonth.setDate(1)
+  const currentMonth = new Date();
+  currentMonth.setDate(1);
 
   return revenueBucketValues.map((values, index) => {
-    const monthDate = new Date(currentMonth)
+    const monthDate = new Date(currentMonth);
     monthDate.setMonth(
-      currentMonth.getMonth() - (revenueBucketValues.length - 1 - index)
-    )
+      currentMonth.getMonth() - (revenueBucketValues.length - 1 - index),
+    );
 
     return {
       month: `${monthFormatter.format(monthDate)} ${String(monthDate.getFullYear()).slice(-2)}`,
       values,
-    }
-  })
+    };
+  });
 }
 
 const revenueOverviewData = getRollingRevenueBuckets().flatMap(
@@ -83,11 +83,11 @@ const revenueOverviewData = getRollingRevenueBuckets().flatMap(
     values.map((revenue, index) => ({
       period: `${month} ${revenueBucketRanges[index]}`,
       profit: Math.round(
-        revenue * profitMultipliers[index % profitMultipliers.length]
+        revenue * profitMultipliers[index % profitMultipliers.length],
       ),
       revenue,
-    }))
-)
+    })),
+);
 
 const revenueOverviewConfig = {
   revenue: {
@@ -98,44 +98,44 @@ const revenueOverviewConfig = {
     label: "Profit",
     color: "var(--muted-foreground)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 function formatMonthTick(value: string) {
-  const parts = value.split(" ")
-  const range = parts.at(-1)
-  const month = parts.slice(0, -1).join(" ")
+  const parts = value.split(" ");
+  const range = parts.at(-1);
+  const month = parts.slice(0, -1).join(" ");
 
-  return range === "11-15" ? month : ""
+  return range === "11-15" ? month : "";
 }
 
 function formatTooltipLabel(value: string) {
-  const parts = value.split(" ")
-  const range = parts.at(-1)
-  const month = parse(parts.slice(0, -1).join(" "), "MMM yy", new Date())
-  const [start, end] = String(range).split("-")
+  const parts = value.split(" ");
+  const range = parts.at(-1);
+  const month = parse(parts.slice(0, -1).join(" "), "MMM yy", new Date());
+  const [start, end] = String(range).split("-");
   const lastDayOfMonth = new Date(
     month.getFullYear(),
     month.getMonth() + 1,
-    0
-  ).getDate()
+    0,
+  ).getDate();
   const startDate = new Date(
     month.getFullYear(),
     month.getMonth(),
-    Number(start)
-  )
+    Number(start),
+  );
   const endDate = new Date(
     month.getFullYear(),
     month.getMonth(),
-    Math.min(Number(end), lastDayOfMonth)
-  )
+    Math.min(Number(end), lastDayOfMonth),
+  );
 
-  return `${format(month, "MMM")} ${format(startDate, "do")} - ${format(endDate, "do")}, ${format(month, "yyyy")}`
+  return `${format(month, "MMM")} ${format(startDate, "do")} - ${format(endDate, "do")}, ${format(month, "yyyy")}`;
 }
 
 function formatCurrencyTooltipValue(value: unknown) {
   return typeof value === "number"
     ? `$${value.toLocaleString()}`
-    : String(value ?? "")
+    : String(value ?? "");
 }
 
 export function KpiStrip() {
@@ -390,5 +390,5 @@ export function KpiStrip() {
         </div>
       </div>
     </div>
-  )
+  );
 }

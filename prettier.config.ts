@@ -1,12 +1,15 @@
-import type { Config } from "prettier"
+import type { Config } from "prettier";
 
 const config = {
-  endOfLine: "lf",
-  semi: false,
-  singleQuote: false,
-  tabWidth: 2,
-  trailingComma: "es5",
   printWidth: 80,
-} satisfies Config
+  tabWidth: 2,
+  useTabs: false,
+  semi: true,
+  singleQuote: false,
+  trailingComma: "all",
+  bracketSpacing: true,
+  arrowParens: "always",
+  endOfLine: "lf",
+} satisfies Config;
 
-export default config
+export default config;

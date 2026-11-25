@@ -1,6 +1,5 @@
-import { Separator } from "@gorth-io/primitive/default/separator"
-
-import type { ProfileRecord } from "./profile-data"
+import { Separator } from "@gorth-com/primitive/default/separator";
+import type { ProfileRecord } from "@/utils/interface";
 
 export function TimeOffDetails({ profile }: { profile: ProfileRecord }) {
   return (
@@ -81,5 +80,5 @@ export function TimeOffDetails({ profile }: { profile: ProfileRecord }) {
         </dl>
       </div>
     </>
-  )
+  );
 }

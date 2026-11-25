@@ -1,11 +1,5 @@
-import type { ReactNode } from "react"
-import { Separator } from "@gorth-io/primitive/default/separator"
-
-interface ContentSectionProps {
-  title: string
-  description: string
-  children: ReactNode
-}
+import { Separator } from "@gorth-com/primitive/default/separator";
+import type { ContentSectionProps } from "@/utils/interface";
 
 export function ContentSection({
   title,
@@ -23,5 +17,5 @@ export function ContentSection({
         <div className="-mx-1 px-1.5 lg:max-w-xl">{children}</div>
       </div>
     </section>
-  )
+  );
 }

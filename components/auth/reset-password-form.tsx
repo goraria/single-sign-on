@@ -1,73 +1,78 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
-import { KeyRound, Loader2 } from "@gorth-io/primitive/cores/lucide"
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
+import { KeyRound, Loader2 } from "@gorth-com/primitive/cores/lucide";
 
-import { PasswordInput } from "@gorth-io/primitive/custom/input-password"
-import { auth } from "@/lib/auth/client"
+import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { authClient } from "@/lib/auth/client";
 import {
   clearPendingVerification,
   getPendingVerification,
-} from "@/lib/auth/client/pending-verification"
-import { getFormErrorMessage } from "@/utils/client/formatter"
-import { resetPasswordSchema } from "@/schemas/auth"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@/lib/auth/client/flow";
+import { getFormErrorMessage } from "@/utils/formatter";
+import { resetPasswordSchema } from "@/schemas/auth";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Label } from "@gorth-com/primitive/default/label";
+import { useProgress } from "@/hooks/use-progress";
 
 export function ResetPasswordForm() {
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const router = useRouter()
-  const pending = useMemo(() => getPendingVerification(), [])
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const router = useRouter();
+  const { pending: submitting, start, fail } = useProgress();
+  const pending = useMemo(() => getPendingVerification(), []);
 
   const canReset = Boolean(
-    pending?.type === "forget-password" && pending.verifiedOtp
-  )
+    pending?.type === "forget-password" && pending.verifiedOtp,
+  );
 
   useEffect(() => {
-    if (!canReset) router.replace("/auth/sign-in")
-  }, [canReset, router])
+    if (!canReset) router.replace("/auth/sign-in");
+  }, [canReset, router]);
 
   const form = useForm({
     defaultValues: { password: "", confirmPassword: "" },
     validators: { onChange: resetPasswordSchema },
     onSubmit: async ({ value }) => {
-      if (!pending?.verifiedOtp || pending.type !== "forget-password") return
+      if (!pending?.verifiedOtp || pending.type !== "forget-password") return;
+      if (!start()) return;
 
-      setSubmitError(null)
+      setSubmitError(null);
 
       try {
-        const result = await auth.emailOtp.resetPassword({
+        const result = await authClient.emailOtp.resetPassword({
           email: pending.email,
           otp: pending.verifiedOtp,
           password: value.password,
-        })
+        });
 
         if (result.error) {
+          fail("Could not reset password. Please try again.");
           setSubmitError(
-            getFormErrorMessage(result.error) ?? "Could not reset password"
-          )
-          return
+            getFormErrorMessage(result.error) ?? "Could not reset password",
+          );
+          return;
         }
 
-        clearPendingVerification()
-        router.replace("/auth/sign-in")
+        clearPendingVerification();
+        router.replace("/auth/sign-in");
       } catch (cause) {
-        setSubmitError(getFormErrorMessage(cause) ?? "An error occurred")
+        fail("Password reset is unavailable. Please try again.");
+        setSubmitError(getFormErrorMessage(cause) ?? "An error occurred");
       }
     },
-  })
+  });
 
-  if (!canReset) return null
+  if (!canReset) return null;
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
       }}
     >
       <form.Field name="password">
@@ -138,7 +143,8 @@ export function ResetPasswordForm() {
           <Button
             type="submit"
             className="w-full"
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || submitting}
+            aria-busy={isSubmitting || submitting}
           >
             {isSubmitting ? <Loader2 className="animate-spin" /> : <KeyRound />}
             {isSubmitting ? "Saving..." : "Reset password"}
@@ -146,5 +152,5 @@ export function ResetPasswordForm() {
         )}
       </form.Subscribe>
     </form>
-  )
+  );
 }

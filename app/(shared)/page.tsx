@@ -1,5 +1,5 @@
-import Link from "next/link"
-import type { Metadata } from "next"
+import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   Check,
@@ -8,11 +8,11 @@ import {
   ShieldCheck,
   Sparkles,
   Dot,
-} from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Card } from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Card } from "@gorth-com/primitive/default/card";
 
 const features = [
   {
@@ -33,13 +33,13 @@ const features = [
     description:
       "Connect your stack, invite your team, and start making access feel invisible.",
   },
-]
+];
 
-const apps = ["Notion", "Linear", "Slack", "GitHub", "Figma"]
+const apps = ["Notion", "Linear", "Slack", "GitHub", "Figma"];
 
 export const metadata: Metadata = {
   title: "Home",
-}
+};
 
 export default function Page() {
   return (
@@ -219,5 +219,5 @@ export default function Page() {
         </div>
       </Card>
     </div>
-  )
+  );
 }

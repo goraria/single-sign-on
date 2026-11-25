@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { MoreVertical } from "@gorth-io/primitive/cores/lucide"
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { MoreVertical } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,9 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-
-import type { Role } from "./data"
+} from "@gorth-com/primitive/custom/dropdown";
+import type { Role } from "@/utils/interface";
 
 export const rolesColumns: DataTableProps<Role>["columns"] = (
   [
@@ -115,8 +114,8 @@ export const rolesColumns: DataTableProps<Role>["columns"] = (
       header: "",
       size: 70,
       cell: ({ row }) => {
-        const isSystemRole = row.original.group === "System roles"
-        const needsReview = row.original.status === "Needs review"
+        const isSystemRole = row.original.group === "System roles";
+        const needsReview = row.original.status === "Needs review";
 
         return (
           <DropdownMenu>
@@ -157,11 +156,11 @@ export const rolesColumns: DataTableProps<Role>["columns"] = (
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-        )
+        );
       },
       enableColumnFilter: false,
       enableSorting: false,
       enableHiding: false,
     },
   ] satisfies DataTableProps<Role>["columns"]
-).map((column) => ({ ...column, enableSorting: false }))
+).map((column) => ({ ...column, enableSorting: false }));

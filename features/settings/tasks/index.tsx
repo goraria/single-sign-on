@@ -1,47 +1,47 @@
-"use client"
+"use client";
 
-import { faker } from "@faker-js/faker"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+import { faker } from "@faker-js/faker";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-io/primitive/custom/data-table"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { useLocalDataTable } from "@/hooks/use-local-data-table"
+} from "@gorth-com/primitive/custom/data-table";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { useLocalDataTable } from "@/hooks/use-local-data-table";
 import {
   renderTaskPriority,
   renderTaskStatus,
   taskLabels,
   taskPriorities,
   taskStatuses,
-} from "@/utils/renderer"
+} from "@/utils/renderer";
 
 type Task = {
-  id: string
-  title: string
-  status: (typeof taskStatuses)[number]["value"]
-  priority: (typeof taskPriorities)[number]["value"]
-  label: (typeof taskLabels)[number]
-}
+  id: string;
+  title: string;
+  status: (typeof taskStatuses)[number]["value"];
+  priority: (typeof taskPriorities)[number]["value"];
+  label: (typeof taskLabels)[number];
+};
 
-faker.seed(12345)
+faker.seed(12345);
 const tasks: Task[] = Array.from({ length: 100 }, () => ({
   id: `TASK-${faker.number.int({ min: 1000, max: 9999 })}`,
   title: faker.lorem.sentence({ min: 5, max: 15 }),
   status: faker.helpers.arrayElement(taskStatuses).value,
   priority: faker.helpers.arrayElement(taskPriorities).value,
   label: faker.helpers.arrayElement(taskLabels),
-}))
+}));
 
 const columns: DataTableProps<Task>["columns"] = [
   {
@@ -129,29 +129,29 @@ const columns: DataTableProps<Task>["columns"] = [
     enableHiding: false,
     size: 50, // 64
   },
-]
+];
 
 export function Tasks() {
-  const table = useLocalDataTable({ data: tasks, columns })
+  const table = useLocalDataTable({ data: tasks, columns });
 
   function explainDemoAction(action: string) {
     toast.add({
       type: "info",
       description: `${action} is not connected yet. This task list uses demo data.`,
-    })
+    });
   }
 
   function exportTasks() {
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" })
-    )
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "demo-tasks.json"
-    document.body.append(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+      new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "demo-tasks.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   return (
@@ -180,5 +180,5 @@ export function Tasks() {
         emptyMessage="No results."
       />
     </div>
-  )
+  );
 }

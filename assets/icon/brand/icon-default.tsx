@@ -1,15 +1,5 @@
-import { useId, type SVGProps } from "react"
-
-interface IconDefaultProps extends SVGProps<SVGSVGElement> {
-  title?: string
-}
-
-export interface BrandIconColorIds {
-  royal: string
-  goldMetal: string
-  darkMetal: string
-  silverMetal: string
-}
+import { useId } from "react"
+import type { BrandIconColorIds, IconDefaultProps } from "@/utils/interface"
 
 type Coordinate = readonly [x: number, y: number]
 

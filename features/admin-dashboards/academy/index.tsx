@@ -2,15 +2,15 @@ import {
   BookOpenCheck,
   Megaphone,
   Plus,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 
-import { AssignmentStatus } from "./_components/assignment-status"
-import { ClassSchedule } from "./_components/class-schedule"
-import { KpiCards } from "./_components/kpi-cards"
-import { PerformanceHighlights } from "./_components/performance-highlights"
-import { UpcomingEvents } from "./_components/upcoming-events"
+import { AssignmentStatus } from "./_components/assignment-status";
+import { ClassSchedule } from "./_components/class-schedule";
+import { KpiCards } from "./_components/kpi-cards";
+import { PerformanceHighlights } from "./_components/performance-highlights";
+import { UpcomingEvents } from "./_components/upcoming-events";
 
 export default function Page() {
   return (
@@ -60,5 +60,5 @@ export default function Page() {
         </div>
       </div>
     </div>
-  )
+  );
 }

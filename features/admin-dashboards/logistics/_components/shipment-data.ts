@@ -14,7 +14,7 @@ import {
   Star,
   Thermometer,
   Truck,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
 export type ShipmentStatus =
   | "Scheduled"
@@ -23,56 +23,56 @@ export type ShipmentStatus =
   | "Delivered"
   | "Delayed"
   | "On Hold"
-  | "Customs Hold"
+  | "Customs Hold";
 
-export type TransportMode = "land" | "air" | "sea"
-export type RouteType = "road" | "flight" | "ship"
-export type CustomerTier = "Priority" | "Standard" | "Non-priority"
+export type TransportMode = "land" | "air" | "sea";
+export type RouteType = "road" | "flight" | "ship";
+export type CustomerTier = "Priority" | "Standard" | "Non-priority";
 
-export type GeoCoordinate = [longitude: number, latitude: number]
+export type GeoCoordinate = [longitude: number, latitude: number];
 
 export type ShipmentLocation = {
-  coordinates: GeoCoordinate
-  display: string
-  country: string
-  countryCode: string
-}
+  coordinates: GeoCoordinate;
+  display: string;
+  country: string;
+  countryCode: string;
+};
 
 export type ShipmentCustomer = {
-  name: string
-  initials: string
-  id: string
-  tier: CustomerTier
-  tierLabel: string
-}
+  name: string;
+  initials: string;
+  id: string;
+  tier: CustomerTier;
+  tierLabel: string;
+};
 
 export type HandlingTag = {
-  label: string
-  icon: LucideIcon
-}
+  label: string;
+  icon: LucideIcon;
+};
 
 export type ShipmentHandling = {
-  label: string
-  note: string
-  tags: HandlingTag[]
-}
+  label: string;
+  note: string;
+  tags: HandlingTag[];
+};
 
 export type Shipment = {
-  id: string
-  customer: ShipmentCustomer
-  origin: ShipmentLocation
-  destination: ShipmentLocation
-  cargo: string
-  handling: ShipmentHandling
-  weight: string
-  eta: string
-  etaMeta: string
-  status: ShipmentStatus
-  progress: number
-  mode: TransportMode
-  routeType: RouteType
-  transportNumber: string
-}
+  id: string;
+  customer: ShipmentCustomer;
+  origin: ShipmentLocation;
+  destination: ShipmentLocation;
+  cargo: string;
+  handling: ShipmentHandling;
+  weight: string;
+  eta: string;
+  etaMeta: string;
+  status: ShipmentStatus;
+  progress: number;
+  mode: TransportMode;
+  routeType: RouteType;
+  transportNumber: string;
+};
 
 const customerAccounts = {
   techCorp: {
@@ -159,7 +159,7 @@ const customerAccounts = {
     tier: "Non-priority",
     tierLabel: "Occasional shipment account",
   },
-} satisfies Record<string, ShipmentCustomer>
+} satisfies Record<string, ShipmentCustomer>;
 
 export const shipments: Shipment[] = [
   {
@@ -1008,4 +1008,4 @@ export const shipments: Shipment[] = [
     routeType: "road",
     transportNumber: "BE 1745 YU",
   },
-]
+];

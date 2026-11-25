@@ -2,10 +2,10 @@ import {
   Download,
   FileText,
   LockKeyhole,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Table,
   TableBody,
@@ -14,14 +14,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-
-import type { ProfileDocument } from "./profile-data"
+} from "@gorth-com/primitive/default/table";
+import type { ProfileDocument } from "@/utils/interface";
 
 export function ProfileDocuments({
   documents,
 }: {
-  documents: ProfileDocument[]
+  documents: ProfileDocument[];
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -87,5 +86,5 @@ export function ProfileDocuments({
         </TableBody>
       </Table>
     </div>
-  )
+  );
 }

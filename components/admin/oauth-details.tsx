@@ -1,18 +1,18 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import type { ReactNode } from "react";
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@gorth-io/primitive/default/dialog"
-import type { OAuthResource, SsoApplication } from "@/services/client/admin"
-import { ServiceOverview } from "@/features/admin/oauth/resource/service-overview"
-import { getOAuthResourceService } from "@/utils/client/oauth-resource"
-import { formatDate } from "@/utils/client/formatter"
+} from "@gorth-com/primitive/default/dialog";
+import type { OAuthResource, SsoApplication } from "@/utils/interface";
+import { ServiceOverview } from "@/features/admin/oauth/resource/service-overview";
+import { getOAuthResourceService } from "@/utils/oauth";
+import { formatDate } from "@/utils/formatter";
 
 function Details({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
@@ -24,7 +24,7 @@ function Details({ items }: { items: { label: string; value: ReactNode }[] }) {
         </div>
       ))}
     </dl>
-  )
+  );
 }
 
 function Scopes({ values }: { values: string[] | null }) {
@@ -40,21 +40,21 @@ function Scopes({ values }: { values: string[] | null }) {
           ))
         : "None"}
     </div>
-  )
+  );
 }
 
 export function OAuthClientDetails({
   application,
   onClose,
 }: {
-  application: SsoApplication | null
-  onClose: () => void
+  application: SsoApplication | null;
+  onClose: () => void;
 }) {
   return (
     <Dialog
       open={Boolean(application)}
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) onClose();
       }}
     >
       {application ? (
@@ -122,22 +122,22 @@ export function OAuthClientDetails({
         </DialogContent>
       ) : null}
     </Dialog>
-  )
+  );
 }
 
 export function OAuthResourceDetails({
   resource,
   onClose,
 }: {
-  resource: OAuthResource | null
-  onClose: () => void
+  resource: OAuthResource | null;
+  onClose: () => void;
 }) {
-  const service = resource ? getOAuthResourceService(resource) : undefined
+  const service = resource ? getOAuthResourceService(resource) : undefined;
   return (
     <Dialog
       open={Boolean(resource)}
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) onClose();
       }}
     >
       {resource ? (
@@ -195,5 +195,5 @@ export function OAuthResourceDetails({
         </DialogContent>
       ) : null}
     </Dialog>
-  )
+  );
 }

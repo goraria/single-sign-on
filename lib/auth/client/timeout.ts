@@ -1,7 +1,4 @@
-export interface OAuthTimeout {
-  url: string
-  expiresAt: number
-}
+import type { OAuthTimeout } from "@/utils/interface"
 
 // The server has already verified the signed query and exact client callback.
 // Prepare while it is valid; expiry must not depend on a later network request.

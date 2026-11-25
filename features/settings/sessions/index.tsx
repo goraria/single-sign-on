@@ -1,36 +1,36 @@
-"use client"
+"use client";
 
-import { MonitorSmartphone, Trash2 } from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { MonitorSmartphone, Trash2 } from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { formatDateTime } from "@/utils/client/formatter"
+} from "@gorth-com/primitive/default/card";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { formatDateTime } from "@/utils/formatter";
 import {
   useAccountSessionsQuery,
   useRevokeSessionMutation,
-} from "@/services/client/account"
+} from "@/queries/account";
 
 export function AccountSessions() {
-  const query = useAccountSessionsQuery(undefined)
-  const [revokeSession, mutation] = useRevokeSessionMutation()
-  const sessions = query.data ?? []
+  const query = useAccountSessionsQuery(undefined);
+  const [revokeSession, mutation] = useRevokeSessionMutation();
+  const sessions = query.data ?? [];
 
   async function revoke(token: string) {
     try {
-      await revokeSession(token).unwrap()
-      toast.add({ type: "success", description: "Session revoked." })
+      await revokeSession(token).unwrap();
+      toast.add({ type: "success", description: "Session revoked." });
     } catch (error) {
       toast.add({
         type: "error",
         description:
           error instanceof Error ? error.message : "Unable to revoke session.",
         priority: "high",
-      })
+      });
     }
   }
 
@@ -80,5 +80,5 @@ export function AccountSessions() {
         <p className="text-muted-foreground">No active sessions.</p>
       ) : null}
     </div>
-  )
+  );
 }

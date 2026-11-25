@@ -5,9 +5,9 @@ import { memoryAdapter } from "better-auth/adapters/memory"
 import { admin } from "better-auth/plugins/admin"
 
 const state = vi.hoisted(() => ({ write: vi.fn() }))
-vi.mock("@/services/audit", () => ({
-  recordAdminAudit: state.write,
-  newAuditRequestId: () => "native-integration-audit",
+vi.mock("@/models/audit-log", () => ({
+  rawRecordAuditManagement: state.write,
+  rawNewAuditRequestId: () => "native-integration-audit",
 }))
 import { adminAudit } from "@/lib/auth/server/admin-audit"
 

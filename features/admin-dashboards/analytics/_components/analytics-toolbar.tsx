@@ -4,9 +4,9 @@ import {
   FileUp,
   RefreshCw,
   Share2,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   Select,
   SelectContent,
@@ -23,7 +23,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 
 export function AnalyticsToolbar() {
   return (
@@ -80,5 +80,5 @@ export function AnalyticsToolbar() {
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
-  )
+  );
 }

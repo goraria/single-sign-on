@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { useState, type ComponentProps } from "react"
-import { LayoutDashboard } from "@gorth-io/primitive/cores/lucide"
-import { AccountSwitcher } from "@gorth-io/primitive/dashboard/account-switcher"
-import { NavUser as PrimitiveNavUser } from "@gorth-io/primitive/dashboard/nav-user"
-import { useBrowserAccounts } from "@/hooks/use-browser-accounts"
+import { useState, type ComponentProps } from "react";
+import { LayoutDashboard } from "@gorth-com/primitive/cores/lucide";
+import { AccountSwitcher } from "@gorth-com/primitive/dashboard/account-switcher";
+import { NavUser as PrimitiveNavUser } from "@gorth-com/primitive/dashboard/nav-user";
+import { useBrowserAccounts } from "@/hooks/use-browser-accounts";
 
 export function NavUser(props: ComponentProps<typeof PrimitiveNavUser>) {
-  const [open, setOpen] = useState(false)
-  const [accountsOpen, setAccountsOpen] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const browserAccounts = useBrowserAccounts(
     accountsOpen && props.auth.authenticated,
     () => {
-      setOpen(false)
-      setAccountsOpen(false)
-    }
-  )
+      setOpen(false);
+      setAccountsOpen(false);
+    },
+  );
 
   return (
     <AccountSwitcher
@@ -38,5 +38,5 @@ export function NavUser(props: ComponentProps<typeof PrimitiveNavUser>) {
       onRetry={browserAccounts.reloadAccounts}
       addAccountHref="/auth/add-account"
     />
-  )
+  );
 }

@@ -1,17 +1,18 @@
-"use client"
+"use client";
 
-import { TableLoading } from "@/features/shared/loading"
+import { TableLoading } from "@/features/shared/loading";
 
-import { useState } from "react"
-import { DataTable } from "@gorth-io/primitive/custom/data-table"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Input } from "@gorth-io/primitive/default/input"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { useAdminTable } from "@/hooks/use-admin-table"
-import { formatDateTime } from "@/utils/client/formatter"
-import { type AdminAuditLog, useAuditLogsQuery } from "@/services/client/admin"
+import { useState } from "react";
+import { DataTable } from "@gorth-com/primitive/custom/data-table";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Input } from "@gorth-com/primitive/default/input";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { useTable } from "@/hooks/use-table";
+import { formatDateTime } from "@/utils/formatter";
+import { useAuditLogsQuery } from "@/queries/admin";
+import type { AdminAuditLog } from "@/utils/interface";
 
 const columns: DataTableProps<AdminAuditLog>["columns"] = [
   {
@@ -74,15 +75,15 @@ const columns: DataTableProps<AdminAuditLog>["columns"] = [
       <span className="break-all text-xs">{row.original.requestId ?? "—"}</span>
     ),
   },
-]
+];
 
 export function AuditLogs() {
-  const table = useAdminTable()
-  const [outcome, setOutcome] = useState<(string | number | boolean)[]>([])
+  const table = useTable();
+  const [outcome, setOutcome] = useState<(string | number | boolean)[]>([]);
   const [resourceType, setResourceType] = useState<
     (string | number | boolean)[]
-  >([])
-  const [dates, setDates] = useState<{ from?: string; to?: string }>({})
+  >([]);
+  const [dates, setDates] = useState<{ from?: string; to?: string }>({});
   const query = useAuditLogsQuery({
     page: table.pagination.pageIndex + 1,
     limit: table.pagination.pageSize,
@@ -91,24 +92,24 @@ export function AuditLogs() {
       outcome.length === 1 ? (outcome[0] as "success" | "failure") : undefined,
     resourceType: resourceType.length ? resourceType.join(",") : undefined,
     ...dates,
-  })
+  });
   const dateFilters = (
     <form
       className="flex flex-wrap items-end gap-2"
       onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const from = String(data.get("from") ?? "")
-        const to = String(data.get("to") ?? "")
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const from = String(data.get("from") ?? "");
+        const to = String(data.get("to") ?? "");
         setDates({
           from: from ? new Date(from).toISOString() : undefined,
           to: to ? new Date(to).toISOString() : undefined,
-        })
-        table.resetPage()
+        });
+        table.resetPage();
       }}
       onReset={() => {
-        setDates({})
-        table.resetPage()
+        setDates({});
+        table.resetPage();
       }}
     >
       <label className="grid gap-1 text-sm">
@@ -124,7 +125,7 @@ export function AuditLogs() {
         Reset dates
       </Button>
     </form>
-  )
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -155,8 +156,8 @@ export function AuditLogs() {
             ],
             value: outcome,
             onValueChange: (value) => {
-              setOutcome(value)
-              table.resetPage()
+              setOutcome(value);
+              table.resetPage();
             },
           },
           {
@@ -172,8 +173,8 @@ export function AuditLogs() {
             ].map((value) => ({ label: value, value })),
             value: resourceType,
             onValueChange: (value) => {
-              setResourceType(value)
-              table.resetPage()
+              setResourceType(value);
+              table.resetPage();
             },
           },
         ]}
@@ -186,5 +187,5 @@ export function AuditLogs() {
         onReload={() => void query.refetch()}
       />
     </div>
-  )
+  );
 }

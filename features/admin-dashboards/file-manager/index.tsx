@@ -1,31 +1,28 @@
-import Link from "next/link"
+import Link from "next/link";
 
 import {
   FolderPlus,
   Grid2X2,
   List,
   Upload,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-io/primitive/default/toggle-group"
+} from "@gorth-com/primitive/default/toggle-group";
 
-import { type FileManagerView, files, folders } from "./_components/data"
-import { FileGridView } from "./_components/file-grid-view"
-import { FileListView } from "./_components/file-list-view"
-import { FileManagerToolbar } from "./_components/file-manager-toolbar"
-import { FoldersSection } from "./_components/folders-section"
+import { type FileManagerView, files, folders } from "./_components/data";
+import { FileGridView } from "./_components/file-grid-view";
+import { FileListView } from "./_components/file-list-view";
+import { FileManagerToolbar } from "./_components/file-manager-toolbar";
+import { FoldersSection } from "./_components/folders-section";
+import type { FileManagerPageProps } from "@/utils/interface";
 
-interface PageProps {
-  searchParams: Promise<{ view?: string | string[] }>
-}
-
-export default async function Page({ searchParams }: PageProps) {
-  const { view } = await searchParams
-  const activeView: FileManagerView = view === "list" ? "list" : "grid"
+export default async function Page({ searchParams }: FileManagerPageProps) {
+  const { view } = await searchParams;
+  const activeView: FileManagerView = view === "list" ? "list" : "grid";
 
   return (
     <div className="flex flex-col gap-4">
@@ -84,5 +81,5 @@ export default async function Page({ searchParams }: PageProps) {
         )}
       </div>
     </div>
-  )
+  );
 }

@@ -3,46 +3,38 @@ import {
   Line,
   LineChart,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   type ChartConfig,
   ChartContainer,
-} from "@gorth-io/primitive/default/chart"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/chart";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { getInnerVerticalGridCoordinates } from "./chart-grid"
-import type { PatientRecord } from "./data"
+import { getInnerVerticalGridCoordinates } from "./chart-grid";
+
 import {
   type TrendKind,
-  type TrendPoint,
   usePatientTrendSeries,
-} from "./use-patient-vital-series"
-
-interface PatientTrendsProps {
-  patient: PatientRecord
-}
-
-interface VitalTrendChartProps {
-  ariaLabel: string
-  data: TrendPoint[]
-  domain: [number, number]
-  kind: TrendKind
-  ticks: number[]
-}
+} from "./use-patient-vital-series";
+import type {
+  PatientRecord,
+  PatientTrendsProps,
+  VitalTrendChartProps,
+} from "@/utils/interface";
 
 const trendChartConfig = {
   value: {
     label: "Value",
     color: "currentColor",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const trendClasses: Record<TrendKind, string> = {
   "heart-rate": "text-lime-500 dark:text-lime-400",
   map: "text-red-500 dark:text-red-400",
   spo2: "text-cyan-500 dark:text-cyan-400",
-}
+};
 
 function VitalTrendChart({
   ariaLabel,
@@ -56,7 +48,7 @@ function VitalTrendChart({
       aria-label={ariaLabel}
       className={cn(
         "aspect-auto h-full min-h-12 w-full border-current border-r",
-        trendClasses[kind]
+        trendClasses[kind],
       )}
       config={trendChartConfig}
       initialDimension={{ width: 600, height: 48 }}
@@ -87,7 +79,7 @@ function VitalTrendChart({
         />
       </LineChart>
     </ChartContainer>
-  )
+  );
 }
 
 function TrendStrip({
@@ -97,19 +89,19 @@ function TrendStrip({
   unit,
   value,
 }: {
-  kind: TrendKind
-  label: string
-  patient: PatientRecord
-  unit: string
-  value: number
+  kind: TrendKind;
+  label: string;
+  patient: PatientRecord;
+  unit: string;
+  value: number;
 }) {
-  const series = usePatientTrendSeries({ kind, patient })
-  const scale = [...series.ticks].reverse()
+  const series = usePatientTrendSeries({ kind, patient });
+  const scale = [...series.ticks].reverse();
   const color = cn(
     kind === "heart-rate" && "text-lime-500 dark:text-lime-400",
     kind === "spo2" && "text-cyan-500 dark:text-cyan-400",
-    kind === "map" && "text-red-500 dark:text-red-400"
-  )
+    kind === "map" && "text-red-500 dark:text-red-400",
+  );
 
   return (
     <div className="grid min-h-12 grid-cols-[4rem_2rem_minmax(0,1fr)_2.5rem] items-stretch gap-1 border-border border-b">
@@ -132,13 +124,13 @@ function TrendStrip({
       <div
         className={cn(
           "self-end pr-1 text-right font-medium text-sm tabular-nums",
-          color
+          color,
         )}
       >
         {value}
       </div>
     </div>
-  )
+  );
 }
 
 export function PatientTrends({ patient }: PatientTrendsProps) {
@@ -194,5 +186,5 @@ export function PatientTrends({ patient }: PatientTrendsProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

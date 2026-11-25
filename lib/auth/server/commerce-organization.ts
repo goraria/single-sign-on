@@ -1,12 +1,9 @@
 import "server-only"
 import { AsyncLocalStorage } from "node:async_hooks"
-import type { BetterAuthPlugin, Session, User } from "better-auth"
+import type { BetterAuthPlugin } from "better-auth"
 import { createAuthMiddleware } from "better-auth/api"
+import type { Delegation } from "@/utils/interface"
 
-interface Delegation {
-  path: string
-  session: { session: Session; user: User }
-}
 // Only a verified, in-process server call can set this context. No HTTP header,
 // cookie or browser input can inject a session into a native plugin endpoint.
 export const commerceOrganizationDelegation =

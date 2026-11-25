@@ -2,11 +2,11 @@ import { eq } from "drizzle-orm"
 import { verifyOAuthQueryParams } from "@better-auth/oauth-provider"
 import { database } from "@/database"
 import { oauthClient } from "@/database/schema"
-import { getAuth } from "@/lib/auth/server/index"
+import { authServer } from "@/lib/auth/server/index"
 import { oauthTimeoutResult } from "@/lib/auth/server/timeout"
 
-export async function prepareOAuthTimeout(query: string) {
-  const context = await (await getAuth()).$context
+export async function rawPrepareOAuthTimeout(query: string) {
+  const context = await authServer.$context
   if (!(await verifyOAuthQueryParams(query, context.secret)))
     throw new Error("invalid_oauth_query")
   const params = new URLSearchParams(query)

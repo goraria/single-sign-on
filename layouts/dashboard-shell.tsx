@@ -1,50 +1,46 @@
-"use client"
+"use client";
 
-import { useState, type ReactNode } from "react"
-import { usePathname } from "next/navigation"
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   SidebarInset,
   SidebarProvider,
-} from "@gorth-io/primitive/custom/sidebar"
-import { Footer } from "@gorth-io/primitive/layouts/footer"
-import { AppSidebar } from "@gorth-io/primitive/dashboard/app-sidebar"
-import type { SwitcherAccount } from "@gorth-io/primitive/dashboard/account-switcher"
-import { Dashbar } from "@/layouts/dashbar"
-import { Copyright } from "@/layouts/copyright"
-import { useAuth } from "@/hooks/use-auth"
-import { useUser } from "@/hooks/use-user"
-import { useBrowserAccounts } from "@/hooks/use-browser-accounts"
+} from "@gorth-com/primitive/custom/sidebar";
+import { Footer } from "@gorth-com/primitive/layouts/footer";
+import { AppSidebar } from "@gorth-com/primitive/dashboard/app-sidebar";
+import type { SwitcherAccount } from "@gorth-com/primitive/dashboard/account-switcher";
+import { Dashbar } from "@/layouts/dashbar";
+import { Copyright } from "@/layouts/copyright";
+import { useAuth } from "@/hooks/use-auth";
+import { useUser } from "@/hooks/use-user";
+import { useBrowserAccounts } from "@/hooks/use-browser-accounts";
 import {
   adminSidebar,
   mainFooter,
   settingsSidebar,
   roleSidebars,
-} from "@/utils/constant"
-
-interface DashboardShellProps {
-  children: ReactNode
-  section: "admin" | "user" | "vice" | "settings"
-}
+} from "@/utils/constant";
+import type { DashboardShellProps } from "@/utils/interface";
 
 export function DashboardShell({ children, section }: DashboardShellProps) {
-  const isLogistics = usePathname() === "/admin/logistics"
-  const auth = useAuth()
-  const user = useUser()
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
-  const [accountsOpen, setAccountsOpen] = useState(false)
+  const isLogistics = usePathname() === "/admin/logistics";
+  const auth = useAuth();
+  const user = useUser();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [accountsOpen, setAccountsOpen] = useState(false);
   const browserAccounts = useBrowserAccounts(
     accountsOpen && auth.authenticated,
     () => {
-      setAccountMenuOpen(false)
-      setAccountsOpen(false)
-    }
-  )
+      setAccountMenuOpen(false);
+      setAccountsOpen(false);
+    },
+  );
   const data =
     section === "admin"
       ? adminSidebar
       : section === "settings"
         ? settingsSidebar
-        : roleSidebars[section]
+        : roleSidebars[section];
   const sidebar = {
     ...data,
     user,
@@ -68,7 +64,7 @@ export function DashboardShell({ children, section }: DashboardShellProps) {
             },
           ]
         : data.navMain,
-  }
+  };
 
   return (
     <SidebarProvider className="h-svh min-h-0 overflow-hidden">
@@ -115,5 +111,5 @@ export function DashboardShell({ children, section }: DashboardShellProps) {
         />
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

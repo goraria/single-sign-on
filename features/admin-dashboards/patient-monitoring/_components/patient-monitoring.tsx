@@ -1,47 +1,43 @@
-"use client"
+"use client";
 
-import { Fragment, useState } from "react"
+import { Fragment, useState } from "react";
 
 import {
   Alert,
   AlertAction,
   AlertDescription,
   AlertTitle,
-} from "@gorth-io/primitive/default/alert"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/alert";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Separator } from "@gorth-com/primitive/default/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-io/primitive/custom/tabs"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/custom/tabs";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { PatientRecord } from "./data"
-import { PatientCard } from "./patient-card"
-import { PatientDetail } from "./patient-detail"
-import { PatientTrends } from "./patient-trends"
-
-interface PatientMonitoringProps {
-  patients: PatientRecord[]
-}
+import { PatientCard } from "./patient-card";
+import { PatientDetail } from "./patient-detail";
+import { PatientTrends } from "./patient-trends";
+import type { PatientMonitoringProps } from "@/utils/interface";
 
 export function PatientMonitoring({ patients }: PatientMonitoringProps) {
-  const [selectedPatientId, setSelectedPatientId] = useState("cardiac-04")
+  const [selectedPatientId, setSelectedPatientId] = useState("cardiac-04");
   const [acknowledgedPatientIds, setAcknowledgedPatientIds] = useState<
     string[]
-  >([])
+  >([]);
   const selectedPatient =
-    patients.find((patient) => patient.id === selectedPatientId) ?? patients[0]
-  const acknowledged = acknowledgedPatientIds.includes(selectedPatient.id)
-  const hasActiveAlarm = selectedPatient.status === "alarm" && !acknowledged
+    patients.find((patient) => patient.id === selectedPatientId) ?? patients[0];
+  const acknowledged = acknowledgedPatientIds.includes(selectedPatient.id);
+  const hasActiveAlarm = selectedPatient.status === "alarm" && !acknowledged;
 
   function acknowledgePatient(patientId: string) {
     setAcknowledgedPatientIds((current) =>
-      current.includes(patientId) ? current : [...current, patientId]
-    )
+      current.includes(patientId) ? current : [...current, patientId],
+    );
   }
 
   return (
@@ -79,7 +75,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
               "min-h-9 rounded-none border-x-0 border-t-0 pr-32",
               hasActiveAlarm
                 ? "border-amber-500 bg-amber-400 text-amber-950"
-                : "border-border bg-muted text-foreground"
+                : "border-border bg-muted text-foreground",
             )}
             variant="default"
           >
@@ -166,5 +162,5 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
         </Tabs>
       </div>
     </div>
-  )
+  );
 }

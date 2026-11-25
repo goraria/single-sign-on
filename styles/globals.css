@@ -1,5 +1,5 @@
 @import "tailwindcss" source(none);
-@import "@gorth-io/primitive/globals.css";
+@import "@gorth-com/primitive/globals.css";
 
 /* Watch source only: a recursive client-root glob includes Next's generated
    route types and can trigger an endless dev rebuild/reload cycle. Primitive

@@ -1,6 +1,6 @@
 import { database } from "@/database"
 import { oauthResource } from "@/database/schema"
-import type { OAuthResourceSeed } from "@/database/seeds/oauth-resources"
+import type { OAuthResourceSeed } from "@/utils/interface"
 
 export async function bootstrapOAuthResources(resources: OAuthResourceSeed[]) {
   for (const resource of resources) {

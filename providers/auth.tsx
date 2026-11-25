@@ -1,52 +1,56 @@
-"use client"
+"use client";
 
-import { type PropsWithChildren, useCallback, useMemo } from "react"
-import { useRouter } from "next/navigation"
-import { useProgress } from "@gorth-io/primitive/cores/progress/next"
-import {
-  AuthContext,
-  type AuthContextProps,
-  type AuthUser,
-} from "@/hooks/use-auth"
-import { auth } from "@/lib/auth/client"
-import { logoutCurrentBrowserAccount } from "@/services/client/browser-account"
-import { resolveInternalPath } from "@/utils/client/formatter"
+import { type PropsWithChildren, useCallback, useMemo } from "react";
+import { useRouter } from "@gorth-com/primitive/cores/progress/next";
+import { useProgress } from "@/hooks/use-progress";
+import { AuthContext } from "@/hooks/use-auth";
+import { authClient } from "@/lib/auth/client";
+import { logoutCurrentBrowserAccount } from "@/queries/browser-account";
+import { resolveInternalPath } from "@/utils/formatter";
+import type { AuthContextProps, AuthUser } from "@/utils/interface";
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const router = useRouter()
-  const { start } = useProgress()
-  const session = auth.useSession()
-  const account = (session.data?.user as AuthUser | undefined) ?? null
-  const sessionCreatedAt = session.data?.session.createdAt ?? null
+  const router = useRouter();
+  const { run } = useProgress();
+  const session = authClient.useSession();
+  const account = (session.data?.user as AuthUser | undefined) ?? null;
+  const sessionCreatedAt = session.data?.session.createdAt ?? null;
 
   const refresh = useCallback(async () => {
-    await session.refetch()
-  }, [session])
+    await session.refetch();
+  }, [session]);
 
   const login = useCallback(
     (returnTo = "/settings") => {
-      const target = resolveInternalPath(returnTo, "/settings")
-      router.push(`/auth/sign-in?redirect=${encodeURIComponent(target)}`)
+      const target = resolveInternalPath(returnTo, "/settings");
+      router.push(`/auth/sign-in?redirect=${encodeURIComponent(target)}`);
     },
-    [router]
-  )
+    [router],
+  );
 
   const register = useCallback(
     (returnTo = "/settings") => {
-      const target = resolveInternalPath(returnTo, "/settings")
-      router.push(`/auth/sign-up?redirect=${encodeURIComponent(target)}`)
+      const target = resolveInternalPath(returnTo, "/settings");
+      router.push(`/auth/sign-up?redirect=${encodeURIComponent(target)}`);
     },
-    [router]
-  )
+    [router],
+  );
 
   const logout = useCallback(
     async (returnTo = "/") => {
-      start()
-      await logoutCurrentBrowserAccount()
-      window.location.replace(resolveInternalPath(returnTo, "/"))
+      await run(
+        async () => {
+          await logoutCurrentBrowserAccount();
+          window.location.replace(resolveInternalPath(returnTo, "/"));
+        },
+        {
+          keepUntilNavigation: true,
+          errorMessage: "Sign out is unavailable. Please try again.",
+        },
+      );
     },
-    [start]
-  )
+    [run],
+  );
 
   const value = useMemo<AuthContextProps>(
     () => ({
@@ -69,12 +73,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
       sessionCreatedAt,
       session.error,
       session.isPending,
-    ]
-  )
+    ],
+  );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function Auth({ children }: PropsWithChildren) {
-  return <AuthProvider>{children}</AuthProvider>
+  return <AuthProvider>{children}</AuthProvider>;
 }

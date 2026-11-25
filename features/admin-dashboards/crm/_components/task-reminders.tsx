@@ -1,32 +1,32 @@
-import { CalendarDays, CalendarRange } from "@gorth-io/primitive/cores/lucide"
+import { CalendarDays, CalendarRange } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/card";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-const proposalSent = 12
-const proposalGoal = 18
+const proposalSent = 12;
+const proposalGoal = 18;
 const proposalProgressPercentage = Math.round(
-  (proposalSent / proposalGoal) * 100
-)
-const proposalGoalBarCount = 42
+  (proposalSent / proposalGoal) * 100,
+);
+const proposalGoalBarCount = 42;
 const activeProposalBars = Math.round(
-  (proposalSent / proposalGoal) * proposalGoalBarCount
-)
+  (proposalSent / proposalGoal) * proposalGoalBarCount,
+);
 
 const proposalGoalBars = Array.from(
   { length: proposalGoalBarCount },
   (_, index) => ({
     id: `proposal-goal-${index + 1}`,
     active: index < activeProposalBars,
-  })
-)
+  }),
+);
 
 export function TaskReminders() {
   return (
@@ -109,7 +109,7 @@ export function TaskReminders() {
                     "h-10 w-1.5 rounded-full",
                     bar.active
                       ? "bg-muted-foreground/75"
-                      : "bg-muted-foreground/25"
+                      : "bg-muted-foreground/25",
                   )}
                 />
               </div>
@@ -122,5 +122,5 @@ export function TaskReminders() {
         </CardContent>
       </Card>
     </section>
-  )
+  );
 }

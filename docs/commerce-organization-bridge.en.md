@@ -2,7 +2,7 @@
 
 Updated 2026-11-05. These SSO changes are explicitly approved for Marketplace/Restaurant. Application genericOAuth remains unchanged.
 
-SSO owns organization/member/team/teamMember/invitation. The bearer /auth/commerce/organization/[operation] endpoint is a Gorth extension, not a stock Organization bearer API. It uses Better Auth OAuth verification, validates the live client/resource binding and read/write scopes, resolves the issuing subject's live SSO session and calls native OAuth UserInfo for grant revocation. Only in-process AsyncLocalStorage supplies the native API session. No synthetic cookies or browser-supplied session context are accepted.
+SSO owns organization/member/team/teamMember/invitation. The bearer /external/commerce/organization/[operation] endpoint is a Gorth extension, not a stock Organization bearer API. It uses Better Auth OAuth verification, validates the live client/resource binding and read/write scopes, resolves the issuing subject's live SSO session and calls native OAuth UserInfo for grant revocation. Only in-process AsyncLocalStorage supplies the native API session. No synthetic cookies or browser-supplied session context are accepted.
 
 The operation allowlist covers organization list/create/update/leave; team list/create/update/remove; member list/role/remove; team-member list/add/remove; invitation create/list/cancel/accept/reject and personal invitations. Strict input prevents arbitrary auth.api dispatch or creating organizations on behalf of a caller-selected user.
 

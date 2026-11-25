@@ -1,13 +1,9 @@
-import { redirect } from "next/navigation"
 import Dashboard from "@/features/admin-dashboards/default"
-import { getSession } from "@/services/session"
-import { isAdminRole } from "@/utils/client/formatter"
+import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata = { title: "Default" }
 
 export default async function Page() {
-  const session = await getSession()
-  if (!session?.user) redirect("/auth/sign-in?redirect=%2Fadmin")
-  if (!isAdminRole(session.user.role)) redirect("/dashboard")
+  await requireAdminPageSession({ unauthenticated: "/auth/sign-in?redirect=%2Fadmin", forbidden: "/dashboard" })
   return <Dashboard />
 }

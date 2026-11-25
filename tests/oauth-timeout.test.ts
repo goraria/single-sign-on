@@ -46,7 +46,7 @@ describe("120-second OAuth timeout", () => {
     const navigate = vi.fn()
     const timer = scheduleOAuthTimeout(
       {
-        url: "https://app.test/auth/exchange?error=access_denied",
+        url: "https://app.test/auth/callback/gorth?error=access_denied",
         expiresAt: 121000,
       },
       navigate
@@ -90,7 +90,7 @@ describe("120-second OAuth timeout", () => {
   it("only uses the exact registered callback and preserves state and issuer", () => {
     const query = new URLSearchParams({
       client_id: "test",
-      redirect_uri: "https://app.test/auth/exchange",
+      redirect_uri: "https://app.test/auth/callback/gorth",
       state: "fixture-state",
       sig: "already-verified-by-service",
       ba_iat: "1000",
@@ -98,7 +98,7 @@ describe("120-second OAuth timeout", () => {
     })
     const client = {
       disabled: false,
-      redirectUris: ["https://app.test/auth/exchange"],
+      redirectUris: ["https://app.test/auth/callback/gorth"],
     }
     const result = oauthTimeoutResult(
       query,

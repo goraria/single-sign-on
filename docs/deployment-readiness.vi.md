@@ -18,7 +18,7 @@ Ngày kiểm tra: 13/11/2026. Phạm vi: source hiện tại của `single-sign-
 ## Những phần đã phù hợp
 
 - Auth, API catch-all và các endpoint cần Node khai báo `runtime = "nodejs"`; không có yêu cầu custom listener cho SSO.
-- Better Auth dùng Drizzle PostgreSQL; `getAuth` khởi tạo một lần mỗi runtime, nạp scope revision từ DB. Hono composition cũng được tái sử dụng.
+- Better Auth dùng Drizzle PostgreSQL. `authServer` nạp scope revision từ DB khi được gọi lần đầu trong mỗi runtime. Hono composition cũng được tái sử dụng.
 - Better Auth rate limit dùng database khi production; Hono dùng atomic PostgreSQL upsert, không phụ thuộc Map riêng từng instance.
 - Tác vụ email và background task được đưa vào `waitUntil`; production cookie có Secure/HttpOnly, kiểm tra origin do Better Auth sở hữu vẫn được giữ.
 - Secret OAuth được tạo ở server; metadata trả cho trình duyệt và registry không thay thế kiểm tra token, scope hay quyền nghiệp vụ.

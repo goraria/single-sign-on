@@ -1,34 +1,34 @@
-"use client"
+"use client";
 
-import type { ColumnDef } from "@gorth-io/primitive/cores/tanstack/table"
-import { Subscribe } from "@gorth-io/primitive/cores/tanstack/table"
-import { Pencil } from "@gorth-io/primitive/cores/lucide"
+import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
+import { Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
+import { Pencil } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import type { DataTableFeatures } from "@/utils/data-table-features"
-import { cn } from "@gorth-io/primitive/cores/cn"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import type { DataTableFeatures } from "@/utils/renderer";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { OpportunityRow } from "./schema"
+import type { OpportunityRow } from "./schema";
 
 const healthStripSlots = Array.from({ length: 18 }, (_, index) => ({
   id: `strip-${index + 1}`,
   threshold: index + 1,
-}))
+}));
 
 function getHealthScore(health: OpportunityRow["health"]) {
   switch (health) {
     case "On Track":
-      return 18
+      return 18;
     case "Needs Review":
-      return 11
+      return 11;
     case "At Risk":
-      return 7
+      return 7;
     case "On Hold":
-      return 4
+      return 4;
     default:
-      return 0
+      return 0;
   }
 }
 
@@ -112,7 +112,7 @@ export const opportunitiesColumns: ColumnDef<
               "h-5 w-1 rounded-full",
               slot.threshold <= getHealthScore(row.original.health)
                 ? "bg-green-500/85"
-                : "bg-green-500/15"
+                : "bg-green-500/15",
             )}
           />
         ))}
@@ -146,4 +146,4 @@ export const opportunitiesColumns: ColumnDef<
     ),
     enableHiding: false,
   },
-]
+];

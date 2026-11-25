@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
 import {
   Sheet,
@@ -8,26 +8,26 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@gorth-io/primitive/custom/sheet"
+} from "@gorth-com/primitive/custom/sheet";
 
-import { shipments } from "./shipment-data"
-import { ShipmentDetails } from "./shipment-details"
-import { ShipmentList } from "./shipment-list"
+import { shipments } from "./shipment-data";
+import { ShipmentDetails } from "./shipment-details";
+import { ShipmentList } from "./shipment-list";
 
 export function Logistics() {
-  const [detailsOpen, setDetailsOpen] = React.useState(false)
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [selectedShipmentId, setSelectedShipmentId] = React.useState<
     string | null
-  >(shipments[0].id)
+  >(shipments[0].id);
   const selectedShipment =
     shipments.find((shipment) => shipment.id === selectedShipmentId) ??
-    shipments[0]
+    shipments[0];
 
   function handleSelectShipment(shipmentId: string) {
-    setSelectedShipmentId(shipmentId)
+    setSelectedShipmentId(shipmentId);
 
     if (window.innerWidth < 1024) {
-      setDetailsOpen(true)
+      setDetailsOpen(true);
     }
   }
 
@@ -68,5 +68,5 @@ export function Logistics() {
         </SheetContent>
       </Sheet>
     </>
-  )
+  );
 }

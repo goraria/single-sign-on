@@ -1,31 +1,31 @@
-import "server-only"
-import { sql } from "drizzle-orm"
-import { database } from "@/database"
-import { createServiceError } from "@/services/helper"
-import { teamBusinessActions } from "@/schemas/commerce-access"
-import type { CommerceRecipientQuery } from "@/schemas/commerce-notification"
+import "server-only";
+import { sql } from "drizzle-orm";
+import { database } from "@/database";
+import { rawCreateServiceError } from "@/models/index"
+import { teamBusinessActions } from "@/schemas/team-member";
+import type { MemberRecipientQuery } from "@/schemas/member";
 
-export async function checkCommerceNotificationClient(
+export async function rawCheckCommerceNotificationClient(
   clientId: string,
   application: string,
-  audience: string
+  audience: string,
 ) {
   const result = await database.execute(sql`
     SELECT c.client_id FROM oauth_client c
-    JOIN oauth_client_resource cr ON cr.client_id=c.client_id
+    JOIN oauth_binding cr ON cr.client_id=c.client_id
     JOIN oauth_resource r ON r.identifier=cr.resource_id
     WHERE c.client_id=${clientId} AND c.reference_id='sso-administration'
       AND NOT c.disabled AND NOT c.public AND c.metadata->>'purpose'='commerce-outbox'
       AND c.grant_types=ARRAY['client_credentials']::text[]
       AND ${application + ":notification:publish"}=ANY(c.client_credentials_scopes)
       AND r.identifier=${audience} AND NOT r.disabled
-      AND (r.allowed_scopes IS NULL OR 'commerce:notification:recipient'=ANY(r.allowed_scopes))`)
+      AND (r.allowed_scopes IS NULL OR 'commerce:notification:recipient'=ANY(r.allowed_scopes))`);
   if (result.rows.length !== 1)
-    throw createServiceError("commerce_notification_client_required", 403)
+    throw rawCreateServiceError("commerce_notification_client_required", 403);
 }
 
-export async function getCommerceNotificationRecipients(
-  input: CommerceRecipientQuery
+export async function rawGetCommerceNotificationRecipients(
+  input: MemberRecipientQuery,
 ) {
   const result = await database.execute(sql`
     SELECT u.id,u.name,u.email,m.role AS org_role,tm.role AS team_role
@@ -37,44 +37,44 @@ export async function getCommerceNotificationRecipients(
       AND u.status='active' AND u.deleted_at IS NULL
       AND (NOT u.banned OR (u.ban_expires IS NOT NULL AND u.ban_expires<=now()))
       ${input.teamId ? sql`AND EXISTS(SELECT 1 FROM team scope_team WHERE scope_team.id=${input.teamId}::uuid AND scope_team.organization_id=m.organization_id)` : sql``}
-    ORDER BY u.id,t.id LIMIT 1001`)
+    ORDER BY u.id,t.id LIMIT 1001`);
   if (result.rows.length > 1000)
-    throw createServiceError("commerce_recipient_limit", 503)
+    throw rawCreateServiceError("commerce_recipient_limit", 503);
   const recipients = new Map<
     string,
     { subject: string; name: string; email: string }
-  >()
+  >();
   for (const raw of result.rows) {
     const row = raw as {
-      id: string
-      name: string
-      email: string
-      org_role: string
-      team_role: string | null
-    }
+      id: string;
+      name: string;
+      email: string;
+      org_role: string;
+      team_role: string | null;
+    };
     const admin = row.org_role
       .split(",")
-      .some((role) => ["owner", "admin"].includes(role.trim()))
+      .some((role) => ["owner", "admin"].includes(role.trim()));
     const actions = row.team_role
       ? (teamBusinessActions[row.team_role] ?? [])
-      : []
+      : [];
     const capability =
       input.capability === "loyalty"
         ? "order"
         : input.capability === "procurement"
           ? "inventory"
-          : input.capability
+          : input.capability;
     if (
       admin ||
       actions.some((action) =>
-        ["read", "manage", capability + ":read"].includes(action)
+        ["read", "manage", capability + ":read"].includes(action),
       )
     )
       recipients.set(row.id, {
         subject: row.id,
         name: row.name,
         email: row.email,
-      })
+      });
   }
-  return { recipients: [...recipients.values()] }
+  return { recipients: [...recipients.values()] };
 }

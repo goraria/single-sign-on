@@ -1,33 +1,37 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
-import { Loader2, Send } from "@gorth-io/primitive/cores/lucide"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
+import { Loader2, Send } from "@gorth-com/primitive/cores/lucide";
 
-import { auth } from "@/lib/auth/client"
-import { setPendingVerification } from "@/lib/auth/client/pending-verification"
-import { forgotPasswordSchema } from "@/schemas/auth"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+import { authClient } from "@/lib/auth/client";
+import { setPendingVerification } from "@/lib/auth/client/flow";
+import { forgotPasswordSchema } from "@/schemas/auth";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
+import { useProgress } from "@/hooks/use-progress";
 
 export function ForgotPasswordForm() {
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const router = useRouter()
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const router = useRouter();
+  const { pending, start, fail } = useProgress();
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onChange: forgotPasswordSchema },
     onSubmit: async ({ value }) => {
-      setSubmitError(null)
+      if (!start()) return;
+      setSubmitError(null);
       try {
-        const email = value.email.trim()
-        const result = await auth.emailOtp.requestPasswordReset({
+        const email = value.email.trim();
+        const result = await authClient.emailOtp.requestPasswordReset({
           email,
-        })
+        });
         if (result.error) {
-          setSubmitError(result.error.message ?? "Could not send reset code")
-          return
+          setSubmitError(result.error.message ?? "Could not send reset code");
+          fail("Could not send reset code. Please try again.");
+          return;
         }
 
         setPendingVerification({
@@ -36,23 +40,24 @@ export function ForgotPasswordForm() {
           source: "forgot-password",
           redirect: "/auth/reset-password",
           oauthQuery: "",
-        })
-        router.replace("/auth/verify")
+        });
+        router.replace("/auth/verify");
       } catch (cause) {
+        fail("Password reset is unavailable. Please try again.");
         setSubmitError(
-          cause instanceof Error ? cause.message : "An error occurred"
-        )
+          cause instanceof Error ? cause.message : "An error occurred",
+        );
       }
     },
-  })
+  });
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
       }}
     >
       <form.Field name="email">
@@ -94,7 +99,8 @@ export function ForgotPasswordForm() {
           <Button
             className="mt-1 w-full"
             type="submit"
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || pending}
+            aria-busy={isSubmitting || pending}
           >
             {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
             {isSubmitting ? "Sending..." : "Send verification code"}
@@ -102,5 +108,5 @@ export function ForgotPasswordForm() {
         )}
       </form.Subscribe>
     </form>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import { type SVGProps } from "react"
-import { cn } from "@gorth-io/primitive/cores/cn"
+import { type SVGProps } from "react";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
 export function IconMedium({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
@@ -26,5 +26,5 @@ export function IconMedium({ className, ...props }: SVGProps<SVGSVGElement>) {
       <path d="M9 9l0 6" />
       <path d="M15 9l0 6" />
     </svg>
-  )
+  );
 }

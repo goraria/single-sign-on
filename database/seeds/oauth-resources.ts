@@ -2,17 +2,7 @@ import {
   discoveryIndexScopes,
   notificationPublishScopes,
 } from "@/database/seeds/oauth-service-scopes"
-
-export interface OAuthResourceSeed {
-  identifier: string
-  name: string
-  accessTokenTtl: number
-  allowedScopes: string[]
-  metadata: {
-    application: string
-    managedBy: "database-seed"
-  }
-}
+import type { OAuthResourceSeed } from "@/utils/interface"
 
 export const chatResourceUrl = "http://localhost:3030"
 export const videoResourceUrl = "http://localhost:3031"
@@ -232,7 +222,7 @@ export const oauthResourceSeeds = [
   },
 ] satisfies OAuthResourceSeed[]
 
-export const oauthClientResourceSeeds = [
+export const oauthBindingSeeds = [
   {
     clientId: "gorth-interactive-messaging-portal",
     resourceIds: [

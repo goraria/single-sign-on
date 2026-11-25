@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { oauthClient } from "@/database/schema"
-import { onceAsync } from "@/utils/server/once"
+import { onceAsync } from "@/utils/once"
 import { oauthScopePublicationSchema } from "@/schemas/oauth-registry"
 import { assertOAuthClientEnvironment } from "@/schemas/oauth-client-policy"
 
@@ -81,10 +81,10 @@ vi.mock("@/database", () => {
   }
 })
 import {
-  assertSupportedOAuthScopes,
-  loadOAuthScopeRevision,
-  publishOAuthScopeRevision,
-} from "@/services/oauth-registry"
+  rawAssertSupportedOAuthScopes,
+  rawLoadOAuthScopeRevision,
+  rawPublishOAuthScopeRevisionManagement,
+} from "@/models/oauth-scope-revision"
 
 beforeEach(() => {
   state.unbounded = false
@@ -110,14 +110,14 @@ beforeEach(() => {
 
 it("checks administration scopes against the active catalog rather than a newer publication", async () => {
   await expect(
-    assertSupportedOAuthScopes(["openid", "profile"])
+    rawAssertSupportedOAuthScopes(["openid", "profile"])
   ).resolves.toBeUndefined()
   state.rows.push({
     revision: 2,
     scopes: [...state.rows[0].scopes, "unpublished:write"],
   })
   await expect(
-    assertSupportedOAuthScopes(["unpublished:write"])
+    rawAssertSupportedOAuthScopes(["unpublished:write"])
   ).rejects.toThrow("oauth_scope_not_active")
 })
 
@@ -134,39 +134,39 @@ it("initializes once for concurrent requests and retries failed initialization",
 })
 
 it("publishes an immutable next revision without activating it", async () => {
-  const active = await loadOAuthScopeRevision()
-  const next = await publishOAuthScopeRevision(
+  const active = await rawLoadOAuthScopeRevision()
+  const next = await rawPublishOAuthScopeRevisionManagement(
     { baseRevision: 1, scopes: [...active.scopes, "new-app:read"] },
     "master"
   )
   expect(next.revision).toBe(2)
   expect(state.lock).toHaveBeenCalledOnce()
-  expect((await loadOAuthScopeRevision()).scopes).not.toContain("new-app:read")
+  expect((await rawLoadOAuthScopeRevision()).scopes).not.toContain("new-app:read")
   state.revision = 2
-  expect((await loadOAuthScopeRevision()).scopes).toContain("new-app:read")
+  expect((await rawLoadOAuthScopeRevision()).scopes).toContain("new-app:read")
 })
 
 it("rejects stale publication, required scope removal and missing revisions without a fallback", async () => {
   await expect(
-    publishOAuthScopeRevision(
+    rawPublishOAuthScopeRevisionManagement(
       { baseRevision: 2, scopes: state.rows[0].scopes },
       "master"
     )
   ).rejects.toThrow("conflict")
   await expect(
-    publishOAuthScopeRevision({ baseRevision: 1, scopes: ["openid"] }, "master")
+    rawPublishOAuthScopeRevisionManagement({ baseRevision: 1, scopes: ["openid"] }, "master")
   ).rejects.toThrow("oauth_scope_required")
   expect(state.insert).not.toHaveBeenCalled()
   state.revision = 99
-  await expect(loadOAuthScopeRevision()).rejects.toThrow("not_found")
+  await expect(rawLoadOAuthScopeRevision()).rejects.toThrow("not_found")
   state.revision = NaN
-  await expect(loadOAuthScopeRevision()).rejects.toThrow(
+  await expect(rawLoadOAuthScopeRevision()).rejects.toThrow(
     "invalid_oauth_scope_revision"
   )
 })
 
 it("removes an unused published scope in a new revision while preserving history", async () => {
-  const next = await publishOAuthScopeRevision(
+  const next = await rawPublishOAuthScopeRevisionManagement(
     {
       baseRevision: 1,
       scopes: state.rows[0].scopes.filter(
@@ -183,7 +183,7 @@ it("removes an unused published scope in a new revision while preserving history
 it("rejects removing a scope referenced by a client, resource or grant", async () => {
   state.scopeInUse = true
   await expect(
-    publishOAuthScopeRevision(
+    rawPublishOAuthScopeRevisionManagement(
       {
         baseRevision: 1,
         scopes: state.rows[0].scopes.filter(
@@ -247,7 +247,7 @@ describe("separate client environments", () => {
 it("does not widen an existing client's unrestricted scope ceiling when publishing", async () => {
   state.unbounded = true
   await expect(
-    publishOAuthScopeRevision(
+    rawPublishOAuthScopeRevisionManagement(
       { baseRevision: 1, scopes: [...state.rows[0].scopes, "new-app:read"] },
       "master"
     )

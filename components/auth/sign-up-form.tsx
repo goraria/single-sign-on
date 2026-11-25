@@ -1,82 +1,86 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
-import { Loader2, UserPlus } from "@gorth-io/primitive/cores/lucide"
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
+import { Loader2, UserPlus } from "@gorth-com/primitive/cores/lucide";
 
-import { PasswordInput } from "@gorth-io/primitive/custom/input-password"
-import { SocialForm } from "@/components/auth/social-form"
-import { useAuth } from "@/hooks/use-auth"
-import { auth } from "@/lib/auth/client"
-import { getUsernameAvailabilityError } from "@/lib/auth/client/username"
+import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { SocialForm } from "@/components/auth/social-form";
+import { useAuth } from "@/hooks/use-auth";
+import { useProgress } from "@/hooks/use-progress";
+import { authClient } from "@/lib/auth/client";
 import {
   continueOAuthRegistration,
-  isOAuthRegistrationSession,
-} from "@/lib/auth/client/registration"
-import { setPendingVerification } from "@/lib/auth/client/pending-verification"
+  getUsernameAvailabilityError,
+  setPendingVerification,
+} from "@/lib/auth/client/flow";
 import {
+  isOAuthRegistrationSession,
   resolveInternalPath,
   sanitizeUsernameInput,
-} from "@/utils/client/formatter"
-import { defaultAuthRedirect } from "@/utils/constant"
-import { signUpSchema } from "@/schemas/auth"
+} from "@/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
+import { signUpSchema } from "@/schemas/auth";
 import {
   buildLegacyDisabledPath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/oauth-client"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@/utils/oauth";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
 
 export function SignUpForm() {
-  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [usernameCheck, setUsernameCheck] = useState<{
-    value: string
-    error: string | undefined
-  } | null>(null)
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect
-  const oauthQueryString = searchParams.toString()
-  const oauthQuery = new URLSearchParams(oauthQueryString)
-  const isOAuthFlow = hasOAuthQuery(oauthQuery)
-  const { account, sessionCreatedAt } = useAuth()
+    value: string;
+    error: string | undefined;
+  } | null>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const oauthQueryString = searchParams.toString();
+  const oauthQuery = new URLSearchParams(oauthQueryString);
+  const isOAuthFlow = hasOAuthQuery(oauthQuery);
+  const { account, sessionCreatedAt } = useAuth();
+  const { pending, start, fail } = useProgress();
   const canResume = isOAuthRegistrationSession(
     sessionCreatedAt ?? undefined,
-    oauthQuery.get("ba_iat")
-  )
-  const continueInFlight = useRef(false)
+    oauthQuery.get("ba_iat"),
+  );
+  const continueInFlight = useRef(false);
 
   const continueOAuth = useCallback(async () => {
-    if (!isOAuthFlow || continueInFlight.current) return
-    continueInFlight.current = true
+    if (!isOAuthFlow || continueInFlight.current) return;
+    continueInFlight.current = true;
+    start();
     try {
-      await continueOAuthRegistration(oauthQueryString)
+      await continueOAuthRegistration(oauthQueryString);
     } catch (cause) {
-      continueInFlight.current = false
-      throw cause
+      continueInFlight.current = false;
+      fail("Unable to continue sign up. Please try again.");
+      throw cause;
     }
-  }, [isOAuthFlow, oauthQueryString])
+  }, [start, fail, isOAuthFlow, oauthQueryString]);
 
   useEffect(() => {
-    if (!account) return
+    if (!account) return;
     if (isOAuthFlow) {
       if (canResume)
         void continueOAuth().catch((cause) =>
           setSubmitError(
             cause instanceof Error
               ? cause.message
-              : "Unable to continue OAuth sign up"
-          )
-        )
-      return
+              : "Unable to continue OAuth sign up",
+          ),
+        );
+      return;
     }
     if (isExternalRedirect(redirect))
-      window.location.replace(buildLegacyDisabledPath())
-    else router.replace(resolveInternalPath(redirect, defaultAuthRedirect))
-  }, [account, canResume, continueOAuth, isOAuthFlow, redirect, router])
+      window.location.replace(buildLegacyDisabledPath());
+    else router.replace(resolveInternalPath(redirect, defaultAuthRedirect));
+  }, [account, canResume, continueOAuth, isOAuthFlow, redirect, router]);
 
   const form = useForm({
     defaultValues: {
@@ -89,9 +93,10 @@ export function SignUpForm() {
     },
     validators: { onChange: signUpSchema },
     onSubmit: async ({ value }) => {
-      setSubmitError(null)
+      if (!start()) return;
+      setSubmitError(null);
       try {
-        const result = await auth.signUp.email({
+        const result = await authClient.signUp.email({
           name: `${value.firstName.trim()} ${value.lastName.trim()}`,
           firstName: value.firstName.trim(),
           lastName: value.lastName.trim(),
@@ -105,14 +110,15 @@ export function SignUpForm() {
                   ? buildLegacyDisabledPath()
                   : resolveInternalPath(redirect, defaultAuthRedirect),
               }),
-        } as Parameters<typeof auth.signUp.email>[0] & {
-          firstName: string
-          lastName: string
-          username: string
-        })
+        } as Parameters<typeof authClient.signUp.email>[0] & {
+          firstName: string;
+          lastName: string;
+          username: string;
+        });
         if (result.error) {
-          setSubmitError(result.error.message ?? "Sign up failed")
-          return
+          setSubmitError(result.error.message ?? "Sign up failed");
+          fail("Sign up failed. Please check your details and try again.");
+          return;
         }
 
         setPendingVerification({
@@ -121,23 +127,24 @@ export function SignUpForm() {
           source: "sign-up",
           redirect,
           oauthQuery: isOAuthFlow ? oauthQueryString : "",
-        })
-        router.replace("/auth/verify")
+        });
+        router.replace("/auth/verify");
       } catch (cause) {
+        fail("Sign up is unavailable. Please try again.");
         setSubmitError(
-          cause instanceof Error ? cause.message : "An error occurred"
-        )
+          cause instanceof Error ? cause.message : "An error occurred",
+        );
       }
     },
-  })
+  });
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
       }}
     >
       <div className="grid grid-cols-2 gap-4">
@@ -201,11 +208,11 @@ export function SignUpForm() {
         asyncDebounceMs={500}
         validators={{
           onChangeAsync: async ({ value, signal }) => {
-            const error = await getUsernameAvailabilityError(value, signal)
+            const error = await getUsernameAvailabilityError(value, signal);
             if (!signal.aborted) {
-              setUsernameCheck({ value, error })
+              setUsernameCheck({ value, error });
             }
-            return error
+            return error;
           },
         }}
       >
@@ -226,8 +233,8 @@ export function SignUpForm() {
               checked={usernameCheck?.value === field.state.value}
               checking={field.state.meta.isValidating}
               onClear={() => {
-                setUsernameCheck(null)
-                field.handleChange("")
+                setUsernameCheck(null);
+                field.handleChange("");
               }}
               autoCapitalize="none"
               autoCorrect="off"
@@ -243,8 +250,8 @@ export function SignUpForm() {
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(event) => {
-                setUsernameCheck(null)
-                field.handleChange(sanitizeUsernameInput(event.target.value))
+                setUsernameCheck(null);
+                field.handleChange(sanitizeUsernameInput(event.target.value));
               }}
             />
           </div>
@@ -339,7 +346,8 @@ export function SignUpForm() {
           <Button
             className="mt-1 w-full"
             type="submit"
-            disabled={!isValid || isSubmitting}
+            disabled={!isValid || isSubmitting || pending}
+            aria-busy={isSubmitting || pending}
           >
             {isSubmitting ? <Loader2 className="animate-spin" /> : <UserPlus />}
             {isSubmitting ? "Creating account..." : "Create account"}
@@ -348,5 +356,5 @@ export function SignUpForm() {
       </form.Subscribe>
       <SocialForm />
     </form>
-  )
+  );
 }

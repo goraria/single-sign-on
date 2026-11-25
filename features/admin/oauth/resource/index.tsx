@@ -1,88 +1,71 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import type {
-  PaginationState,
-  SortingState,
-} from "@gorth-io/primitive/cores/tanstack/table"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { useCallback, useMemo, useState } from "react";
+import { useTable } from "@/hooks/use-table";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-io/primitive/custom/data-table"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { formatDate } from "@/utils/client/formatter"
+} from "@gorth-com/primitive/custom/data-table";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { formatDate } from "@/utils/formatter";
 import {
-  type OAuthResource,
   useOAuthResourcesQuery,
   useDeleteOAuthResourceMutation,
-} from "@/services/client/admin"
-import { OAuthResourceDetails } from "@/components/admin/oauth-details"
-import { OAuthScopeBadges } from "@/components/admin/oauth-scope-badges"
-import { oauthAdminPaths } from "@/utils/constant"
-import { TableLoading } from "@/features/shared/loading"
+} from "@/queries/admin";
+import type { OAuthResource } from "@/utils/interface";
+import { OAuthResourceDetails } from "@/components/admin/oauth-details";
+import { OAuthScopeBadges } from "@/components/admin/oauth-scope-badges";
+import { oauthAdminPaths } from "@/utils/constant";
+import { TableLoading } from "@/features/shared/loading";
 
 const resourceStates = [
   { label: "Enabled", value: "enabled" },
   { label: "Disabled", value: "disabled" },
-] as const
+] as const;
 
 export function OAuthResources() {
-  const router = useRouter()
+  const router = useRouter();
   const [selectedResource, setSelectedResource] =
-    useState<OAuthResource | null>(null)
-  const [deleteResource, deleteResult] = useDeleteOAuthResourceMutation()
+    useState<OAuthResource | null>(null);
+  const [deleteResource, deleteResult] = useDeleteOAuthResourceMutation();
   const remove = useCallback(
     async (resource: OAuthResource) => {
       if (
         !window.confirm(
-          `Delete ${resource.name} (${resource.identifier})? Client links will be removed and new tokens cannot target this resource. Existing JWTs may remain valid until expiry.`
+          `Delete ${resource.name} (${resource.identifier})? Client links will be removed and new tokens cannot target this resource. Existing JWTs may remain valid until expiry.`,
         )
       )
-        return
+        return;
       try {
-        await deleteResource(resource.id).unwrap()
-        setSelectedResource(null)
+        await deleteResource(resource.id).unwrap();
+        setSelectedResource(null);
       } catch {
         // Caller exposes the normalized error through the mutation result.
       }
     },
-    [deleteResource]
-  )
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  })
+    [deleteResource],
+  );
+  const { pagination, setPagination, searchInput, setSearchInput, search } =
+    useTable();
   const [sorting, setSorting] = useState<SortingState>([
     { id: "updatedAt", desc: true },
-  ])
-  const [searchInput, setSearchInput] = useState("")
-  const [search, setSearch] = useState("")
-  const [status, setStatus] = useState<(string | number | boolean)[]>([])
+  ]);
+  const [status, setStatus] = useState<(string | number | boolean)[]>([]);
 
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPagination((current) =>
-        current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }
-      )
-    }, 300)
-
-    return () => window.clearTimeout(timeout)
-  }, [searchInput])
-
-  const activeSort = sorting[0]
+  const activeSort = sorting[0];
   const resourcesQuery = useOAuthResourcesQuery({
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
@@ -97,9 +80,9 @@ export function OAuthResources() {
       | "updatedAt"
       | undefined,
     sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
-  })
-  const resources = resourcesQuery.data?.items ?? []
-  const error = resourcesQuery.error ?? deleteResult.error
+  });
+  const resources = resourcesQuery.data?.items ?? [];
+  const error = resourcesQuery.error ?? deleteResult.error;
 
   const columns = useMemo<DataTableProps<OAuthResource>["columns"]>(
     () => [
@@ -234,7 +217,7 @@ export function OAuthResources() {
               <DropdownMenuItem
                 onClick={() =>
                   router.push(
-                    `${oauthAdminPaths.resource}/edit/${row.original.id}`
+                    `${oauthAdminPaths.resource}/edit/${row.original.id}`,
                   )
                 }
               >
@@ -255,8 +238,8 @@ export function OAuthResources() {
         size: 50,
       },
     ],
-    [router, remove, deleteResult.isLoading]
-  )
+    [router, remove, deleteResult.isLoading],
+  );
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 sm:gap-6">
@@ -300,5 +283,5 @@ export function OAuthResources() {
         onClose={() => setSelectedResource(null)}
       />
     </div>
-  )
+  );
 }

@@ -4,9 +4,9 @@ import {
   Share2,
   Star,
   Trash2,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,14 +14,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-
-import type { FileManagerFile } from "./data"
-
-interface FileActionsProps {
-  file: FileManagerFile
-  onToggleStar: () => void
-}
+} from "@gorth-com/primitive/custom/dropdown";
+import type { FileActionsProps } from "@/utils/interface";
 
 export function FileActions({ file, onToggleStar }: FileActionsProps) {
   return (
@@ -61,5 +55,5 @@ export function FileActions({ file, onToggleStar }: FileActionsProps) {
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

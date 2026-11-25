@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { SidebarProvider } from "@gorth-io/primitive/custom/sidebar"
-import { Footer } from "@gorth-io/primitive/layouts/footer"
-import { Header } from "@gorth-io/primitive/layouts/header"
-import gorthLogo from "/public/logo/gorth.png"
-import { useAuth } from "@/hooks/use-auth"
-import { useUser } from "@/hooks/use-user"
-import { Copyright } from "@/layouts/copyright"
-import { mainFooter, mainHeader } from "@/utils/constant"
-import { HeaderActions } from "@/components/dashboard/header-actions"
+import type { ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { SidebarProvider } from "@gorth-com/primitive/custom/sidebar";
+import { Footer } from "@gorth-com/primitive/layouts/footer";
+import { Header } from "@gorth-com/primitive/layouts/header";
+import gorthLogo from "/public/logo/gorth.png";
+import { useAuth } from "@/hooks/use-auth";
+import { useUser } from "@/hooks/use-user";
+import { Copyright } from "@/layouts/copyright";
+import { mainFooter, mainHeader } from "@/utils/constant";
+import { HeaderActions } from "@/components/dashboard/header-actions";
 
 export default function SharedLayout({ children }: { children: ReactNode }) {
-  const auth = useAuth()
-  const user = useUser()
+  const auth = useAuth();
+  const user = useUser();
   const nav = {
     main: mainHeader.navDropdown,
     secondary: mainHeader.navSignal,
     navigation: mainHeader.navSecondary,
-  }
+  };
 
   return (
     <SidebarProvider>
@@ -84,5 +84,5 @@ export default function SharedLayout({ children }: { children: ReactNode }) {
         />
       </div>
     </SidebarProvider>
-  )
+  );
 }

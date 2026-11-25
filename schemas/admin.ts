@@ -1,22 +1,22 @@
-import { validate } from "@gorth-io/structure/cores/uuid"
-import z from "@gorth-io/structure/cores/zod"
-import { isSafeOAuthHttpUrl } from "@/utils/url"
-import { createInsertSchema, createUpdateSchema } from "drizzle-orm/zod"
-import { sql } from "drizzle-orm"
+import { validate } from "@gorth-com/structure/cores/uuid";
+import z from "@gorth-com/structure/cores/zod";
+import { isSafeOAuthHttpUrl } from "@/utils/formatter";
+import { createInsertSchema, createUpdateSchema } from "drizzle-orm/zod";
+import { sql } from "drizzle-orm";
 
 import {
   oauthClient,
   oauthResource,
   user,
   type OAuthClient,
-} from "@/database/schema"
+} from "@/database/schema";
 import {
   oauthGrantTypeSchema,
   oauthResponseTypeSchema,
   oauthScopeSchema,
   oauthTokenEndpointAuthMethodSchema,
   userRoleSchema,
-} from "@/schemas/database"
+} from "@/schemas/database";
 
 export const adminUserSelection = {
   id: user.id,
@@ -33,7 +33,7 @@ export const adminUserSelection = {
   banReason: user.banReason,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
-}
+};
 
 export const adminSsoApplicationSelection = {
   id: oauthClient.id,
@@ -57,7 +57,7 @@ export const adminSsoApplicationSelection = {
   disabled: oauthClient.disabled,
   createdAt: oauthClient.createdAt,
   updatedAt: oauthClient.updatedAt,
-}
+};
 
 export const adminOAuthResourceSelection = {
   id: oauthResource.id,
@@ -75,18 +75,18 @@ export const adminOAuthResourceSelection = {
   policyVersion: oauthResource.policyVersion,
   // Only expose a service identifier, never arbitrary private registry metadata.
   application: sql<string | null>`${oauthResource.metadata}->>'application'`,
-}
+};
 
 function splitStringList(value: unknown) {
   if (Array.isArray(value)) {
-    return value
+    return value;
   }
 
   if (typeof value === "string") {
-    return value.split(/[\n,]/)
+    return value.split(/[\n,]/);
   }
 
-  return value
+  return value;
 }
 
 const adminHttpUrlSchema = z
@@ -94,11 +94,11 @@ const adminHttpUrlSchema = z
   .url()
   .refine((value) => {
     try {
-      return isSafeOAuthHttpUrl(new URL(value))
+      return isSafeOAuthHttpUrl(new URL(value));
     } catch {
-      return false
+      return false;
     }
-  }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards")
+  }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards");
 
 export const adminUrlListSchema = z.preprocess(
   splitStringList,
@@ -107,9 +107,9 @@ export const adminUrlListSchema = z.preprocess(
     .transform((values) => values.filter(Boolean))
     .pipe(z.array(adminHttpUrlSchema).min(1))
     .transform((values) =>
-      Array.from(new Set(values.map((value) => new URL(value).toString())))
-    )
-)
+      Array.from(new Set(values.map((value) => new URL(value).toString()))),
+    ),
+);
 
 export const adminOptionalUrlListSchema = z.preprocess(
   splitStringList,
@@ -118,43 +118,43 @@ export const adminOptionalUrlListSchema = z.preprocess(
     .transform((values) => values.filter(Boolean))
     .pipe(z.array(adminHttpUrlSchema))
     .transform((values) =>
-      Array.from(new Set(values.map((value) => new URL(value).toString())))
-    )
-)
+      Array.from(new Set(values.map((value) => new URL(value).toString()))),
+    ),
+);
 
 export const adminScopeListSchema = z.preprocess(
   splitStringList,
   z
     .array(z.string().trim())
     .transform((values) => values.filter(Boolean))
-    .pipe(z.array(oauthScopeSchema))
-)
+    .pipe(z.array(oauthScopeSchema)),
+);
 
 export const adminGrantTypeListSchema = z.preprocess(
   splitStringList,
   z
     .array(z.string().trim())
     .transform((values) => values.filter(Boolean))
-    .pipe(z.array(oauthGrantTypeSchema))
-)
+    .pipe(z.array(oauthGrantTypeSchema)),
+);
 
 export const adminResponseTypeListSchema = z.preprocess(
   splitStringList,
   z
     .array(z.string().trim())
     .transform((values) => values.filter(Boolean))
-    .pipe(z.array(oauthResponseTypeSchema))
-)
+    .pipe(z.array(oauthResponseTypeSchema)),
+);
 
 export const adminOptionalStringSchema = z.preprocess(
   (value) => (typeof value === "string" && value.trim() ? value.trim() : null),
-  z.string().nullable()
-)
+  z.string().nullable(),
+);
 
 export const adminOptionalUrlSchema = z.preprocess(
   (value) => (typeof value === "string" && value.trim() ? value.trim() : null),
-  adminHttpUrlSchema.nullable()
-)
+  adminHttpUrlSchema.nullable(),
+);
 
 const adminSsoApplicationSchema = z.object({
   commerceApplication: z
@@ -184,7 +184,7 @@ const adminSsoApplicationSchema = z.object({
   tokenEndpointAuthMethod: oauthTokenEndpointAuthMethodSchema,
   skipConsent: z.boolean(),
   disabled: z.boolean(),
-})
+});
 
 export const adminSsoApplicationPayloadSchema = adminSsoApplicationSchema
   .omit({ clientId: true })
@@ -204,14 +204,14 @@ export const adminSsoApplicationPayloadSchema = adminSsoApplicationSchema
     public: z.boolean().default(false),
     requirePKCE: z.boolean().default(true),
     tokenEndpointAuthMethod: oauthTokenEndpointAuthMethodSchema.default(
-      "client_secret_basic"
+      "client_secret_basic",
     ),
     skipConsent: z.boolean().default(true),
     disabled: z.boolean().default(false),
-  })
+  });
 
 export const adminSsoApplicationPatchSchema =
-  adminSsoApplicationSchema.partial()
+  adminSsoApplicationSchema.partial();
 
 export const adminSsoApplicationListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -222,9 +222,9 @@ export const adminSsoApplicationListQuerySchema = z.object({
     .enum(["name", "clientId", "homepageUrl", "state", "updatedAt"])
     .default("updatedAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
-})
+});
 
-export const adminUserRoleSchema = userRoleSchema
+export const adminUserRoleSchema = userRoleSchema;
 
 const adminUserInsertSchema = createInsertSchema(user, {
   name: z.string().trim().min(1).max(255),
@@ -245,7 +245,7 @@ const adminUserInsertSchema = createInsertSchema(user, {
   image: adminOptionalStringSchema.optional(),
   banExpires: z.coerce.date().nullable().optional(),
   banReason: adminOptionalStringSchema.optional(),
-})
+});
 
 const adminUserUpdateSchema = createUpdateSchema(user, {
   name: z.string().trim().min(1).max(255),
@@ -266,7 +266,7 @@ const adminUserUpdateSchema = createUpdateSchema(user, {
   image: adminOptionalStringSchema.optional(),
   banExpires: z.coerce.date().nullable().optional(),
   banReason: adminOptionalStringSchema.optional(),
-})
+});
 
 export const adminUserPayloadSchema = adminUserInsertSchema
   .pick({
@@ -282,7 +282,7 @@ export const adminUserPayloadSchema = adminUserInsertSchema
     banExpires: true,
     banReason: true,
   })
-  .extend({ password: z.string().min(8).max(128) })
+  .extend({ password: z.string().min(8).max(128) });
 
 export const adminUserPatchSchema = adminUserUpdateSchema
   .pick({
@@ -298,7 +298,7 @@ export const adminUserPatchSchema = adminUserUpdateSchema
     banExpires: true,
     banReason: true,
   })
-  .extend({ password: z.string().min(8).max(128).optional() })
+  .extend({ password: z.string().min(8).max(128).optional() });
 
 export const adminUserListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -310,7 +310,7 @@ export const adminUserListQuerySchema = z.object({
     .enum(["name", "email", "role", "state", "createdAt", "updatedAt"])
     .default("name"),
   sortOrder: z.enum(["asc", "desc"]).default("asc"),
-})
+});
 
 export const adminOAuthResourceListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -321,7 +321,7 @@ export const adminOAuthResourceListQuerySchema = z.object({
     .enum(["name", "identifier", "accessTokenTtl", "state", "updatedAt"])
     .default("updatedAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
-})
+});
 
 export const adminOAuthResourcePayloadSchema = z.object({
   application: z
@@ -339,9 +339,9 @@ export const adminOAuthResourcePayloadSchema = z.object({
     .url()
     .refine((value) => {
       try {
-        return isSafeOAuthHttpUrl(new URL(value))
+        return isSafeOAuthHttpUrl(new URL(value));
       } catch {
-        return false
+        return false;
       }
     }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards"),
   name: z.string().trim().min(1).max(255),
@@ -354,32 +354,32 @@ export const adminOAuthResourcePayloadSchema = z.object({
   allowedScopes: z.array(oauthScopeSchema).max(256).nullable(),
   dpopBoundAccessTokensRequired: z.boolean(),
   disabled: z.boolean(),
-})
+});
 
 export type AdminOAuthResourcePayload = z.infer<
   typeof adminOAuthResourcePayloadSchema
->
+>;
 
 export const adminIdParamsSchema = z.object({
   id: z.string().refine(validate, "Invalid UUID"),
-})
+});
 
 export type AdminSsoApplicationPayload = z.infer<
   typeof adminSsoApplicationPayloadSchema
->
+>;
 export type AdminSsoApplicationPatch = z.infer<
   typeof adminSsoApplicationPatchSchema
->
+>;
 export type AdminSsoApplicationListQuery = z.infer<
   typeof adminSsoApplicationListQuerySchema
->
-export type AdminUserPayload = z.infer<typeof adminUserPayloadSchema>
-export type AdminUserPatch = z.infer<typeof adminUserPatchSchema>
-export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>
+>;
+export type AdminUserPayload = z.infer<typeof adminUserPayloadSchema>;
+export type AdminUserPatch = z.infer<typeof adminUserPatchSchema>;
+export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
 export type AdminOAuthResourceListQuery = z.infer<
   typeof adminOAuthResourceListQuerySchema
->
+>;
 export type AdminSsoApplicationRecord = Pick<
   OAuthClient,
   keyof typeof adminSsoApplicationSelection
->
+>;

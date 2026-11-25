@@ -49,7 +49,7 @@ afterAll(async () => {
   }
 })
 it("resolves only the store's authorized staff plus org administrators", async () => {
-  const result = await service.getCommerceNotificationRecipients({
+  const result = await service.rawGetCommerceNotificationRecipients({
     application: "marketplace",
     organizationId: organization,
     teamId: teamA,
@@ -60,7 +60,7 @@ it("resolves only the store's authorized staff plus org administrators", async (
   )
 })
 it("does not leak finance recipients from a different team or grant access to orphan members", async () => {
-  const result = await service.getCommerceNotificationRecipients({
+  const result = await service.rawGetCommerceNotificationRecipients({
     application: "marketplace",
     organizationId: organization,
     teamId: teamA,
@@ -69,7 +69,7 @@ it("does not leak finance recipients from a different team or grant access to or
   expect(result.recipients.map((person) => person.subject)).toEqual([owner])
   expect(
     (
-      await service.getCommerceNotificationRecipients({
+      await service.rawGetCommerceNotificationRecipients({
         application: "marketplace",
         organizationId: crypto.randomUUID(),
         teamId: teamA,
@@ -80,7 +80,7 @@ it("does not leak finance recipients from a different team or grant access to or
 })
 it("excludes banned users from notification fanout", async () => {
   await db.pool.query('UPDATE "user" SET banned=true WHERE id=$1', [staff])
-  const result = await service.getCommerceNotificationRecipients({
+  const result = await service.rawGetCommerceNotificationRecipients({
     application: "marketplace",
     organizationId: organization,
     teamId: teamA,
@@ -90,7 +90,7 @@ it("excludes banned users from notification fanout", async () => {
 })
 it("denies an unregistered caller using the current cloud OAuth schema", async () => {
   await expect(
-    service.checkCommerceNotificationClient(
+    service.rawCheckCommerceNotificationClient(
       "missing-readiness-" + crypto.randomUUID(),
       "marketplace",
       "https://fixture.invalid/auth/commerce/notification-recipient"

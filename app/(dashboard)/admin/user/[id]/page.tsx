@@ -1,8 +1,6 @@
-import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { UserDetails } from "@/features/admin/user/[id]"
-import { isAdminRole } from "@/utils/client/formatter"
-import { getSession } from "@/services/session"
+import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = { title: "User details" }
 
@@ -11,9 +9,7 @@ export default async function UserDetailsPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const session = await getSession()
-  if (!session?.user) redirect("/")
-  if (!isAdminRole(session.user.role)) redirect("/settings")
+  await requireAdminPageSession()
   const { id } = await params
   return <UserDetails id={id} />
 }

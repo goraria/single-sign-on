@@ -1,211 +1,220 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { useForm } from "@gorth-io/primitive/cores/tanstack/form"
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import {
   Loader2,
   RotateCcw,
   ShieldCheck,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { auth } from "@/lib/auth/client"
-import { continueOAuthRegistration } from "@/lib/auth/client/registration"
+import { authClient } from "@/lib/auth/client";
 import {
   clearPendingVerification,
+  continueOAuthRegistration,
   getPendingVerification,
   setPendingVerificationOtp,
-} from "@/lib/auth/client/pending-verification"
+} from "@/lib/auth/client/flow";
 import {
   formatCountdown,
   getErrorCode,
   getFormErrorMessage,
   resolveInternalPath,
-} from "@/utils/client/formatter"
-import { defaultAuthRedirect } from "@/utils/constant"
+} from "@/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
 import {
   buildLegacyDisabledPath,
   buildOAuthAuthorizePath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/oauth-client"
-import { oneTimePasswordSchema } from "@/schemas/auth"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Label } from "@gorth-io/primitive/default/label"
-import { InputOTP } from "@gorth-io/primitive/custom/input-otp"
+} from "@/utils/oauth";
+import { oneTimePasswordSchema } from "@/schemas/auth";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Label } from "@gorth-com/primitive/default/label";
+import { InputOTP } from "@gorth-com/primitive/custom/input-otp";
+import { useProgress } from "@/hooks/use-progress";
 
-const resendDelay = 120
-const maximumAttempts = 3
+const resendDelay = 120;
+const maximumAttempts = 3;
 
 export function OtpForm() {
-  const router = useRouter()
-  const pending = useMemo(() => getPendingVerification(), [])
-  const [secondsRemaining, setSecondsRemaining] = useState(resendDelay)
-  const [attempts, setAttempts] = useState(0)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const [isResending, setIsResending] = useState(false)
+  const router = useRouter();
+  const { pending: submitting, start, finish, fail } = useProgress();
+  const pending = useMemo(() => getPendingVerification(), []);
+  const [secondsRemaining, setSecondsRemaining] = useState(resendDelay);
+  const [attempts, setAttempts] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
-  const isLocked = attempts >= maximumAttempts
-  const isExpired = secondsRemaining === 0
+  const isLocked = attempts >= maximumAttempts;
+  const isExpired = secondsRemaining === 0;
 
   useEffect(() => {
     if (!pending) {
-      router.replace("/auth/sign-in")
-      return
+      router.replace("/auth/sign-in");
+      return;
     }
 
     const timer = window.setInterval(() => {
-      setSecondsRemaining((current) => Math.max(0, current - 1))
-    }, 1000)
+      setSecondsRemaining((current) => Math.max(0, current - 1));
+    }, 1000);
 
-    return () => window.clearInterval(timer)
-  }, [pending, router])
+    return () => window.clearInterval(timer);
+  }, [pending, router]);
 
   const completeEmailVerification = async (otp: string) => {
-    if (!pending) return
+    if (!pending) return;
 
-    const result = await auth.emailOtp.verifyEmail({
+    const result = await authClient.emailOtp.verifyEmail({
       email: pending.email,
       otp,
-    })
+    });
 
-    if (result.error) throw result.error
+    if (result.error) throw result.error;
 
-    const oauthQuery = new URLSearchParams(pending.oauthQuery)
-    const { redirect } = pending
+    const oauthQuery = new URLSearchParams(pending.oauthQuery);
+    const { redirect } = pending;
 
-    clearPendingVerification()
+    clearPendingVerification();
 
     if (hasOAuthQuery(oauthQuery)) {
       if (pending.source === "sign-up") {
         try {
-          await continueOAuthRegistration(pending.oauthQuery)
+          await continueOAuthRegistration(pending.oauthQuery);
         } catch {
           router.replace(
-            "/auth/error?error=oauth_registration_continuation_failed"
-          )
+            "/auth/error?error=oauth_registration_continuation_failed",
+          );
         }
       } else {
-        window.location.assign(buildOAuthAuthorizePath(oauthQuery))
+        window.location.assign(buildOAuthAuthorizePath(oauthQuery));
       }
-      return
+      return;
     }
 
     if (isExternalRedirect(redirect)) {
-      window.location.assign(buildLegacyDisabledPath())
-      return
+      window.location.assign(buildLegacyDisabledPath());
+      return;
     }
 
-    router.replace(resolveInternalPath(redirect, defaultAuthRedirect))
-    router.refresh()
-  }
+    router.replace(resolveInternalPath(redirect, defaultAuthRedirect));
+    router.refresh();
+  };
 
   const completePasswordResetVerification = async (otp: string) => {
-    if (!pending) return
+    if (!pending) return;
 
-    const result = await auth.emailOtp.checkVerificationOtp({
+    const result = await authClient.emailOtp.checkVerificationOtp({
       email: pending.email,
       type: "forget-password",
       otp,
-    })
+    });
 
-    if (result.error) throw result.error
+    if (result.error) throw result.error;
 
-    setPendingVerificationOtp(otp)
-    router.replace("/auth/reset-password")
-  }
+    setPendingVerificationOtp(otp);
+    router.replace("/auth/reset-password");
+  };
 
   const form = useForm({
     defaultValues: { otp: "" },
     validators: { onChange: oneTimePasswordSchema },
     onSubmit: async ({ value }) => {
-      if (!pending || isLocked) return
+      if (!pending || isLocked) return;
+      if (!start()) return;
 
-      setSubmitError(null)
+      setSubmitError(null);
 
       try {
         if (pending.type === "email-verification") {
-          await completeEmailVerification(value.otp)
+          await completeEmailVerification(value.otp);
         } else {
-          await completePasswordResetVerification(value.otp)
+          await completePasswordResetVerification(value.otp);
         }
       } catch (cause) {
-        const errorCode = getErrorCode(cause)
+        fail("Could not verify the code. Please try again.");
+        const errorCode = getErrorCode(cause);
 
         if (errorCode === "OTP_EXPIRED") {
-          setSecondsRemaining(0)
+          setSecondsRemaining(0);
           setSubmitError(
-            "This verification code has expired. Request a new code to continue."
-          )
-          return
+            "This verification code has expired. Request a new code to continue.",
+          );
+          return;
         }
 
         if (errorCode === "TOO_MANY_ATTEMPTS") {
-          setAttempts(maximumAttempts)
+          setAttempts(maximumAttempts);
           setSubmitError(
-            "Too many incorrect attempts. Request a new code to continue."
-          )
-          return
+            "Too many incorrect attempts. Request a new code to continue.",
+          );
+          return;
         }
 
         if (errorCode !== "INVALID_OTP") {
           setSubmitError(
-            getFormErrorMessage(cause) ?? "Could not verify the code."
-          )
-          return
+            getFormErrorMessage(cause) ?? "Could not verify the code.",
+          );
+          return;
         }
 
-        const nextAttempts = attempts + 1
-        setAttempts(nextAttempts)
-        form.setFieldValue("otp", "")
+        const nextAttempts = attempts + 1;
+        setAttempts(nextAttempts);
+        form.setFieldValue("otp", "");
         setSubmitError(
           nextAttempts >= maximumAttempts
             ? "Too many incorrect attempts. Request a new code to continue."
             : (getFormErrorMessage(cause) ??
-                `Invalid code. ${maximumAttempts - nextAttempts} attempts remaining.`)
-        )
+                `Invalid code. ${maximumAttempts - nextAttempts} attempts remaining.`),
+        );
       }
     },
-  })
+  });
 
   const resend = async () => {
-    if (!pending || secondsRemaining > 0 || isResending) return
+    if (!pending || secondsRemaining > 0 || isResending) return;
+    if (!start()) return;
 
-    setIsResending(true)
-    setSubmitError(null)
+    setIsResending(true);
+    setSubmitError(null);
 
     try {
       const result =
         pending.type === "email-verification"
-          ? await auth.emailOtp.sendVerificationOtp({
+          ? await authClient.emailOtp.sendVerificationOtp({
               email: pending.email,
               type: "email-verification",
             })
-          : await auth.emailOtp.requestPasswordReset({
+          : await authClient.emailOtp.requestPasswordReset({
               email: pending.email,
-            })
+            });
 
-      if (result.error) throw result.error
+      if (result.error) throw result.error;
 
-      setAttempts(0)
-      setSecondsRemaining(resendDelay)
-      form.reset()
+      setAttempts(0);
+      setSecondsRemaining(resendDelay);
+      form.reset();
     } catch (cause) {
-      setSubmitError(getFormErrorMessage(cause) ?? "Could not resend the code.")
+      fail("Could not resend the code. Please try again.");
+      setSubmitError(
+        getFormErrorMessage(cause) ?? "Could not resend the code.",
+      );
     } finally {
-      setIsResending(false)
+      finish();
+      setIsResending(false);
     }
-  }
+  };
 
-  if (!pending) return null
+  if (!pending) return null;
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
       }}
     >
       <form.Field name="otp">
@@ -224,7 +233,7 @@ export function OtpForm() {
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="one-time-code"
-              disabled={isLocked || isExpired}
+              disabled={isLocked || isExpired || submitting}
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(value) =>
@@ -260,7 +269,10 @@ export function OtpForm() {
           <Button
             className="w-full"
             type="submit"
-            disabled={!isValid || isSubmitting || isLocked || isExpired}
+            disabled={
+              !isValid || isSubmitting || isLocked || isExpired || submitting
+            }
+            aria-busy={isSubmitting || submitting}
           >
             {isSubmitting ? (
               <Loader2 className="animate-spin" />
@@ -276,7 +288,8 @@ export function OtpForm() {
         type="button"
         variant="outline"
         className="w-full"
-        disabled={secondsRemaining > 0 || isResending}
+        disabled={secondsRemaining > 0 || isResending || submitting}
+        aria-busy={isResending}
         onClick={() => void resend()}
       >
         {isResending ? <Loader2 className="animate-spin" /> : <RotateCcw />}
@@ -291,5 +304,5 @@ export function OtpForm() {
         {Math.max(0, maximumAttempts - attempts)} attempts remaining
       </p>
     </form>
-  )
+  );
 }

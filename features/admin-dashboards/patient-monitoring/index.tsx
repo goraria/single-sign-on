@@ -1,20 +1,20 @@
-import { format } from "date-fns"
-import { Network, Printer, Volume2 } from "@gorth-io/primitive/cores/lucide"
+import { format } from "date-fns";
+import { Network, Printer, Volume2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Separator } from "@gorth-io/primitive/default/separator"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Separator } from "@gorth-com/primitive/default/separator";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@gorth-io/primitive/default/tooltip"
+} from "@gorth-com/primitive/default/tooltip";
 
-import { patients } from "./_components/data"
-import { PatientMonitoring } from "./_components/patient-monitoring"
+import { patients } from "./_components/data";
+import { PatientMonitoring } from "./_components/patient-monitoring";
 
 export default function Page() {
-  const now = new Date()
+  const now = new Date();
 
   return (
     <div
@@ -84,5 +84,5 @@ export default function Page() {
         </Badge>
       </footer>
     </div>
-  )
+  );
 }

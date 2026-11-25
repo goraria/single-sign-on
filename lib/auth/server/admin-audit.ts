@@ -4,15 +4,8 @@ import {
   createAuthMiddleware,
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api"
-import {
-  newAuditRequestId,
-  recordAdminAudit,
-  type AdminAuditOperation,
-} from "@/services/audit"
-
-interface AuditContext {
-  gorthAdminAudit?: AdminAuditOperation
-}
+import { rawNewAuditRequestId, rawRecordAuditManagement } from "@/models/audit-log"
+import type { AdminAuditOperation, AuditContext } from "@/utils/interface"
 
 function isNativeAdminMutation(context: {
   path?: string
@@ -69,10 +62,10 @@ export function adminAudit(): BetterAuthPlugin {
                 /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,255}$/.test(id)
                   ? id
                   : null,
-              requestId: newAuditRequestId(),
+              requestId: rawNewAuditRequestId(),
             }
             try {
-              await recordAdminAudit(operation, "success", "requested")
+              await rawRecordAuditManagement(operation, "success", "requested")
             } catch {
               throw new APIError("SERVICE_UNAVAILABLE", {
                 message: "audit_storage_unavailable",
@@ -117,7 +110,7 @@ export function adminAudit(): BetterAuthPlugin {
                 operation.resourceId = id
             }
             try {
-              await recordAdminAudit(
+              await rawRecordAuditManagement(
                 operation,
                 status < 400 ? "success" : "failure",
                 "completed",

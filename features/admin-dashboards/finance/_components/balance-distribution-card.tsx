@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { Label, Pie, PieChart } from "@gorth-io/primitive/cores/recharts"
+import { Label, Pie, PieChart } from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -10,13 +10,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -24,16 +24,16 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { formatCurrency } from "@/utils/currency"
+} from "@gorth-com/primitive/custom/select";
+import { formatCurrency } from "@/utils/formatter";
 
-type BalanceKey = "investment" | "main" | "reserve" | "savings"
+type BalanceKey = "investment" | "main" | "reserve" | "savings";
 
 const balanceData: {
-  account: string
-  amount: number
-  key: BalanceKey
-  percentage: number
+  account: string;
+  amount: number;
+  key: BalanceKey;
+  percentage: number;
 }[] = [
   {
     account: "Main Wallet",
@@ -59,7 +59,7 @@ const balanceData: {
     key: "reserve",
     percentage: 11.5,
   },
-]
+];
 
 const chartConfig = {
   amount: {
@@ -81,7 +81,7 @@ const chartConfig = {
     color: "var(--chart-4)",
     label: "Savings Account",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const currencies = {
   EUR: {
@@ -93,25 +93,28 @@ const currencies = {
   USD: {
     label: "USD Balance",
   },
-} as const
+} as const;
 
-type Currency = keyof typeof currencies
+type Currency = keyof typeof currencies;
 
 const getAccountColor = (key: BalanceKey) => {
-  const config = chartConfig[key]
+  const config = chartConfig[key];
 
-  return "color" in config ? config.color : undefined
-}
+  return "color" in config ? config.color : undefined;
+};
 
 const chartData = balanceData.map((item) => ({
   ...item,
   fill: getAccountColor(item.key),
-}))
+}));
 
-const totalBalance = balanceData.reduce((total, item) => total + item.amount, 0)
+const totalBalance = balanceData.reduce(
+  (total, item) => total + item.amount,
+  0,
+);
 
 export function BalanceDistributionCard() {
-  const [currency, setCurrency] = React.useState<Currency>("USD")
+  const [currency, setCurrency] = React.useState<Currency>("USD");
 
   return (
     <Card>
@@ -167,7 +170,7 @@ export function BalanceDistributionCard() {
               <Label
                 content={({ viewBox }) => {
                   if (!(viewBox && "cx" in viewBox && "cy" in viewBox)) {
-                    return null
+                    return null;
                   }
 
                   return (
@@ -195,7 +198,7 @@ export function BalanceDistributionCard() {
                         })}
                       </tspan>
                     </text>
-                  )
+                  );
                 }}
               />
             </Pie>
@@ -229,5 +232,5 @@ export function BalanceDistributionCard() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

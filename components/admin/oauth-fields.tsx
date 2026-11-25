@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { useMemo } from "react"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { useMemo } from "react";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardAction,
@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   Command,
   CommandEmpty,
@@ -18,14 +18,14 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@gorth-io/primitive/custom/command"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@gorth-com/primitive/custom/command";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@gorth-io/primitive/default/popover"
+} from "@gorth-com/primitive/default/popover";
 import {
   Table,
   TableBody,
@@ -33,31 +33,31 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-import { Textarea } from "@gorth-io/primitive/default/textarea"
+} from "@gorth-com/primitive/default/table";
+import { Textarea } from "@gorth-com/primitive/default/textarea";
 import {
   Check,
   ChevronDown,
   Plus,
   Trash2,
   X,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
 export function TextField({
   label,
   children,
   id,
 }: {
-  label: string
-  children: React.ReactNode
-  id?: string
+  label: string;
+  children: React.ReactNode;
+  id?: string;
 }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
-  )
+  );
 }
 
 export function TextAreaField({
@@ -65,9 +65,9 @@ export function TextAreaField({
   value,
   onChange,
 }: {
-  label: string
-  value: string
-  onChange: (value: string) => void
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
 }) {
   return (
     <div className="grid gap-1.5">
@@ -78,7 +78,7 @@ export function TextAreaField({
         className="min-h-24"
       />
     </div>
-  )
+  );
 }
 
 export function MultiSelectField({
@@ -88,23 +88,23 @@ export function MultiSelectField({
   value,
   onChange,
 }: {
-  label: string
-  placeholder: string
-  options: readonly string[]
-  value: string[]
-  onChange: (value: string[]) => void
+  label: string;
+  placeholder: string;
+  options: readonly string[];
+  value: string[];
+  onChange: (value: string[]) => void;
 }) {
   const allOptions = useMemo(
     () => Array.from(new Set([...options, ...value])),
-    [options, value]
-  )
+    [options, value],
+  );
 
   function toggle(option: string) {
     onChange(
       value.includes(option)
         ? value.filter((item) => item !== option)
-        : [...value, option]
-    )
+        : [...value, option],
+    );
   }
 
   return (
@@ -131,15 +131,15 @@ export function MultiSelectField({
                     aria-label={`Remove ${item}`}
                     className="cursor-pointer hover:text-destructive"
                     onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      toggle(item)
+                      event.preventDefault();
+                      event.stopPropagation();
+                      toggle(item);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault()
-                        event.stopPropagation()
-                        toggle(item)
+                        event.preventDefault();
+                        event.stopPropagation();
+                        toggle(item);
                       }
                     }}
                   >
@@ -160,7 +160,7 @@ export function MultiSelectField({
               <CommandEmpty>No options found.</CommandEmpty>
               <CommandGroup>
                 {allOptions.map((option) => {
-                  const selected = value.includes(option)
+                  const selected = value.includes(option);
                   return (
                     <CommandItem
                       key={option}
@@ -179,7 +179,7 @@ export function MultiSelectField({
                       </span>
                       {option}
                     </CommandItem>
-                  )
+                  );
                 })}
               </CommandGroup>
             </CommandList>
@@ -187,7 +187,7 @@ export function MultiSelectField({
         </PopoverContent>
       </Popover>
     </div>
-  )
+  );
 }
 
 export function UriTableField({
@@ -199,13 +199,13 @@ export function UriTableField({
   onChange,
   onRemove,
 }: {
-  title: string
-  description: string
-  values: string[]
-  required?: boolean
-  onAdd: () => void
-  onChange: (index: number, value: string) => void
-  onRemove: (index: number) => void
+  title: string;
+  description: string;
+  values: string[];
+  required?: boolean;
+  onAdd: () => void;
+  onChange: (index: number, value: string) => void;
+  onRemove: (index: number) => void;
 }) {
   return (
     <Card>
@@ -234,7 +234,7 @@ export function UriTableField({
                     <Input
                       type="url"
                       value={value}
-                      placeholder="https://example.com/auth/exchange"
+                      placeholder="https://example.com/auth/callback/gorth"
                       aria-label={`${title} row ${index + 1}`}
                       required={required}
                       onChange={(event) => onChange(index, event.target.value)}
@@ -268,5 +268,5 @@ export function UriTableField({
         </Table>
       </CardContent>
     </Card>
-  )
+  );
 }

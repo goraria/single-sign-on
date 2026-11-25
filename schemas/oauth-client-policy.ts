@@ -1,16 +1,6 @@
 import { HTTPException } from "hono/http-exception"
-import { isLoopbackUrl, isSafeOAuthHttpUrl } from "@/utils/url"
-
-interface OAuthClientEnvironment {
-  requirePKCE?: boolean | null
-  clientCredentialsScopes?: string[]
-  tokenEndpointAuthMethod?: string | null
-  environment?: "local" | "production"
-  homepageUrl?: string | null
-  redirectUris: string[]
-  postLogoutRedirectUris?: string[] | null
-  backchannelLogoutUri?: string | null
-}
+import { isLoopbackUrl, isSafeOAuthHttpUrl } from "@/utils/formatter"
+import type { OAuthClientEnvironment } from "@/utils/interface"
 
 export function assertOAuthClientEnvironment(input: OAuthClientEnvironment) {
   if (input.tokenEndpointAuthMethod === "none" && input.requirePKCE === false)

@@ -1,4 +1,4 @@
-import { getFormErrorMessage } from "@/utils/client/formatter"
+import { getFormErrorMessage } from "@/utils/formatter"
 
 export function FieldError({ errors }: { errors: unknown[] }) {
   const message = errors.map(getFormErrorMessage).find(Boolean)

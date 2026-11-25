@@ -4,10 +4,12 @@ import {
   FileChartColumn,
   FileImage,
   FileText,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
+import type { FileManagerFile, FileManagerFolder } from "@/utils/interface";
 
-export type FileKind = "document" | "spreadsheet" | "design" | "pdf" | "archive"
-export type FileManagerView = "grid" | "list"
+export type FileKind =
+  "document" | "spreadsheet" | "design" | "pdf" | "archive";
+export type FileManagerView = "grid" | "list";
 
 export const fileIcons = {
   archive: FileArchive,
@@ -15,7 +17,7 @@ export const fileIcons = {
   document: FileText,
   pdf: File,
   spreadsheet: FileChartColumn,
-} satisfies Record<FileKind, typeof File>
+} satisfies Record<FileKind, typeof File>;
 
 export const fileKindLabels: Record<FileKind, string> = {
   archive: "Archive",
@@ -23,27 +25,7 @@ export const fileKindLabels: Record<FileKind, string> = {
   document: "Document",
   pdf: "PDF",
   spreadsheet: "Spreadsheet",
-}
-
-export interface FileManagerFolder {
-  id: string
-  name: string
-  fileCount: number
-  size: string
-  updatedAt: string
-}
-
-export interface FileManagerFile {
-  id: string
-  name: string
-  kind: FileKind
-  size: string
-  owner: string
-  ownerInitials: string
-  modifiedAt: string
-  shared: boolean
-  starred: boolean
-}
+};
 
 export const folders: FileManagerFolder[] = [
   {
@@ -88,7 +70,7 @@ export const folders: FileManagerFolder[] = [
     size: "1.2 GB",
     updatedAt: "Jul 22",
   },
-]
+];
 
 export const files: FileManagerFile[] = [
   {
@@ -212,4 +194,4 @@ export const files: FileManagerFile[] = [
     shared: false,
     starred: false,
   },
-]
+];

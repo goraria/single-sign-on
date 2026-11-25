@@ -1,11 +1,13 @@
+import { vi } from "vitest"
+vi.mock("server-only", () => ({}))
 import { randomBytes } from "node:crypto"
 import { beforeAll, expect, it } from "vitest"
 import { betterAuth } from "better-auth"
 import { memoryAdapter } from "better-auth/adapters/memory"
 import { jwt } from "better-auth/plugins/jwt"
 import { oauthProvider } from "@better-auth/oauth-provider"
-import { createOAuthClientRegistrationPolicy } from "@/utils/oauth-client-authentication"
-import { allowLocalAppRedirect } from "@/utils/url"
+import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
+import { allowLocalAppRedirect } from "@/utils/formatter"
 
 const db: Record<string, unknown[]> = Object.fromEntries(
   [

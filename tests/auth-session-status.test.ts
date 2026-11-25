@@ -31,7 +31,7 @@ it("routine session reads use native caching; callers can request a fresh sessio
     })
   )
   vi.resetModules()
-  const { auth } = await import("@/lib/auth/client")
+  const { authClient: auth } = await import("@/lib/auth/client")
   await auth.getSession()
   expect(paths[0].pathname).toBe("/auth/get-session")
   expect(paths[0].searchParams.has("disableCookieCache")).toBe(false)

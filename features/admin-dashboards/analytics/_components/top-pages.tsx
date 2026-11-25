@@ -1,4 +1,4 @@
-import { Ellipsis } from "@gorth-io/primitive/cores/lucide"
+import { Ellipsis } from "@gorth-com/primitive/cores/lucide";
 
 import {
   Card,
@@ -6,7 +6,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
+} from "@gorth-com/primitive/default/table";
 
 const pages = [
   { bounce: "24%", path: "/dashboard", time: "3m 12s", views: "64.2k" },
@@ -32,7 +32,7 @@ const pages = [
     views: "19.3k",
   },
   { bounce: "42%", path: "/contact", time: "1m 18s", views: "8.9k" },
-]
+];
 
 export function TopPages() {
   return (
@@ -81,5 +81,5 @@ export function TopPages() {
         </Table>
       </CardContent>
     </Card>
-  )
+  );
 }

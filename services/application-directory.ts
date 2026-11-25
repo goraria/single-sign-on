@@ -10,7 +10,7 @@ import { HTTPException } from "hono/http-exception"
 
 // Public projection of administrator-managed OAuth registrations. Never returns credentials,
 // user records, redirect lists, arbitrary metadata, scope grants or private storage profiles.
-export async function getApplicationDirectory(
+export async function rawGetApplicationDirectory(
   environment: DirectoryEnvironment
 ) {
   if (!betterAuthUrl)

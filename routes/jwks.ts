@@ -1,16 +1,19 @@
 import { Hono } from "hono"
-import { getApplicationDirectory } from "@/controllers/application-directory"
+import { actGetApplicationDirectory } from "@/controllers/application-directory"
 
 import {
-  oauthAuthorizationServerMetadata,
-  openIdConfigurationMetadata,
+  actOauthAuthorizationServerMetadata,
+  actOpenIdConfigurationMetadata,
 } from "@/controllers/auth"
 
-const router = new Hono()
-router.get("/gorth-application", getApplicationDirectory)
+const route = new Hono()
+route.get("/gorth-application", actGetApplicationDirectory)
 
-router.get("/oauth-authorization-server/auth", oauthAuthorizationServerMetadata)
-router.get("/oauth-authorization-server", oauthAuthorizationServerMetadata)
-router.get("/openid-configuration", openIdConfigurationMetadata)
+route.get(
+  "/oauth-authorization-server/auth",
+  actOauthAuthorizationServerMetadata
+)
+route.get("/oauth-authorization-server", actOauthAuthorizationServerMetadata)
+route.get("/openid-configuration", actOpenIdConfigurationMetadata)
 
-export default router
+export { route as jwksRoute }

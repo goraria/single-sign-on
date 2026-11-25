@@ -1,42 +1,42 @@
-"use client"
+"use client";
 
-import type { ColumnDef } from "@gorth-io/primitive/cores/tanstack/table"
-import { Subscribe } from "@gorth-io/primitive/cores/tanstack/table"
+import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
+import { Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
 import {
   addMinutes,
   differenceInCalendarDays,
   endOfToday,
   format,
   parseISO,
-} from "date-fns"
+} from "date-fns";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
   Clock3Icon,
   LoaderIcon,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import type { DataTableFeatures } from "@/utils/data-table-features"
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import type { DataTableFeatures } from "@/utils/renderer";
 
-import type { RecentCustomerRow } from "./schema"
+import type { RecentCustomerRow } from "./schema";
 
 function billingIcon(billing: string) {
   switch (billing) {
     case "Paid":
       return (
         <CircleCheckIcon className="fill-green-500 stroke-primary-foreground dark:fill-green-600" />
-      )
+      );
     case "Pending":
-      return <LoaderIcon />
+      return <LoaderIcon />;
     case "Overdue":
-      return <CircleAlertIcon className="text-amber-600 dark:text-amber-500" />
+      return <CircleAlertIcon className="text-amber-600 dark:text-amber-500" />;
     case "Trial":
-      return <Clock3Icon className="text-muted-foreground" />
+      return <Clock3Icon className="text-muted-foreground" />;
     default:
-      return null
+      return null;
   }
 }
 
@@ -131,12 +131,12 @@ export const recentCustomersColumns: ColumnDef<
     accessorFn: (row) => {
       const daysSinceJoined = differenceInCalendarDays(
         endOfToday(),
-        parseISO(row.joined)
-      )
+        parseISO(row.joined),
+      );
 
-      if (daysSinceJoined <= 30) return ["30", "90"]
-      if (daysSinceJoined <= 90) return ["90"]
-      return []
+      if (daysSinceJoined <= 30) return ["30", "90"];
+      if (daysSinceJoined <= 90) return ["90"];
+      return [];
     },
     filterFn: "arrIncludes",
     enableHiding: true,
@@ -145,11 +145,11 @@ export const recentCustomersColumns: ColumnDef<
     accessorKey: "joined",
     header: "Joined",
     cell: ({ row }) => {
-      const baseDate = parseISO(row.original.joined)
+      const baseDate = parseISO(row.original.joined);
       const joinedAt = addMinutes(
         baseDate,
-        9 * 60 + (Number(row.original.id) % 12) * 17
-      )
+        9 * 60 + (Number(row.original.id) % 12) * 17,
+      );
 
       return (
         <div className="grid gap-0.5">
@@ -158,7 +158,7 @@ export const recentCustomersColumns: ColumnDef<
             at {format(joinedAt, "h:mm a")}
           </span>
         </div>
-      )
+      );
     },
   },
-]
+];

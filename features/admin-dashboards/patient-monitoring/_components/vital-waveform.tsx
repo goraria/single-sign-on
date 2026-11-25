@@ -3,44 +3,32 @@ import {
   Line,
   LineChart,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   type ChartConfig,
   ChartContainer,
-} from "@gorth-io/primitive/default/chart"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/chart";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { getVerticalGridCoordinates } from "./chart-grid"
+import { getVerticalGridCoordinates } from "./chart-grid";
+import type { VitalWaveformProps } from "@/utils/interface";
 
-export type WaveformKind = "arterial" | "ecg" | "pleth" | "respiration"
-
-export interface SignalPoint {
-  value: number
-}
-
-interface VitalWaveformProps {
-  ariaLabel: string
-  compact?: boolean
-  data: SignalPoint[]
-  domain: [number, number]
-  kind: WaveformKind
-  showGrid: boolean
-}
+export type WaveformKind = "arterial" | "ecg" | "pleth" | "respiration";
 
 const waveformChartConfig = {
   signal: {
     label: "Signal",
     color: "currentColor",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 const waveformClasses: Record<WaveformKind, string> = {
   arterial: "text-red-500 dark:text-red-400",
   ecg: "text-lime-500 dark:text-lime-400",
   pleth: "text-cyan-500 dark:text-cyan-400",
   respiration: "text-amber-500 dark:text-amber-400",
-}
+};
 
 export function VitalWaveform({
   ariaLabel,
@@ -50,7 +38,7 @@ export function VitalWaveform({
   kind,
   showGrid,
 }: VitalWaveformProps) {
-  const horizontalCenter = (domain[0] + domain[1]) / 2
+  const horizontalCenter = (domain[0] + domain[1]) / 2;
 
   return (
     <ChartContainer
@@ -58,7 +46,7 @@ export function VitalWaveform({
       className={cn(
         "aspect-auto w-full",
         compact ? "h-9" : "h-full min-h-16",
-        waveformClasses[kind]
+        waveformClasses[kind],
       )}
       config={waveformChartConfig}
       initialDimension={
@@ -93,5 +81,5 @@ export function VitalWaveform({
         />
       </LineChart>
     </ChartContainer>
-  )
+  );
 }

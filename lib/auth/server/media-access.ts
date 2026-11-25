@@ -6,8 +6,8 @@ import {
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api"
 import { signJWT, type JwtOptions } from "better-auth/plugins/jwt"
-import { getSsoMediaRegistration } from "@/services/media-registration"
-import { getUserProfileClaims } from "@/services/user"
+import { rawGetSsoMediaRegistration } from "@/services/media-registration"
+import { rawGetUserProfileClaims } from "@/models/user"
 import { ssoMediaClientId } from "@/utils/oauth"
 
 // No HTTP endpoint: only the SSO server may delegate its verified session.
@@ -22,10 +22,10 @@ export function mediaAccess(jwtOptions: JwtOptions) {
           const session = await getAuthoritativeSessionFromCtx(ctx)
           if (!session)
             throw new APIError("UNAUTHORIZED", { message: "unauthorized" })
-          const profile = await getUserProfileClaims(session.user.id)
+          const profile = await rawGetUserProfileClaims(session.user.id)
           if (profile.status !== "active")
             throw new APIError("FORBIDDEN", { message: "inactive_user" })
-          const policy = await getSsoMediaRegistration().catch(() => {
+          const policy = await rawGetSsoMediaRegistration().catch(() => {
             throw new APIError("SERVICE_UNAVAILABLE", {
               message: "sso_media_registration_required",
             })

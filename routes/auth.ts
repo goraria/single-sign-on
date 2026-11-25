@@ -1,15 +1,24 @@
 import { Hono } from "hono"
 import { bodyLimit } from "hono/body-limit"
 
-import { splat, prepareOAuthTimeout } from "@/controllers/auth"
+import { actSplat, actPrepareOAuthTimeout } from "@/controllers/auth"
+import { actGetOAuthClientRedirectPolicy } from "@/controllers/sso"
+import { requireSsoClient } from "@/middlewares/sso"
 
-const router = new Hono()
+const route = new Hono()
 
-router.post(
+route.post(
   "/oauth-timeout",
   bodyLimit({ maxSize: 16384 }),
-  prepareOAuthTimeout
+  actPrepareOAuthTimeout
 )
-router.all("/*", splat)
+route.all("/*", actSplat)
 
-export default router
+export const ssoRoute = new Hono()
+ssoRoute.post(
+  "/oauth-client/redirect-policy",
+  requireSsoClient(),
+  actGetOAuthClientRedirectPolicy
+)
+
+export { route as authRoute }

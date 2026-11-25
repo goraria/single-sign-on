@@ -1,12 +1,12 @@
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   AtSign,
   CodeXml,
   LinkIcon,
   MessageCircle,
   Play,
-} from "@gorth-io/primitive/cores/lucide"
-import { appGlobal } from "@/utils/constant"
+} from "@gorth-com/primitive/cores/lucide";
+import { appGlobal } from "@/utils/constant";
 
 export function Copyright() {
   return (
@@ -93,5 +93,5 @@ export function Copyright() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

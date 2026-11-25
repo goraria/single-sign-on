@@ -1,78 +1,80 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
-import { useSearchParams } from "next/navigation"
-import { Loader2, LogOut, UserPlus } from "@gorth-io/primitive/cores/lucide"
-import { Card, CardContent } from "@gorth-io/primitive/default/card"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Separator } from "@gorth-io/primitive/default/separator"
-import type { BrowserAccount } from "@/schemas/browser-account"
-import { resolveInternalPath } from "@/utils/client/formatter"
-import { defaultAuthRedirect } from "@/utils/constant"
-import { hasOAuthQuery } from "@/utils/client/oauth-client"
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Loader2, LogOut, UserPlus } from "@gorth-com/primitive/cores/lucide";
+import { Card, CardContent } from "@gorth-com/primitive/default/card";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Separator } from "@gorth-com/primitive/default/separator";
+
+import { resolveInternalPath } from "@/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
+import { hasOAuthQuery } from "@/utils/oauth";
+import { useProgress } from "@/hooks/use-progress";
 import {
   changeBrowserAccount,
   continueAccountSelection,
   listBrowserAccounts,
   logoutAllBrowserAccounts,
-} from "@/services/client/browser-account"
+} from "@/queries/browser-account";
+import type { BrowserAccount } from "@/utils/interface";
 
 export function BrowserAccounts() {
-  const searchParams = useSearchParams()
-  const query = searchParams.toString()
-  const oauth = hasOAuthQuery(new URLSearchParams(query))
-  const [accounts, setAccounts] = useState<BrowserAccount[]>([])
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const chooser = `/auth/select-account${oauth ? `?${query}` : ""}`
-  const addAccount = `/auth/add-account?${oauth ? query : new URLSearchParams({ redirect: chooser }).toString()}`
+  const searchParams = useSearchParams();
+  const query = searchParams.toString();
+  const oauth = hasOAuthQuery(new URLSearchParams(query));
+  const [accounts, setAccounts] = useState<BrowserAccount[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { pending: busy, start, fail } = useProgress();
+  const [error, setError] = useState<string | null>(null);
+  const chooser = `/auth/select-account${oauth ? `?${query}` : ""}`;
+  const addAccount = `/auth/add-account?${oauth ? query : new URLSearchParams({ redirect: chooser }).toString()}`;
 
   useEffect(() => {
-    const controller = new AbortController()
+    const controller = new AbortController();
     void listBrowserAccounts(controller.signal)
       .then(({ accounts: items }) => {
-        if (!controller.signal.aborted) setAccounts(items)
+        if (!controller.signal.aborted) setAccounts(items);
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError("Unable to load accounts. Please reload and try again.")
+          setError("Unable to load accounts. Please reload and try again.");
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
-    return () => controller.abort()
-  }, [])
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
 
   async function run(
     operation: "switch" | "revoke" | "all",
-    account?: BrowserAccount
+    account?: BrowserAccount,
   ) {
-    setBusy(true)
-    setError(null)
+    if (!start()) return;
+    setError(null);
     try {
       if (operation === "all") {
-        await logoutAllBrowserAccounts()
-        window.location.replace(chooser)
+        await logoutAllBrowserAccounts();
+        window.location.replace(chooser);
       } else if (account) {
-        await changeBrowserAccount(operation, account.sessionId)
+        await changeBrowserAccount(operation, account.sessionId);
         if (operation === "switch" && oauth)
-          await continueAccountSelection(query)
+          await continueAccountSelection(query);
         else
           window.location.replace(
             operation === "switch"
               ? resolveInternalPath(
                   searchParams.get("redirect"),
-                  defaultAuthRedirect
+                  defaultAuthRedirect,
                 )
-              : chooser
-          )
+              : chooser,
+          );
       }
     } catch {
-      setError("Unable to complete this action. Please reload and try again.")
-      setBusy(false)
+      setError("Unable to complete this action. Please reload and try again.");
+      fail("Unable to complete this action. Please try again.");
     }
   }
 
@@ -192,5 +194,5 @@ export function BrowserAccounts() {
         have their own session.
       </p>
     </div>
-  )
+  );
 }

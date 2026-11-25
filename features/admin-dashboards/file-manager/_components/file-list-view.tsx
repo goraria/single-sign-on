@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 
-import { Star } from "@gorth-io/primitive/cores/lucide"
+import { Star } from "@gorth-com/primitive/cores/lucide";
 
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Table,
   TableBody,
@@ -14,20 +14,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-import { cn } from "@gorth-io/primitive/cores/cn"
+} from "@gorth-com/primitive/default/table";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { type FileManagerFile, fileIcons } from "./data"
-import { FileActions } from "./file-actions"
+import { fileIcons } from "./data";
+import { FileActions } from "./file-actions";
+import type { FileManagerFile } from "@/utils/interface";
 
 export function FileListView({ files }: { files: FileManagerFile[] }) {
-  const [listFiles, setListFiles] = useState(files)
+  const [listFiles, setListFiles] = useState(files);
   const toggleStar = (fileId: string) =>
     setListFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, starred: !file.starred } : file
-      )
-    )
+        file.id === fileId ? { ...file, starred: !file.starred } : file,
+      ),
+    );
 
   return (
     <Table>
@@ -44,7 +45,7 @@ export function FileListView({ files }: { files: FileManagerFile[] }) {
       </TableHeader>
       <TableBody>
         {listFiles.map((file) => {
-          const FileIcon = fileIcons[file.kind]
+          const FileIcon = fileIcons[file.kind];
           return (
             <TableRow key={file.id}>
               <TableCell className="pl-0">
@@ -92,9 +93,9 @@ export function FileListView({ files }: { files: FileManagerFile[] }) {
                 </div>
               </TableCell>
             </TableRow>
-          )
+          );
         })}
       </TableBody>
     </Table>
-  )
+  );
 }

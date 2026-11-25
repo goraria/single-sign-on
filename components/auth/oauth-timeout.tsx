@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { prepareOAuthTimeout } from "@/services/client/browser-account"
+import { prepareOAuthTimeout } from "@/queries/browser-account"
 import { scheduleOAuthTimeout } from "@/lib/auth/client/timeout"
 
 export function OAuthTimeout() {

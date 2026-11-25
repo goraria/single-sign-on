@@ -1,21 +1,21 @@
-import Link from "next/link"
+import Link from "next/link";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import type { DashboardRole } from "@/utils/dashboard"
+} from "@gorth-com/primitive/default/card";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import type { DashboardRole } from "@/utils/formatter";
 
 export function RoleDashboard({
   role,
 }: {
-  role: Exclude<DashboardRole, "admin">
+  role: Exclude<DashboardRole, "admin">;
 }) {
-  const vice = role === "vice"
+  const vice = role === "vice";
   const cards = vice
     ? [
         {
@@ -50,7 +50,7 @@ export function RoleDashboard({
           value: "3",
           description: "Unread demo notifications",
         },
-      ]
+      ];
 
   return (
     <section className="flex flex-col gap-6">
@@ -96,5 +96,5 @@ export function RoleDashboard({
         </CardContent>
       </Card>
     </section>
-  )
+  );
 }

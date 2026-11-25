@@ -1,21 +1,21 @@
-import { format, isToday, isYesterday, subDays } from "date-fns"
-import { BookOpen, FileText } from "@gorth-io/primitive/cores/lucide"
+import { format, isToday, isYesterday, subDays } from "date-fns";
+import { BookOpen, FileText } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
-const today = new Date()
+const today = new Date();
 
 function formatNoteDate(date: Date) {
-  if (isToday(date)) return "Today"
-  if (isYesterday(date)) return "Yesterday"
-  return format(date, "MMM d")
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  return format(date, "MMM d");
 }
 
 const recentNotes = [
@@ -39,7 +39,7 @@ const recentNotes = [
     date: formatNoteDate(subDays(today, 5)),
     icon: BookOpen,
   },
-] as const
+] as const;
 
 export function RecentNotesCard() {
   return (
@@ -66,5 +66,5 @@ export function RecentNotesCard() {
         ))}
       </CardContent>
     </Card>
-  )
+  );
 }

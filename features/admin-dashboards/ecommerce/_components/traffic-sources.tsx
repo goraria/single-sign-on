@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { ArrowUpRight } from "@gorth-io/primitive/cores/lucide"
+import { ArrowUpRight } from "@gorth-com/primitive/cores/lucide";
 import {
   Bar,
   BarChart,
@@ -8,10 +8,10 @@ import {
   type LabelProps,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
-import { siEbay, siGoogle, siMeta, siShopify, siTiktok } from "simple-icons"
+} from "@gorth-com/primitive/cores/recharts";
+import { siEbay, siGoogle, siMeta, siShopify, siTiktok } from "simple-icons";
 
-import { SimpleIcon } from "@/components/dashboard/simple-icon"
+import { SimpleIcon } from "@/components/dashboard/simple-icon";
 import {
   Card,
   CardAction,
@@ -19,11 +19,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const trafficSources = [
   {
@@ -61,33 +61,33 @@ const trafficSources = [
     change: "-3%",
     icon: siEbay,
   },
-] as const
+] as const;
 
 const trafficSourcesConfig = {
   share: {
     label: "Visits",
     color: "var(--chart-1)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 type IconLabelProps = {
-  height?: number | string
-  index?: number
-  width?: number | string
-  x?: number | string
-  y?: number | string
-}
+  height?: number | string;
+  index?: number;
+  width?: number | string;
+  x?: number | string;
+  y?: number | string;
+};
 
 type SourceLabelProps = LabelProps & {
-  index?: number
-}
+  index?: number;
+};
 
 type SourceChangeLabelProps = LabelProps & {
-  value?: number | string
-}
+  value?: number | string;
+};
 
 function getNumber(value: number | string | undefined) {
-  return typeof value === "number" ? value : Number(value)
+  return typeof value === "number" ? value : Number(value);
 }
 
 function TrafficSourceIconLabel({
@@ -98,14 +98,14 @@ function TrafficSourceIconLabel({
   y,
 }: IconLabelProps) {
   if (typeof index !== "number") {
-    return null
+    return null;
   }
 
-  const source = trafficSources[index]
-  const xValue = getNumber(x)
-  const yValue = getNumber(y)
-  const widthValue = getNumber(width)
-  const heightValue = getNumber(height)
+  const source = trafficSources[index];
+  const xValue = getNumber(x);
+  const yValue = getNumber(y);
+  const widthValue = getNumber(width);
+  const heightValue = getNumber(height);
 
   if (
     !source ||
@@ -114,29 +114,29 @@ function TrafficSourceIconLabel({
     Number.isNaN(widthValue) ||
     Number.isNaN(heightValue)
   ) {
-    return null
+    return null;
   }
 
-  const iconSize = 16
-  const iconX = Math.max(xValue + 10, xValue + widthValue - iconSize - 10)
-  const iconY = yValue + (heightValue - iconSize) / 2
+  const iconSize = 16;
+  const iconX = Math.max(xValue + 10, xValue + widthValue - iconSize - 10);
+  const iconY = yValue + (heightValue - iconSize) / 2;
 
   return (
     <foreignObject height={iconSize} x={iconX} y={iconY} width={iconSize}>
       <SimpleIcon icon={source.icon} className="size-4 fill-foreground" />
     </foreignObject>
-  )
+  );
 }
 
 function TrafficSourceNameLabel({ height, index, x, y }: SourceLabelProps) {
   if (typeof index !== "number") {
-    return null
+    return null;
   }
 
-  const source = trafficSources[index]
-  const xValue = getNumber(x)
-  const yValue = getNumber(y)
-  const heightValue = getNumber(height)
+  const source = trafficSources[index];
+  const xValue = getNumber(x);
+  const yValue = getNumber(y);
+  const heightValue = getNumber(height);
 
   if (
     !source ||
@@ -144,7 +144,7 @@ function TrafficSourceNameLabel({ height, index, x, y }: SourceLabelProps) {
     Number.isNaN(yValue) ||
     Number.isNaN(heightValue)
   ) {
-    return null
+    return null;
   }
 
   return (
@@ -171,7 +171,7 @@ function TrafficSourceNameLabel({ height, index, x, y }: SourceLabelProps) {
         {source.visits}
       </tspan>
     </text>
-  )
+  );
 }
 
 function TrafficSourceChangeLabel({
@@ -179,18 +179,18 @@ function TrafficSourceChangeLabel({
   value,
   y,
 }: SourceChangeLabelProps) {
-  const yValue = getNumber(y)
-  const heightValue = getNumber(height)
+  const yValue = getNumber(y);
+  const heightValue = getNumber(height);
 
   if (
     typeof value !== "string" ||
     Number.isNaN(yValue) ||
     Number.isNaN(heightValue)
   ) {
-    return null
+    return null;
   }
 
-  const isNegative = value.startsWith("-")
+  const isNegative = value.startsWith("-");
 
   return (
     <text
@@ -206,7 +206,7 @@ function TrafficSourceChangeLabel({
     >
       {value}
     </text>
-  )
+  );
 }
 
 export function TrafficSources() {
@@ -286,5 +286,5 @@ export function TrafficSources() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

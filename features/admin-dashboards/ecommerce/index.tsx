@@ -1,7 +1,7 @@
-import { format } from "date-fns"
-import { Settings2 } from "@gorth-io/primitive/cores/lucide"
+import { format } from "date-fns";
+import { Settings2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Select,
   SelectContent,
@@ -9,19 +9,19 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/custom/select";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
-import { CustomerReviews } from "./_components/customer-reviews"
-import { Inventory } from "./_components/inventory"
-import { KpiStrip } from "./_components/kpi-strip"
-import { RecentOrders } from "./_components/recent-orders"
-import { StoreTraffic } from "./_components/store-traffic"
-import { TopProducts } from "./_components/top-products"
-import { TrafficSources } from "./_components/traffic-sources"
+import { CustomerReviews } from "./_components/customer-reviews";
+import { Inventory } from "./_components/inventory";
+import { KpiStrip } from "./_components/kpi-strip";
+import { RecentOrders } from "./_components/recent-orders";
+import { StoreTraffic } from "./_components/store-traffic";
+import { TopProducts } from "./_components/top-products";
+import { TrafficSources } from "./_components/traffic-sources";
 
 export default function Page() {
-  const formattedDate = format(new Date(), "EEEE, do MMMM yyyy")
+  const formattedDate = format(new Date(), "EEEE, do MMMM yyyy");
 
   return (
     <div className="flex flex-col gap-4">
@@ -93,5 +93,5 @@ export default function Page() {
         </div>
       </div>
     </div>
-  )
+  );
 }

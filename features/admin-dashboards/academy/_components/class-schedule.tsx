@@ -1,17 +1,17 @@
-import { format } from "date-fns"
-import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
+import { format } from "date-fns";
+import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 export function ClassSchedule() {
-  const today = format(new Date(), "EEEE, d MMMM")
+  const today = format(new Date(), "EEEE, d MMMM");
 
   return (
     <Card>
@@ -155,5 +155,5 @@ export function ClassSchedule() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

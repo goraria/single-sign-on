@@ -1,10 +1,10 @@
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 export function OverviewKpis() {
   return (
@@ -90,5 +90,5 @@ export function OverviewKpis() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

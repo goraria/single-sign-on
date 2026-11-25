@@ -1,9 +1,8 @@
-import { LockKeyhole } from "@gorth-io/primitive/cores/lucide"
+import { LockKeyhole } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Separator } from "@gorth-io/primitive/default/separator"
-
-import type { ProfileRecord } from "./profile-data"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Separator } from "@gorth-com/primitive/default/separator";
+import type { ProfileRecord } from "@/utils/interface";
 
 export function PersonalDetails({ profile }: { profile: ProfileRecord }) {
   return (
@@ -92,5 +91,5 @@ export function PersonalDetails({ profile }: { profile: ProfileRecord }) {
         </dl>
       </div>
     </>
-  )
+  );
 }

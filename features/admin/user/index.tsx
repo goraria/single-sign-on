@@ -1,36 +1,35 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
-import type {
-  PaginationState,
-  SortingState,
-} from "@gorth-io/primitive/cores/tanstack/table"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+import { useCallback, useState } from "react";
+import { useTable } from "@/hooks/use-table";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-io/primitive/custom/data-table"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import { type AdminUser, useUsersQuery } from "@/services/client/admin"
-import { formatDate } from "@/utils/client/formatter"
-import { TableLoading } from "@/features/shared/loading"
+} from "@gorth-com/primitive/custom/data-table";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import { useUsersQuery } from "@/queries/admin";
+import type { AdminUser } from "@/utils/interface";
+import { formatDate } from "@/utils/formatter";
+import { TableLoading } from "@/features/shared/loading";
 import {
   renderUserRole,
   renderUserStatus,
   userRoles,
   userStates,
-} from "@/utils/renderer"
+} from "@/utils/renderer";
 
 const columns: DataTableProps<AdminUser>["columns"] = [
   {
@@ -136,33 +135,19 @@ const columns: DataTableProps<AdminUser>["columns"] = [
     enableHiding: false,
     size: 50, // 64
   },
-]
+];
 
 export function Users() {
-  const router = useRouter()
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  })
+  const router = useRouter();
+  const { pagination, setPagination, searchInput, setSearchInput, search } =
+    useTable();
   const [sorting, setSorting] = useState<SortingState>([
     { id: "name", desc: false },
-  ])
-  const [searchInput, setSearchInput] = useState("")
-  const [search, setSearch] = useState("")
-  const [states, setStates] = useState<(string | number | boolean)[]>([])
-  const [roles, setRoles] = useState<(string | number | boolean)[]>([])
+  ]);
+  const [states, setStates] = useState<(string | number | boolean)[]>([]);
+  const [roles, setRoles] = useState<(string | number | boolean)[]>([]);
 
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPagination((current) =>
-        current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }
-      )
-    }, 300)
-    return () => window.clearTimeout(timeout)
-  }, [searchInput])
-
-  const activeSort = sorting[0]
+  const activeSort = sorting[0];
   const usersQuery = useUsersQuery({
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
@@ -181,12 +166,12 @@ export function Users() {
       | "updatedAt"
       | undefined,
     sortOrder: activeSort?.desc ? "desc" : "asc",
-  })
-  const data = usersQuery.data?.items ?? []
+  });
+  const data = usersQuery.data?.items ?? [];
   const createUser = useCallback(() => {
-    router.push("/admin/user/create")
-  }, [router])
-  const downloadUsers = useCallback(() => undefined, [])
+    router.push("/admin/user/create");
+  }, [router]);
+  const downloadUsers = useCallback(() => undefined, []);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 sm:gap-6">
@@ -215,10 +200,12 @@ export function Users() {
             options: [...userStates],
             value: states,
             onValueChange: (value) => {
-              setStates(value)
+              setStates(value);
               setPagination((current) =>
-                current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }
-              )
+                current.pageIndex === 0
+                  ? current
+                  : { ...current, pageIndex: 0 },
+              );
             },
           },
           {
@@ -227,10 +214,12 @@ export function Users() {
             options: [...userRoles],
             value: roles,
             onValueChange: (value) => {
-              setRoles(value)
+              setRoles(value);
               setPagination((current) =>
-                current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }
-              )
+                current.pageIndex === 0
+                  ? current
+                  : { ...current, pageIndex: 0 },
+              );
             },
           },
         ]}
@@ -244,5 +233,5 @@ export function Users() {
         onCreate={createUser}
       />
     </div>
-  )
+  );
 }

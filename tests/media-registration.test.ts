@@ -28,7 +28,7 @@ vi.mock("@/database", () => ({
     }),
   },
 }))
-import { getSsoMediaRegistration } from "@/services/media-registration"
+import { rawGetSsoMediaRegistration } from "@/services/media-registration"
 
 function registration() {
   return {
@@ -50,7 +50,7 @@ beforeEach(() => {
 })
 
 it("discovers the linked resource by existing application metadata, not name or env", async () => {
-  expect(await getSsoMediaRegistration()).toEqual({
+  expect(await rawGetSsoMediaRegistration()).toEqual({
     identifier: "https://media.example",
     ttl: 120,
     algorithm: null,
@@ -66,7 +66,7 @@ it.each([{ rows: [] }, { rows: [registration(), registration()] }])(
   "rejects missing or ambiguous registrations (%j)",
   async ({ rows }) => {
     state.limit.mockResolvedValueOnce(rows)
-    await expect(getSsoMediaRegistration()).rejects.toThrow(
+    await expect(rawGetSsoMediaRegistration()).rejects.toThrow(
       "sso_media_registration_required"
     )
   }
@@ -79,7 +79,7 @@ it.each([
   { allowedScopes: ["sso:read"] },
 ])("rejects unusable or unauthorized registry policy (%j)", async (policy) => {
   state.limit.mockResolvedValueOnce([{ ...registration(), ...policy }])
-  await expect(getSsoMediaRegistration()).rejects.toThrow(
+  await expect(rawGetSsoMediaRegistration()).rejects.toThrow(
     "sso_media_registration_required"
   )
 })
@@ -97,7 +97,7 @@ it.each([
   "rejects non-canonical or unsafe resource identifier %s",
   async (identifier) => {
     state.limit.mockResolvedValueOnce([{ ...registration(), identifier }])
-    await expect(getSsoMediaRegistration()).rejects.toThrow()
+    await expect(rawGetSsoMediaRegistration()).rejects.toThrow()
   }
 )
 it("allows an exact localhost origin only outside production", async () => {
@@ -105,13 +105,13 @@ it("allows an exact localhost origin only outside production", async () => {
   state.limit.mockResolvedValueOnce([
     { ...registration(), identifier: "http://localhost:7077" },
   ])
-  expect((await getSsoMediaRegistration()).identifier).toBe(
+  expect((await rawGetSsoMediaRegistration()).identifier).toBe(
     "http://localhost:7077"
   )
   state.limit.mockResolvedValueOnce([
     { ...registration(), identifier: "http://media.example" },
   ])
-  await expect(getSsoMediaRegistration()).rejects.toThrow(
+  await expect(rawGetSsoMediaRegistration()).rejects.toThrow(
     "invalid_media_resource_identifier"
   )
 })
@@ -119,7 +119,7 @@ it("honors a shorter token lifetime and signing key policy", async () => {
   state.limit.mockResolvedValueOnce([
     { ...registration(), ttl: 45, algorithm: "ES256", keyId: "registered-key" },
   ])
-  expect(await getSsoMediaRegistration()).toMatchObject({
+  expect(await rawGetSsoMediaRegistration()).toMatchObject({
     ttl: 45,
     algorithm: "ES256",
     keyId: "registered-key",
@@ -127,11 +127,11 @@ it("honors a shorter token lifetime and signing key policy", async () => {
 })
 it("rejects unsupported signing algorithms and invalid lifetime", async () => {
   state.limit.mockResolvedValueOnce([{ ...registration(), algorithm: "HS256" }])
-  await expect(getSsoMediaRegistration()).rejects.toThrow(
+  await expect(rawGetSsoMediaRegistration()).rejects.toThrow(
     "unsupported_media_signing_policy"
   )
   state.limit.mockResolvedValueOnce([{ ...registration(), ttl: 0 }])
-  await expect(getSsoMediaRegistration()).rejects.toThrow(
+  await expect(rawGetSsoMediaRegistration()).rejects.toThrow(
     "invalid_media_token_lifetime"
   )
 })

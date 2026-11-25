@@ -45,9 +45,9 @@ import {
   Zap,
   Box,
   FileBox,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import type { OrbitData } from "@gorth-io/primitive/illustration/orbit"
+import type { OrbitData } from "@gorth-com/primitive/illustration/orbit";
 
 export const authOrbitData: OrbitData = {
   brand: {
@@ -170,7 +170,7 @@ export const authOrbitData: OrbitData = {
       description: "var(--professional-success)",
     },
   ],
-}
+};
 
 export const sharedRoutes = [
   "/about",
@@ -180,18 +180,18 @@ export const sharedRoutes = [
   "/term",
   "/privacy-policy",
   "/.well-known",
-] as const
+] as const;
 
 export const guestRoutes = [
   "/auth/sign-in",
   "/auth/sign-up",
   "/auth/forgot-password",
-] as const
+] as const;
 
-export const protectedRoutes = ["/settings", "/dashboard", "/user"] as const
-export const defaultAuthRedirect = "/dashboard"
-export const adminRoutes = ["/admin"] as const
-export const viceRoutes = ["/vice"] as const
+export const protectedRoutes = ["/settings", "/dashboard", "/user"] as const;
+export const defaultAuthRedirect = "/dashboard";
+export const adminRoutes = ["/admin"] as const;
+export const viceRoutes = ["/vice"] as const;
 
 export const appConnection = [
   {
@@ -242,7 +242,7 @@ export const appConnection = [
     isActive: true,
     icon: Boxes,
   },
-] as const
+] as const;
 
 export const appGlobal = {
   name: "Gorth",
@@ -281,16 +281,16 @@ export const appGlobal = {
     "Bản quyền © Waddles Corp. 2020 - " +
     new Date().getFullYear() +
     " Cung cấp bởi Gorth Inc.",
-}
+};
 
 export const visitor = {
   name: "Visitor",
   email: "visitor@gorth.org",
   avatar: "",
   role: "user" as const,
-}
+};
 
-export const primary = []
+export const primary = [];
 export const secondary = [
   {
     title: "Home",
@@ -317,7 +317,7 @@ export const secondary = [
     // description: "Demo",
     isActive: false,
   },
-]
+];
 export const tertiary = [
   {
     title: "Dashboard",
@@ -331,21 +331,21 @@ export const tertiary = [
     icon: Bolt,
     isActive: false,
   },
-]
-export const quaternary = []
-export const quinary = []
-export const senary = []
-export const septenary = []
-export const octonary = []
-export const nonary = []
-export const denary = []
+];
+export const quaternary = [];
+export const quinary = [];
+export const senary = [];
+export const septenary = [];
+export const octonary = [];
+export const nonary = [];
+export const denary = [];
 
 export const oauthAdminPaths = {
   scope: "/admin/oauth/scope",
   client: "/admin/oauth/client",
   resource: "/admin/oauth/resource",
   consent: "/admin/oauth/consent",
-} as const
+} as const;
 
 export const adminServices = [
   {
@@ -397,7 +397,7 @@ export const adminServices = [
     icon: ChartBar,
     description: "Analytics, governance and audit insights.",
   },
-] as const
+] as const;
 
 export const adminSidebar = {
   user: visitor,
@@ -474,7 +474,7 @@ export const adminSidebar = {
       icon: KeySquare,
     },
   ],
-}
+};
 
 export const settingsSidebar = {
   user: visitor,
@@ -554,7 +554,7 @@ export const settingsSidebar = {
   projects: [],
   navDropdown: tertiary,
   navSignal: adminSidebar.navSignal,
-}
+};
 
 export const roleSidebars = {
   user: {
@@ -573,7 +573,7 @@ export const roleSidebars = {
     ],
     projects: [],
   },
-}
+};
 
 export const mainHeader = {
   user: visitor,
@@ -617,7 +617,7 @@ export const mainHeader = {
       icon: KeySquare,
     },
   ],
-}
+};
 
 export const mainFooter = {
   navDropdown: [
@@ -666,4 +666,4 @@ export const mainFooter = {
       ],
     },
   ],
-}
+};

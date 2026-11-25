@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { Orbit } from "@gorth-io/primitive/illustration/orbit"
-import { authOrbitData } from "@/utils/constant"
+import { Orbit } from "@gorth-com/primitive/illustration/orbit";
+import { authOrbitData } from "@/utils/constant";
 
 export function AuthIllustration() {
   return (
@@ -44,5 +44,5 @@ export function AuthIllustration() {
         </p>
       </div>
     </div>
-  )
+  );
 }

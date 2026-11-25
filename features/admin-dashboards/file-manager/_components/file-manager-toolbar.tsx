@@ -2,9 +2,9 @@ import {
   ArrowUpDown,
   Search,
   SlidersHorizontal,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,12 +17,12 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-io/primitive/default/input-group"
+} from "@gorth-com/primitive/default/input-group";
 
 export function FileManagerToolbar() {
   return (
@@ -115,5 +115,5 @@ export function FileManagerToolbar() {
         </DropdownMenu>
       </div>
     </div>
-  )
+  );
 }

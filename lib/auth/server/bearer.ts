@@ -1,6 +1,6 @@
 import "server-only"
 import { requestToResourceInput } from "better-auth/oauth2"
-import { createServiceError } from "@/services/helper"
+import { rawCreateServiceError } from "@/models/index"
 
 export const accessTokenAlgorithms = ["RS256", "ES256", "EdDSA"]
 
@@ -15,13 +15,13 @@ export function requireServerBearerInput(
       request.headers.has(header)
     )
   )
-    throw createServiceError(browserError, 403)
+    throw rawCreateServiceError(browserError, 403)
   const input = requestToResourceInput(request)
   if (
     !input.authorizationHeader ||
     !/^Bearer [^\s]+$/i.test(input.authorizationHeader)
   )
-    throw createServiceError("unauthorized", 401)
+    throw rawCreateServiceError("unauthorized", 401)
   input.authorizationHeader = "Bearer " + input.authorizationHeader.slice(7)
   return input
 }

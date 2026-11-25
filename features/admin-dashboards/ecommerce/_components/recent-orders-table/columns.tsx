@@ -1,11 +1,11 @@
-import type { ColumnDef } from "@gorth-io/primitive/cores/tanstack/table"
-import { Subscribe } from "@gorth-io/primitive/cores/tanstack/table"
-import { format, parseISO } from "date-fns"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
+import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
+import { Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
+import { format, parseISO } from "date-fns";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,13 +13,13 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-import type { DataTableFeatures } from "@/utils/data-table-features"
+} from "@gorth-com/primitive/custom/dropdown";
+import type { DataTableFeatures } from "@/utils/renderer";
 
-import type { OrderRow } from "./schema"
+import type { OrderRow } from "./schema";
 
 function formatOrderDate(date: string) {
-  return format(parseISO(date), "h:mm a, d MMM yyyy")
+  return format(parseISO(date), "h:mm a, d MMM yyyy");
 }
 
 function PaymentBadge({ status }: { status: OrderRow["payment"] }) {
@@ -32,7 +32,7 @@ function PaymentBadge({ status }: { status: OrderRow["payment"] }) {
         <span className="size-1.5 rounded-full bg-current" />
         Paid
       </Badge>
-    )
+    );
   }
 
   if (status === "Refunded") {
@@ -41,7 +41,7 @@ function PaymentBadge({ status }: { status: OrderRow["payment"] }) {
         <span className="size-1.5 rounded-full bg-current" />
         Refunded
       </Badge>
-    )
+    );
   }
 
   return (
@@ -52,7 +52,7 @@ function PaymentBadge({ status }: { status: OrderRow["payment"] }) {
       <span className="size-1.5 rounded-full bg-current" />
       Pending
     </Badge>
-  )
+  );
 }
 
 function FulfillmentBadge({ status }: { status: OrderRow["fulfillment"] }) {
@@ -65,7 +65,7 @@ function FulfillmentBadge({ status }: { status: OrderRow["fulfillment"] }) {
         <span className="size-1.5 rounded-full bg-current" />
         Fulfilled
       </Badge>
-    )
+    );
   }
 
   if (status === "Returned") {
@@ -74,7 +74,7 @@ function FulfillmentBadge({ status }: { status: OrderRow["fulfillment"] }) {
         <span className="size-1.5 rounded-full bg-current" />
         Returned
       </Badge>
-    )
+    );
   }
 
   return (
@@ -82,7 +82,7 @@ function FulfillmentBadge({ status }: { status: OrderRow["fulfillment"] }) {
       <span className="size-1.5 rounded-full bg-current" />
       Unfulfilled
     </Badge>
-  )
+  );
 }
 
 export const recentOrdersColumns: ColumnDef<DataTableFeatures, OrderRow>[] = [
@@ -159,25 +159,25 @@ export const recentOrdersColumns: ColumnDef<DataTableFeatures, OrderRow>[] = [
           row.original.payment === "Refunded" ||
           row.original.fulfillment === "Unfulfilled" ||
           row.original.fulfillment === "Returned"
-        )
+        );
       }
 
       if (value === "Unfulfilled") {
-        return row.original.fulfillment === "Unfulfilled"
+        return row.original.fulfillment === "Unfulfilled";
       }
 
       if (value === "Unpaid") {
-        return row.original.payment === "Pending"
+        return row.original.payment === "Pending";
       }
 
       if (value === "Returns") {
         return (
           row.original.payment === "Refunded" ||
           row.original.fulfillment === "Returned"
-        )
+        );
       }
 
-      return true
+      return true;
     },
   },
   {
@@ -227,4 +227,4 @@ export const recentOrdersColumns: ColumnDef<DataTableFeatures, OrderRow>[] = [
     enableHiding: false,
     enableSorting: false,
   },
-]
+];

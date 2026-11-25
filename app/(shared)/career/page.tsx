@@ -1,15 +1,15 @@
-import Link from "next/link"
-import type { Metadata } from "next"
-import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
-export const metadata: Metadata = { title: "Careers" }
+export const metadata: Metadata = { title: "Careers" };
 
 export default function CareersPage() {
   return (
@@ -42,5 +42,5 @@ export default function CareersPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,9 +1,11 @@
+import { vi } from "vitest"
+vi.mock("server-only", () => ({}))
 import { expect, it } from "vitest"
 import {
   generateOAuthClientId,
   generateOAuthClientSecret,
   withRequestedOAuthClientId,
-} from "@/utils/oauth-client-credentials"
+} from "@/lib/auth/server/client-credentials"
 
 it("generates 32-character alphanumeric secrets using cryptographic randomness", () => {
   const values = Array.from({ length: 100 }, generateOAuthClientSecret)

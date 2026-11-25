@@ -1,35 +1,35 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { BellRing, Save } from "@gorth-io/primitive/cores/lucide"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { useState } from "react";
+import { BellRing, Save } from "@gorth-com/primitive/cores/lucide";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+} from "@gorth-com/primitive/default/card";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   NativeSelect,
   NativeSelectOption,
-} from "@gorth-io/primitive/default/native-select"
+} from "@gorth-com/primitive/default/native-select";
 
 const notificationRows = [
   "New products and offers",
   "Account activity",
   "Sign-in from a new browser",
   "New device linked",
-]
+];
 
 export function NotificationSettingsPage() {
-  const [changed, setChanged] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const [changed, setChanged] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   function markChanged() {
-    setChanged(true)
-    setSaved(false)
+    setChanged(true);
+    setSaved(false);
   }
 
   return (
@@ -97,8 +97,8 @@ export function NotificationSettingsPage() {
           <Button
             disabled={!changed}
             onClick={() => {
-              setChanged(false)
-              setSaved(true)
+              setChanged(false);
+              setSaved(true);
             }}
           >
             <Save className="size-4" />
@@ -107,8 +107,8 @@ export function NotificationSettingsPage() {
           <Button
             disabled={!changed}
             onClick={() => {
-              setChanged(false)
-              setSaved(false)
+              setChanged(false);
+              setSaved(false);
             }}
             variant="secondary"
           >
@@ -117,5 +117,5 @@ export function NotificationSettingsPage() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

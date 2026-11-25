@@ -10,16 +10,14 @@ const mocks = vi.hoisted(() => ({
   values: [] as unknown[],
 }))
 vi.mock("server-only", () => ({}))
-vi.mock("@/services/helper", async (original) => ({
-  ...(await original<object>()),
-  checkSsoApplicationExists: async () => mocks.current,
-}))
 vi.mock("@/database", () => ({
   database: {
-    select: () => ({
+    select: (selection: Record<string, unknown>) => ({
       from: () => ({
         where: () => {
-          const rows = mocks.select.shift()
+          const rows = selection && "clientId" in selection && "name" in selection
+            ? [mocks.current]
+            : mocks.select.shift()
           return {
             limit: async () => rows,
             then: (resolve: (v: unknown) => void) => resolve(rows),
@@ -41,15 +39,15 @@ vi.mock("@/database", () => ({
   },
 }))
 vi.mock("@/lib/auth/server", () => ({
-  getAuth: async () => ({
+  authServer: {
     api: {
       adminCreateOAuthClient: mocks.create,
       rotateClientSecret: mocks.rotate,
       deleteOAuthClient: mocks.remove,
     },
-  }),
+  },
 }))
-import { rotateSsoApplicationCredential } from "@/services/oauth-credential"
+import { rawRotateSsoApplicationCredentialManagement } from "@/models/oauth-client"
 beforeEach(() => {
   mocks.current = {
     id: "draft",
@@ -84,7 +82,7 @@ beforeEach(() => {
 })
 it("registers a machine draft through the native provider and copies its registered resources", async () => {
   expect(
-    await rotateSsoApplicationCredential("draft", new Headers())
+    await rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   ).toMatchObject({
     id: "native-record",
     clientId: "native-id",
@@ -106,7 +104,7 @@ it("registers a machine draft through the native provider and copies its registe
 })
 it("rotates an existing credential natively without changing its client ID or registration", async () => {
   mocks.select = [[{ present: true }]]
-  const result = await rotateSsoApplicationCredential("draft", new Headers())
+  const result = await rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   expect(result.clientId).toBe("existing-id")
   expect(mocks.rotate).toHaveBeenCalledOnce()
   expect(mocks.create).not.toHaveBeenCalled()
@@ -126,7 +124,7 @@ it("creates a native Basic replacement without rotating or deleting the old Post
   mocks.current.backchannelLogoutUri =
     "https://app.test/auth/backchannel-logout"
   mocks.select[0] = [{ present: true }]
-  const result = await rotateSsoApplicationCredential("draft", new Headers())
+  const result = await rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   expect(result.clientId).toBe("native-id")
   expect(mocks.create).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -150,7 +148,7 @@ it("provisions an explicitly marked per-service draft while preserving its own s
   mocks.current.metadata = { registryDraft: true, purpose: "payment-backend" }
   mocks.current.scopes = ["commerce:payment:sync"]
   mocks.current.clientCredentialsScopes = ["commerce:payment:sync"]
-  await rotateSsoApplicationCredential("draft", new Headers())
+  await rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   expect(mocks.create).toHaveBeenCalledWith(
     expect.objectContaining({
       body: expect.objectContaining({
@@ -162,14 +160,14 @@ it("provisions an explicitly marked per-service draft while preserving its own s
 it("serializes provisioning attempts and refuses to return another request's credential", async () => {
   mocks.updates = [[]]
   await expect(
-    rotateSsoApplicationCredential("draft", new Headers())
+    rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   ).rejects.toThrow("credential_provisioning_in_progress")
   expect(mocks.create).not.toHaveBeenCalled()
 })
 it("removes a new registration whose setup failed and never returns its secret", async () => {
   mocks.updates = [[{ id: "draft" }], []]
   await expect(
-    rotateSsoApplicationCredential("draft", new Headers())
+    rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   ).rejects.toThrow("credential_provisioning_failed")
   expect(mocks.remove).toHaveBeenCalledWith(
     expect.objectContaining({ body: { client_id: "native-id" } })
@@ -178,12 +176,12 @@ it("removes a new registration whose setup failed and never returns its secret",
 it("rejects public/unmanaged clients and cannot re-register a working client without a secret", async () => {
   mocks.current.public = true
   await expect(
-    rotateSsoApplicationCredential("draft", new Headers())
+    rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   ).rejects.toThrow("managed_confidential_client_required")
   mocks.current.public = false
   mocks.current.disabled = false
   await expect(
-    rotateSsoApplicationCredential("draft", new Headers())
+    rawRotateSsoApplicationCredentialManagement("draft", new Headers())
   ).rejects.toThrow("disable_unprovisioned_client_first")
   expect(mocks.create).not.toHaveBeenCalled()
 })

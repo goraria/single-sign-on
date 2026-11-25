@@ -1,62 +1,51 @@
-"use client"
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { MoreHorizontal } from "@gorth-io/primitive/cores/lucide"
+import { useCallback, useMemo, useState } from "react";
+import { useTable } from "@/hooks/use-table";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-io/primitive/custom/data-table"
-import type { DataTableProps } from "@gorth-io/primitive/utils/interface"
-import type {
-  PaginationState,
-  SortingState,
-} from "@gorth-io/primitive/cores/tanstack/table"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+} from "@gorth-com/primitive/custom/data-table";
+import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
+import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
-  type SsoApplication,
   useDeleteSsoApplicationMutation,
   useSsoApplicationsQuery,
-} from "@/services/client/admin"
-import { formatDate } from "@/utils/client/formatter"
-import { applicationStates, renderApplicationStatus } from "@/utils/renderer"
-import { oauthAdminPaths } from "@/utils/constant"
-import { OAuthClientDetails } from "@/components/admin/oauth-details"
-import { TableLoading } from "@/features/shared/loading"
+} from "@/queries/admin";
+import type { SsoApplication } from "@/utils/interface";
+import { formatDate } from "@/utils/formatter";
+import { applicationStates, renderApplicationStatus } from "@/utils/renderer";
+import { oauthAdminPaths } from "@/utils/constant";
+import { OAuthClientDetails } from "@/components/admin/oauth-details";
+import { TableLoading } from "@/features/shared/loading";
 
 export function Applications() {
-  const router = useRouter()
+  const router = useRouter();
   const [selectedApplication, setSelectedApplication] =
-    useState<SsoApplication | null>(null)
+    useState<SsoApplication | null>(null);
   const createApplication = useCallback(() => {
-    router.push(`${oauthAdminPaths.client}/create`)
-  }, [router])
-  const downloadApplications = useCallback(() => undefined, [])
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  })
+    router.push(`${oauthAdminPaths.client}/create`);
+  }, [router]);
+  const downloadApplications = useCallback(() => undefined, []);
+  const { pagination, setPagination, searchInput, setSearchInput, search } =
+    useTable();
   const [sorting, setSorting] = useState<SortingState>([
     { id: "updatedAt", desc: true },
-  ])
-  const [searchInput, setSearchInput] = useState("")
-  const [search, setSearch] = useState("")
-  const [status, setStatus] = useState<(string | number | boolean)[]>([])
+  ]);
+  const [status, setStatus] = useState<(string | number | boolean)[]>([]);
 
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setSearch(searchInput.trim()), 300)
-    return () => window.clearTimeout(timeout)
-  }, [searchInput])
-
-  const activeSort = sorting[0]
+  const activeSort = sorting[0];
   const applicationsQuery = useSsoApplicationsQuery({
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
@@ -66,29 +55,29 @@ export function Applications() {
     sortBy: activeSort?.id as
       "name" | "clientId" | "homepageUrl" | "state" | "updatedAt" | undefined,
     sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
-  })
-  const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation()
-  const applications = applicationsQuery.data?.items ?? []
-  const error = applicationsQuery.error ?? deleteResult.error
+  });
+  const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation();
+  const applications = applicationsQuery.data?.items ?? [];
+  const error = applicationsQuery.error ?? deleteResult.error;
 
   const remove = useCallback(
     async (application: SsoApplication) => {
       if (
         !window.confirm(
-          `Delete ${application.name}? Existing grants will be revoked.`
+          `Delete ${application.name}? Existing grants will be revoked.`,
         )
       ) {
-        return
+        return;
       }
 
       try {
-        await deleteApplication(application.id).unwrap()
+        await deleteApplication(application.id).unwrap();
       } catch {
         // Caller exposes the normalized error through the mutation result.
       }
     },
-    [deleteApplication]
-  )
+    [deleteApplication],
+  );
 
   const columns = useMemo<DataTableProps<SsoApplication>["columns"]>(
     () => [
@@ -195,7 +184,7 @@ export function Applications() {
               <DropdownMenuItem
                 onClick={() =>
                   router.push(
-                    `${oauthAdminPaths.client}/edit/${row.original.id}`
+                    `${oauthAdminPaths.client}/edit/${row.original.id}`,
                   )
                 }
               >
@@ -215,8 +204,8 @@ export function Applications() {
         size: 50, // 64
       },
     ],
-    [remove, router]
-  )
+    [remove, router],
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6">
@@ -261,5 +250,5 @@ export function Applications() {
         onClose={() => setSelectedApplication(null)}
       />
     </div>
-  )
+  );
 }

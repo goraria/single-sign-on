@@ -1,16 +1,9 @@
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { cn } from "@gorth-io/primitive/cores/cn"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { cn } from "@gorth-com/primitive/cores/cn";
 
-import type { PatientRecord } from "./data"
-import { usePatientWaveformSeries } from "./use-patient-vital-series"
-import { VitalWaveform } from "./vital-waveform"
-
-interface PatientCardProps {
-  active: boolean
-  acknowledged: boolean
-  onSelect: (id: string) => void
-  patient: PatientRecord
-}
+import { usePatientWaveformSeries } from "./use-patient-vital-series";
+import { VitalWaveform } from "./vital-waveform";
+import type { PatientCardProps } from "@/utils/interface";
 
 export function PatientCard({
   active,
@@ -18,12 +11,12 @@ export function PatientCard({
   onSelect,
   patient,
 }: PatientCardProps) {
-  const hasActiveAlarm = patient.status === "alarm" && !acknowledged
+  const hasActiveAlarm = patient.status === "alarm" && !acknowledged;
   const waveformSeries = usePatientWaveformSeries({
     compact: true,
     kind: "ecg",
     patient,
-  })
+  });
 
   return (
     <button
@@ -32,7 +25,7 @@ export function PatientCard({
       className={cn(
         "flex min-h-36 min-w-0 flex-col bg-card p-2 text-left text-card-foreground",
         "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active && "ring-2 ring-primary ring-inset"
+        active && "ring-2 ring-primary ring-inset",
       )}
       onClick={() => onSelect(patient.id)}
       type="button"
@@ -41,7 +34,7 @@ export function PatientCard({
         <div className="truncate font-medium text-sm">
           <span
             className={cn(
-              hasActiveAlarm && "text-amber-500 dark:text-amber-400"
+              hasActiveAlarm && "text-amber-500 dark:text-amber-400",
             )}
           >
             {patient.bed}
@@ -73,7 +66,7 @@ export function PatientCard({
           <dd
             className={cn(
               "text-right font-medium text-3xl text-lime-500 leading-none dark:text-lime-400",
-              hasActiveAlarm && "text-amber-500 dark:text-amber-400"
+              hasActiveAlarm && "text-amber-500 dark:text-amber-400",
             )}
           >
             {patient.heartRate}
@@ -87,5 +80,5 @@ export function PatientCard({
         </div>
       </dl>
     </button>
-  )
+  );
 }

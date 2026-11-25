@@ -1,22 +1,29 @@
 import { HTTPException } from "hono/http-exception"
-import { isLoopbackUrl } from "@/utils/url"
-import { oauthManagementReference } from "@/utils/oauth"
-import { getOAuthMetadata } from "@/utils/oauth"
-
+import { isLoopbackUrl } from "@/utils/formatter"
+import {
+  oauthManagementReference,
+  getOAuthMetadata,
+} from "@/utils/oauth"
+import type { DirectoryClient, DirectoryResource } from "@/utils/interface"
 export type DirectoryEnvironment = "local" | "production"
-export interface DirectoryClient {
-  clientId: string
-  uri: string | null
-  disabled: boolean | null
-  referenceId: string | null
-  scopes: string[] | null
-  metadata: unknown
+
+/** Only centrally managed registry data can establish an application's namespace. */
+export function resolveCommerceClientApplication(
+  client: Pick<DirectoryClient, "metadata" | "scopes" | "referenceId">
+) {
+  if (client.referenceId !== oauthManagementReference) return null
+  const metadata = getOAuthMetadata(client.metadata)
+  const candidates = (["marketplace", "restaurant"] as const).filter((app) =>
+    client.scopes?.some(
+      (scope) => scope === `${app}:read` || scope === `${app}:write`
+    )
+  )
+  const explicit = metadata.commerceApplication ?? metadata.application
+  if (explicit !== undefined && explicit !== null)
+    return candidates.find((app) => app === explicit) ?? null
+  return candidates.length === 1 ? candidates[0]! : null
 }
-export interface DirectoryResource {
-  identifier: string
-  disabled: boolean
-  metadata: unknown
-}
+
 const serviceKeys: Record<string, string> = {
   "shared-notification-center": "notify",
   "shared-resource-interaction": "resource",

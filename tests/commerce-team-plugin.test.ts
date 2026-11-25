@@ -9,13 +9,13 @@ vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso-plugin.test",
 }))
 vi.mock("@/services/commerce-access", () => ({
-  getCommerceRegistration: vi.fn(),
-  updateCommerceTeamRole: update,
+  rawGetCommerceRegistration: vi.fn(),
+  rawUpdateCommerceTeamRole: update,
 }))
-vi.mock("@/services/helper", async () => {
+vi.mock("@/models/index", async () => {
   const { HTTPException } = await import("hono/http-exception")
   return {
-    createServiceError: (message: string, status: HTTPException["status"]) =>
+    rawCreateServiceError: (message: string, status: HTTPException["status"]) =>
       new HTTPException(status, { message }),
   }
 })

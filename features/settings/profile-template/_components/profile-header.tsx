@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "next/link";
 import {
   BadgeCheck,
   Ellipsis,
@@ -6,11 +6,11 @@ import {
   Mail,
   Pencil,
   UserRoundX,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { NavProfile } from "@gorth-io/primitive/dashboard/nav-user"
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { NavProfile } from "@gorth-com/primitive/dashboard/nav-user";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,15 +18,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
+import type { ProfileComponentProps } from "@/utils/interface";
 
-import type { ProfileRecord } from "./profile-data"
-
-interface ProfileHeaderProps {
-  profile: ProfileRecord
-}
-
-export function ProfileHeader({ profile }: ProfileHeaderProps) {
+export function ProfileHeader({ profile }: ProfileComponentProps) {
   return (
     <div className="flex flex-col items-start gap-6 px-4 text-left lg:flex-row lg:items-end lg:justify-between">
       <div className="flex min-w-0 flex-col items-start gap-6 md:flex-row md:items-end">
@@ -123,5 +118,5 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
         </DropdownMenu>
       </div>
     </div>
-  )
+  );
 }

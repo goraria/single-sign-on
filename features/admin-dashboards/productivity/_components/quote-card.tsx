@@ -1,4 +1,4 @@
-import { Quote } from "@gorth-io/primitive/cores/lucide"
+import { Quote } from "@gorth-com/primitive/cores/lucide";
 
 export function QuoteCard() {
   return (
@@ -17,5 +17,5 @@ export function QuoteCard() {
         </div>
       </div>
     </section>
-  )
+  );
 }

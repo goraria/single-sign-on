@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { Ellipsis } from "@gorth-io/primitive/cores/lucide"
+import { Ellipsis } from "@gorth-com/primitive/cores/lucide";
 import {
   Bar,
   BarChart,
   type BarShapeProps,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
 import {
   Card,
@@ -15,13 +15,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const realtimeData = [
   { minute: 1, visitors: 0 },
@@ -54,30 +54,30 @@ const realtimeData = [
   { minute: 28, visitors: 20 },
   { minute: 29, visitors: 0 },
   { minute: 30, visitors: 4 },
-]
+];
 
 const chartConfig = {
   visitors: {
     color: "var(--chart-3)",
     label: "Visitors",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 function RealtimeBarShape(props: BarShapeProps) {
-  const { height, payload, width, x, y } = props
-  const barPayload = payload as (typeof realtimeData)[number] | undefined
-  const barHeightValue = Number(height)
-  const barWidthValue = Number(width)
-  const xValue = Number(x)
-  const yValue = Number(y)
-  const visitors = barPayload?.visitors ?? 0
-  const fill = "var(--color-visitors)"
-  const fillOpacity = visitors >= 18 ? 0.95 : 0.4
-  const baselineFill = visitors === 0 ? "var(--destructive)" : fill
-  const baselineOpacity = visitors === 0 ? 1 : fillOpacity
-  const baselineY = yValue + barHeightValue - 2
-  const barGap = 4
-  const barHeight = Math.max(0, barHeightValue - barGap)
+  const { height, payload, width, x, y } = props;
+  const barPayload = payload as (typeof realtimeData)[number] | undefined;
+  const barHeightValue = Number(height);
+  const barWidthValue = Number(width);
+  const xValue = Number(x);
+  const yValue = Number(y);
+  const visitors = barPayload?.visitors ?? 0;
+  const fill = "var(--color-visitors)";
+  const fillOpacity = visitors >= 18 ? 0.95 : 0.4;
+  const baselineFill = visitors === 0 ? "var(--destructive)" : fill;
+  const baselineOpacity = visitors === 0 ? 1 : fillOpacity;
+  const baselineY = yValue + barHeightValue - 2;
+  const barGap = 4;
+  const barHeight = Math.max(0, barHeightValue - barGap);
 
   return (
     <g>
@@ -102,7 +102,7 @@ function RealtimeBarShape(props: BarShapeProps) {
         />
       ) : null}
     </g>
-  )
+  );
 }
 
 export function RealtimeVisitors() {
@@ -190,5 +190,5 @@ export function RealtimeVisitors() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

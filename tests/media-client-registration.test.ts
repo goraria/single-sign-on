@@ -19,8 +19,23 @@ vi.mock("@/database", () => ({
   },
 }))
 vi.mock("@/utils/environment", () => ({
+  appUrl: "https://sso.example",
   betterAuthUrl: "https://sso.example",
+  isDevelopment: false,
   isProduction: true,
+}))
+vi.mock("@/models/oauth-client", () => ({
+  rawGetOAuthClientOrigins: async () => [],
+}))
+vi.mock("@/lib/rate-limit/database-store", () => ({
+  DatabaseRateLimitStore: class {
+    init() {}
+    async increment() {
+      return { totalHits: 1, resetTime: new Date(Date.now() + 60_000) }
+    }
+    async decrement() {}
+    async resetKey() {}
+  },
 }))
 vi.mock("@/lib/auth/server/index", async () => {
   const authModule = await (() => ({
@@ -35,11 +50,11 @@ vi.mock("@/lib/auth/server/index", async () => {
       },
     },
   }))()
-  return { ...authModule, getAuth: async () => authModule.auth }
+  return { ...authModule, authServer: authModule.auth }
 })
-import { POST } from "@/app/(api)/admin/media-client/route"
+import { POST } from "@/app/(api)/internal/[[...route]]/route"
 function request(origin = "https://sso.example") {
-  return new Request("https://sso.example/admin/media-client", {
+  return new Request("https://sso.example/internal/admin/media-client", {
     method: "POST",
     headers: { origin, cookie: "master-session" },
   })

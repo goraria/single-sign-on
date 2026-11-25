@@ -1,16 +1,17 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
+import { getPageNumbers } from "@/utils/formatter";
 
 import {
   type ColumnFiltersState,
   type ColumnVisibilityState,
   type PaginationState,
   useTable,
-} from "@gorth-io/primitive/cores/tanstack/table"
-import { ChevronDownIcon, ListFilter } from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/tanstack/table";
+import { ChevronDownIcon, ListFilter } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -18,15 +19,15 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-import { Input } from "@gorth-io/primitive/default/input"
+} from "@gorth-com/primitive/custom/dropdown";
+import { Input } from "@gorth-com/primitive/default/input";
 import {
   Pagination,
   PaginationContent,
@@ -35,7 +36,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-io/primitive/default/pagination"
+} from "@gorth-com/primitive/default/pagination";
 import {
   Table,
   TableBody,
@@ -43,12 +44,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-import { dataTableFeatures } from "@/utils/data-table-features"
+} from "@gorth-com/primitive/default/table";
+import { dataTableFeatures } from "@/utils/renderer";
 
-import { opportunitiesColumns } from "./opportunities-table/columns"
-import opportunitiesData from "./opportunities-table/data.json"
-import { opportunitiesSchema } from "./opportunities-table/schema"
+import { opportunitiesColumns } from "./opportunities-table/columns";
+import opportunitiesData from "./opportunities-table/data.json";
+import { opportunitiesSchema } from "./opportunities-table/schema";
 
 const stageOptions = [
   "all",
@@ -56,33 +57,33 @@ const stageOptions = [
   "Discovery",
   "Negotiation",
   "Qualified",
-] as const
+] as const;
 const healthOptions = [
   "all",
   "On Track",
   "Needs Review",
   "At Risk",
   "On Hold",
-] as const
-const opportunities = opportunitiesSchema.parse(opportunitiesData)
+] as const;
+const opportunities = opportunitiesSchema.parse(opportunitiesData);
 
 function preventPaginationNavigation(
-  event: React.MouseEvent<HTMLAnchorElement>
+  event: React.MouseEvent<HTMLAnchorElement>,
 ) {
-  event.preventDefault()
+  event.preventDefault();
 }
 
 export function OpportunitiesSection() {
-  const [rowSelection, setRowSelection] = React.useState({})
+  const [rowSelection, setRowSelection] = React.useState({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
-  const [columnVisibility] = React.useState<ColumnVisibilityState>({})
-  const [globalFilter, setGlobalFilter] = React.useState("")
+    [],
+  );
+  const [columnVisibility] = React.useState<ColumnVisibilityState>({});
+  const [globalFilter, setGlobalFilter] = React.useState("");
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
-  })
+  });
 
   const table = useTable({
     features: dataTableFeatures,
@@ -102,27 +103,18 @@ export function OpportunitiesSection() {
     onGlobalFilterChange: setGlobalFilter,
     onPaginationChange: setPagination,
     globalFilterFn: "includesString",
-  })
-  const searchQuery = table.state.globalFilter ?? ""
+  });
+  const searchQuery = table.state.globalFilter ?? "";
   const stageFilter =
-    (table.getColumn("stage")?.getFilterValue() as string | undefined) ?? "all"
+    (table.getColumn("stage")?.getFilterValue() as string | undefined) ?? "all";
   const healthFilter =
-    (table.getColumn("health")?.getFilterValue() as string | undefined) ?? "all"
-  const currentPage = table.state.pagination.pageIndex + 1
-  const pageCount = table.getPageCount()
-  const filteredOpportunityCount = table.getFilteredRowModel().rows.length
-  const visibleOpportunityCount = table.getRowModel().rows.length
-  const pageNumbers = React.useMemo(() => {
-    if (pageCount <= 3) {
-      return Array.from({ length: pageCount }, (_, index) => index + 1)
-    }
-
-    if (currentPage <= 2) return [1, 2, 3]
-    if (currentPage >= pageCount - 1)
-      return [pageCount - 2, pageCount - 1, pageCount]
-
-    return [currentPage - 1, currentPage, currentPage + 1]
-  }, [currentPage, pageCount])
+    (table.getColumn("health")?.getFilterValue() as string | undefined) ??
+    "all";
+  const currentPage = table.state.pagination.pageIndex + 1;
+  const pageCount = table.getPageCount();
+  const filteredOpportunityCount = table.getFilteredRowModel().rows.length;
+  const visibleOpportunityCount = table.getRowModel().rows.length;
+  const pageNumbers = getPageNumbers(currentPage, pageCount);
 
   return (
     <section>
@@ -140,8 +132,8 @@ export function OpportunitiesSection() {
                 placeholder="Search deals..."
                 value={searchQuery}
                 onChange={(event) => {
-                  table.setGlobalFilter(event.target.value || undefined)
-                  table.setPageIndex(0)
+                  table.setGlobalFilter(event.target.value || undefined);
+                  table.setPageIndex(0);
                 }}
               />
               <DropdownMenu>
@@ -158,8 +150,8 @@ export function OpportunitiesSection() {
                     onValueChange={(value) => {
                       table
                         .getColumn("stage")
-                        ?.setFilterValue(value === "all" ? undefined : value)
-                      table.setPageIndex(0)
+                        ?.setFilterValue(value === "all" ? undefined : value);
+                      table.setPageIndex(0);
                     }}
                   >
                     {stageOptions.map((option) => (
@@ -184,8 +176,8 @@ export function OpportunitiesSection() {
                     onValueChange={(value) => {
                       table
                         .getColumn("health")
-                        ?.setFilterValue(value === "all" ? undefined : value)
-                      table.setPageIndex(0)
+                        ?.setFilterValue(value === "all" ? undefined : value);
+                      table.setPageIndex(0);
                     }}
                   >
                     {healthOptions.map((option) => (
@@ -261,8 +253,8 @@ export function OpportunitiesSection() {
                         : undefined
                     }
                     onClick={(event) => {
-                      preventPaginationNavigation(event)
-                      table.previousPage()
+                      preventPaginationNavigation(event);
+                      table.previousPage();
                     }}
                   />
                 </PaginationItem>
@@ -279,8 +271,8 @@ export function OpportunitiesSection() {
                         table.state.pagination.pageIndex === pageNumber - 1
                       }
                       onClick={(event) => {
-                        preventPaginationNavigation(event)
-                        table.setPageIndex(pageNumber - 1)
+                        preventPaginationNavigation(event);
+                        table.setPageIndex(pageNumber - 1);
                       }}
                     >
                       {pageNumber}
@@ -301,8 +293,8 @@ export function OpportunitiesSection() {
                         : undefined
                     }
                     onClick={(event) => {
-                      preventPaginationNavigation(event)
-                      table.nextPage()
+                      preventPaginationNavigation(event);
+                      table.nextPage();
                     }}
                   />
                 </PaginationItem>
@@ -312,5 +304,5 @@ export function OpportunitiesSection() {
         </CardContent>
       </Card>
     </section>
-  )
+  );
 }

@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { type FormEvent, useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@gorth-io/primitive/custom/button"
+import { type FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { StatusInput as Input } from "@gorth-io/primitive/custom/input-status"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@gorth-com/primitive/default/card";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Select,
   SelectGroup,
@@ -19,27 +19,27 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { LoadingScreen } from "@/features/shared/loading"
+} from "@gorth-com/primitive/custom/select";
+import { LoadingScreen } from "@/features/shared/loading";
 import {
   useOAuthScopeRegistryQuery,
-  type OAuthResource,
   useOAuthResourceQuery,
   useCreateOAuthResourceMutation,
   useUpdateOAuthResourceMutation,
-} from "@/services/client/admin"
-import { oauthAdminPaths } from "@/utils/constant"
+} from "@/queries/admin";
+
+import { oauthAdminPaths } from "@/utils/constant";
+import { oauthSigningAlgorithms } from "@/utils/oauth";
 import {
-  oauthSigningAlgorithms,
   toOAuthResourceFormState,
   toOAuthResourcePayload,
-  type OAuthResourceFormState,
-} from "@/utils/client/oauth-resource"
-import { TextField, MultiSelectField } from "@/components/admin/oauth-fields"
+} from "@/utils/formatter";
+import { TextField, MultiSelectField } from "@/components/admin/oauth-fields";
+import type { OAuthResource, OAuthResourceFormState } from "@/utils/interface";
 
 export function OAuthResourceEditor({ id }: { id: string }) {
-  const resourceQuery = useOAuthResourceQuery(id)
-  if (resourceQuery.isLoading) return <LoadingScreen />
+  const resourceQuery = useOAuthResourceQuery(id);
+  if (resourceQuery.isLoading) return <LoadingScreen />;
   if (resourceQuery.error || !resourceQuery.data)
     return (
       <div
@@ -48,42 +48,42 @@ export function OAuthResourceEditor({ id }: { id: string }) {
       >
         {resourceQuery.error?.message ?? "Resource not found"}
       </div>
-    )
+    );
   return (
     <OAuthResourceForm
       key={resourceQuery.data.id}
       resource={resourceQuery.data}
     />
-  )
+  );
 }
 
 export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
-  const registry = useOAuthScopeRegistryQuery()
-  const scopeOptions = registry.data?.active.scopes ?? []
-  const router = useRouter()
-  const [form, setForm] = useState(() => toOAuthResourceFormState(resource))
-  const [createResource, createResult] = useCreateOAuthResourceMutation()
-  const [updateResource, updateResult] = useUpdateOAuthResourceMutation()
-  const saving = createResult.isLoading || updateResult.isLoading
-  const error = createResult.error ?? updateResult.error
+  const registry = useOAuthScopeRegistryQuery();
+  const scopeOptions = registry.data?.active.scopes ?? [];
+  const router = useRouter();
+  const [form, setForm] = useState(() => toOAuthResourceFormState(resource));
+  const [createResource, createResult] = useCreateOAuthResourceMutation();
+  const [updateResource, updateResult] = useUpdateOAuthResourceMutation();
+  const saving = createResult.isLoading || updateResult.isLoading;
+  const error = createResult.error ?? updateResult.error;
 
   function update<Key extends keyof OAuthResourceFormState>(
     key: Key,
-    value: OAuthResourceFormState[Key]
+    value: OAuthResourceFormState[Key],
   ) {
-    setForm((current) => ({ ...current, [key]: value }))
+    setForm((current) => ({ ...current, [key]: value }));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (saving) return
+    event.preventDefault();
+    if (saving) return;
     try {
-      const payload = toOAuthResourcePayload(form)
+      const payload = toOAuthResourcePayload(form);
       const saved = resource
         ? await updateResource({ id: resource.id, payload }).unwrap()
-        : await createResource(payload).unwrap()
-      router.replace(`${oauthAdminPaths.resource}/edit/${saved.id}`)
-      router.refresh()
+        : await createResource(payload).unwrap();
+      router.replace(`${oauthAdminPaths.resource}/edit/${saved.id}`);
+      router.refresh();
     } catch {
       // Caller exposes the normalized error through the mutation result.
     }
@@ -202,8 +202,8 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   update(
                     "signingAlgorithm",
                     oauthSigningAlgorithms.find(
-                      (algorithm) => algorithm === value
-                    ) ?? ""
+                      (algorithm) => algorithm === value,
+                    ) ?? "",
                   )
                 }
               >
@@ -287,5 +287,5 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
         </Card>
       </div>
     </form>
-  )
+  );
 }

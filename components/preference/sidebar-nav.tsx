@@ -1,9 +1,8 @@
-"use client"
+"use client";
 
-import type { ComponentType, SVGProps } from "react"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { cn } from "@gorth-io/primitive/cores/cn"
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@gorth-com/primitive/cores/cn";
 import {
   Select,
   SelectGroup,
@@ -11,18 +10,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
-import { ScrollArea } from "@gorth-io/primitive/default/scroll-area"
-
-export interface PreferenceNavItem {
-  title: string
-  href: string
-  icon: ComponentType<SVGProps<SVGSVGElement>>
-}
+} from "@gorth-com/primitive/custom/select";
+import { ScrollArea } from "@gorth-com/primitive/default/scroll-area";
+import type { PreferenceNavItem } from "@/utils/interface";
 
 export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
-  const pathname = usePathname()
-  const router = useRouter()
+  const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <>
@@ -30,7 +24,7 @@ export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
         <Select
           value={pathname}
           onValueChange={(value) => {
-            if (value) router.push(value)
+            if (value) router.push(value);
           }}
         >
           <SelectTrigger className="h-12 sm:w-48">
@@ -61,7 +55,7 @@ export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
                 "hover:bg-accent flex h-9 items-center justify-start rounded-md px-4 py-2 text-sm font-medium transition-colors",
                 pathname === item.href
                   ? "bg-muted hover:bg-accent"
-                  : "hover:underline"
+                  : "hover:underline",
               )}
             >
               <item.icon className="me-2 size-4" />
@@ -71,5 +65,5 @@ export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
         </nav>
       </ScrollArea>
     </>
-  )
+  );
 }

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { allowLocalAppRedirect } from "@/utils/url"
+import { allowLocalAppRedirect } from "@/utils/formatter"
 
 it("permits HTTP loopback transports without app, path or port conventions", () => {
   for (const host of ["localhost", "127.0.0.1", "127.12.34.56", "[::1]"]) {

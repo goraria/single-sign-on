@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { Calendar1, Plus } from "@gorth-io/primitive/cores/lucide"
+import { Calendar1, Plus } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   Select,
   SelectContent,
@@ -14,20 +14,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 
 type Task = {
-  title: string
-  tag: string
-  time: string
-  checked: boolean
-}
+  title: string;
+  tag: string;
+  time: string;
+  checked: boolean;
+};
 
 const taskRangeItems = [
   { value: "today", label: "Today" },
   { value: "tomorrow", label: "Tomorrow" },
   { value: "this-week", label: "This Week" },
-] as const
+] as const;
 
 const tasks: Task[] = [
   {
@@ -60,10 +60,10 @@ const tasks: Task[] = [
     time: "6:00 PM",
     checked: false,
   },
-]
+];
 
 export function TasksSection() {
-  const [items, setItems] = React.useState(tasks)
+  const [items, setItems] = React.useState(tasks);
 
   return (
     <section className="flex flex-col gap-2">
@@ -103,9 +103,9 @@ export function TasksSection() {
                     current.map((item) =>
                       item.title === task.title
                         ? { ...item, checked: checked === true }
-                        : item
-                    )
-                  )
+                        : item,
+                    ),
+                  );
                 }}
               />
               <div className="min-w-0 flex-1">
@@ -127,5 +127,5 @@ export function TasksSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -2,16 +2,16 @@ import {
   ArrowUpRight,
   TrendingDown,
   TrendingUp,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-io/primitive/custom/badge"
+import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardDescription,
   CardHeader,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
 export function KpiCards() {
   return (
@@ -136,5 +136,5 @@ export function KpiCards() {
         </Card>
       </div>
     </section>
-  )
+  );
 }

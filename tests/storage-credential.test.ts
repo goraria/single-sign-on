@@ -16,20 +16,23 @@ const state = vi.hoisted(() => ({
   })),
 }))
 vi.mock("server-only", () => ({}))
+vi.mock("@/database", () => ({ database: {} }))
 vi.mock("@/utils/environment", () => ({
+  appUrl: "https://sso.example",
   betterAuthUrl: "https://sso.example",
+  isDevelopment: false,
   isProduction: true,
 }))
-vi.mock("@/services/helper", async () => {
+vi.mock("@/models/index", async () => {
   const { HTTPException } = await import("hono/http-exception")
   return {
-    createServiceError: (message: string, status: 401 | 403 | 503) =>
+    rawCreateServiceError: (message: string, status: 401 | 403 | 503) =>
       new HTTPException(status, { message }),
   }
 })
 vi.mock("@/services/storage-credential", () => ({
-  authorizeStorageClient: state.policy,
-  getStorageCredential: state.config,
+  rawAuthorizeStorageClient: state.policy,
+  rawGetStorageCredential: state.config,
 }))
 import { POST } from "@/app/(api)/internal/storage/credential/route"
 import { requireMediaStorageClient } from "@/lib/auth/server/storage-access"

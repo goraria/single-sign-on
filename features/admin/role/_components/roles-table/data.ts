@@ -1,13 +1,4 @@
-export interface Role {
-  role: string
-  group: string
-  accessLevel: string
-  users: number
-  permissionSets: string[]
-  lastReview: string
-  owner: string
-  status: "Active" | "Needs review"
-}
+import type { Role } from "@/utils/interface"
 
 export const roles: Role[] = [
   {

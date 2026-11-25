@@ -1,26 +1,26 @@
-"use client"
+"use client";
 
-import { ArrowRight } from "@gorth-io/primitive/cores/lucide"
+import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   XAxis,
   YAxis,
-} from "@gorth-io/primitive/cores/recharts"
+} from "@gorth-com/primitive/cores/recharts";
 
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   type ChartConfig,
   ChartContainer,
-} from "@gorth-io/primitive/default/chart"
+} from "@gorth-com/primitive/default/chart";
 
 const performanceHighlights = [
   {
@@ -55,16 +55,16 @@ const performanceHighlights = [
     score: 73,
     avatars: ["RP", "EH"],
   },
-]
+];
 
 const chartConfig = {
   duration: {
     label: "Score",
     color: "var(--chart-3)",
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
-type PerformanceHighlight = (typeof performanceHighlights)[number]
+type PerformanceHighlight = (typeof performanceHighlights)[number];
 
 function PerformanceHighlightBar({
   height = 0,
@@ -73,24 +73,24 @@ function PerformanceHighlightBar({
   x = 0,
   y = 0,
 }: {
-  height?: number
-  payload?: PerformanceHighlight
-  width?: number
-  x?: number
-  y?: number
+  height?: number;
+  payload?: PerformanceHighlight;
+  width?: number;
+  x?: number;
+  y?: number;
 }) {
   if (!payload) {
-    return null
+    return null;
   }
 
-  const barHeight = Math.min(40, height)
-  const barY = y + (height - barHeight) / 2
-  const radius = barHeight / 2
-  const fillWidth = Math.max(width * (payload.score / 100), 86)
-  const avatarSize = 36
-  const avatarStart = x + 8
-  const avatarY = barY + (barHeight - avatarSize) / 2 - 1.5
-  const labelX = x + 8
+  const barHeight = Math.min(40, height);
+  const barY = y + (height - barHeight) / 2;
+  const radius = barHeight / 2;
+  const fillWidth = Math.max(width * (payload.score / 100), 86);
+  const avatarSize = 36;
+  const avatarStart = x + 8;
+  const avatarY = barY + (barHeight - avatarSize) / 2 - 1.5;
+  const labelX = x + 8;
 
   return (
     <g>
@@ -112,7 +112,7 @@ function PerformanceHighlightBar({
       />
 
       {payload.avatars.map((initials, index) => {
-        const avatarX = avatarStart + index * 24
+        const avatarX = avatarStart + index * 24;
 
         return (
           <foreignObject
@@ -124,7 +124,7 @@ function PerformanceHighlightBar({
           >
             <NavIdentity user={{ name: initials }} showName={false} />
           </foreignObject>
-        )
+        );
       })}
 
       <text
@@ -148,7 +148,7 @@ function PerformanceHighlightBar({
         {payload.score}%
       </text>
     </g>
-  )
+  );
 }
 
 export function PerformanceHighlights() {
@@ -198,5 +198,5 @@ export function PerformanceHighlights() {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
-import { Floating3DParticles } from "@gorth-io/primitive/background/floating"
+import type { ReactNode } from "react";
+import { Floating3DParticles } from "@gorth-com/primitive/background/floating";
 
 export default function AuthRouteLayout({ children }: { children: ReactNode }) {
   return (
@@ -12,5 +12,5 @@ export default function AuthRouteLayout({ children }: { children: ReactNode }) {
       </div>
       {children}
     </div>
-  )
+  );
 }

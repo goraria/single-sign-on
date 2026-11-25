@@ -1,20 +1,20 @@
 # SSO fullstack
 
-SSO now runs as one Next.js application, with Hono and Better Auth in the Node.js runtime. Start it from the repository root with `pnpm dev` (port 3000). There is no separate Vite/Hono server listening on port 8080.
+SSO now runs as one Next.js application, with Hono and Better Auth in the Node.js runtime. Start it from the repository root with `bun run dev` (port 3000). There is no separate Vite/Hono server listening on port 8080.
 
 ## Active source
 
-- `app/`: UI pages and thin Next route handlers. `app/api.ts` composes the Hono application; `app/(api)/[...path]/route.ts` dispatches its endpoints.
-- `routes/`, `controllers/`, `middlewares/`, `services/`: backend source copied from the previous server.
-- `services/client/`: frontend queries, mutations and browser-account operations, separated from backend services with overlapping names.
+- `app/`: UI pages and thin Next route handlers. `app/(api)/internal/[[...route]]/route.ts` mounts Hono for UI APIs. Dedicated entries under `auth` and `external` handle identity and service traffic.
+- `routes/`, `controllers/`, `middlewares/`, `services/`: Hono routes call `controller<Operation>` handlers, which delegate to `service<Operation>` functions.
+- `queries/`: browser queries and mutations expose `use<Operation>` hooks through Primitive's caller. Browser-account operations that explicitly control cancellation or navigation use direct calls.
 - `lib/auth/server/index.ts`: server-only Better Auth instance and its existing plugins.
 - `lib/auth/client/index.ts`: browser SDK, including multi-session and OAuth provider clients.
-- `lib/hono.ts`: reusable in-process Hono dispatcher. This does not send an HTTP request to the app itself.
+- `middlewares/http.ts`: shared Hono HTTP policy and error/method hooks. Dedicated Next handlers serve custom auth operations under `/auth` and Commerce integrations under `/external/commerce`. Existing Commerce URLs under `/auth/commerce` are rewritten to the new endpoints, including the registered notification resource URL.
 - `database/`: the existing schema, migration history, registry seeds and administrative utilities. No cloud schema changes or registry seeding were performed during this migration.
-- `utils/environment.ts`: the only application module reading environment variables. Client/server helper files are preserved in `utils/client/` and `utils/server/` to avoid filename collisions.
+- `utils/environment.ts`: the only application module reading environment variables. Shared helpers live directly in `utils/`: formatting and URL helpers in `formatter.ts`, OAuth UI/metadata helpers in `oauth.ts`, and table/rendering helpers in `renderer.tsx`. Server-only OAuth registration and credential helpers live in `lib/auth/server/`; DB-backed redirect policy lives in `services/redirect.ts`.
 - `pkg/`: untouched archived client/server source. Excluded from TypeScript, ESLint, Vitest and Tailwind source scanning.
 
-Native `/auth/*` requests go through Hono to `auth.handler(request)`. Server-rendered session reads call `auth.api.getSession()` directly. The account-list adapter calls the same local provider and never returns device-session bearer tokens to the UI. The existing `/admin/gateway/*` API URLs dispatch locally to the protected Hono admin routes, avoiding conflicts with `/admin/*` UI pages.
+Native `/auth/*` requests go through Hono to `auth.handler(request)`. Server-rendered session reads call `auth.api.getSession()` directly. The account-list adapter calls the same local provider and never returns device-session bearer tokens to the UI. Admin queries use `/internal/admin/*`, including `/internal/admin/oauth/client`, `/resource`, `/scope` and `/consent` under the same OAuth prefix. Next rewrites the published discovery, storage credential and avatar delivery URLs to their handlers under `/external`.
 
 ## Environment and rollout
 

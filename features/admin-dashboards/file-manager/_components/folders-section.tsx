@@ -1,6 +1,6 @@
-import { Clock, Folder, MoreVertical } from "@gorth-io/primitive/cores/lucide"
+import { Clock, Folder, MoreVertical } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -8,23 +8,22 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
+} from "@gorth-com/primitive/custom/dropdown";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@gorth-io/primitive/default/empty"
-
-import type { FileManagerFolder } from "./data"
+} from "@gorth-com/primitive/default/empty";
+import type { FileManagerFolder } from "@/utils/interface";
 
 export function FoldersSection({ folders }: { folders: FileManagerFolder[] }) {
   return (
@@ -102,5 +101,5 @@ export function FoldersSection({ folders }: { folders: FileManagerFolder[] }) {
         </Empty>
       )}
     </section>
-  )
+  );
 }

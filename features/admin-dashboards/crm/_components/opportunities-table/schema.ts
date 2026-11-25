@@ -1,4 +1,4 @@
-import z from "@gorth-io/structure/cores/zod"
+import z from "@gorth-com/structure/cores/zod";
 
 const opportunitySchema = z.object({
   id: z.string(),
@@ -7,8 +7,8 @@ const opportunitySchema = z.object({
   priority: z.number(),
   health: z.string(),
   value: z.string(),
-})
+});
 
-export const opportunitiesSchema = z.array(opportunitySchema)
+export const opportunitiesSchema = z.array(opportunitySchema);
 
-export type OpportunityRow = z.infer<typeof opportunitySchema>
+export type OpportunityRow = z.infer<typeof opportunitySchema>;

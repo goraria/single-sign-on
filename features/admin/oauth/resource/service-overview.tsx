@@ -4,16 +4,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { adminServices } from "@/utils/constant"
-
-export interface ServiceOverviewProps {
-  slug: (typeof adminServices)[number]["slug"]
-}
+} from "@gorth-com/primitive/default/card";
+import { adminServices } from "@/utils/constant";
+import type { ServiceOverviewProps } from "@/utils/interface";
 
 export function ServiceOverview({ slug }: ServiceOverviewProps) {
-  const service = adminServices.find((item) => item.slug === slug)!
-  const Icon = service.icon
+  const service = adminServices.find((item) => item.slug === slug)!;
+  const Icon = service.icon;
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -71,5 +68,5 @@ export function ServiceOverview({ slug }: ServiceOverviewProps) {
         </CardContent>
       </Card>
     </section>
-  )
+  );
 }

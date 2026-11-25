@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
 import {
   type ColumnFiltersState,
@@ -8,7 +8,7 @@ import {
   type PaginationState,
   type SortingState,
   useTable,
-} from "@gorth-io/primitive/cores/tanstack/table"
+} from "@gorth-com/primitive/cores/tanstack/table";
 import {
   ArrowUpDown,
   CalendarDays,
@@ -19,18 +19,18 @@ import {
   CreditCard,
   Search,
   UsersRound,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@gorth-io/primitive/custom/dropdown"
-import { Input } from "@gorth-io/primitive/default/input"
-import { Label } from "@gorth-io/primitive/default/label"
+} from "@gorth-com/primitive/custom/dropdown";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
 import {
   Select,
   SelectContent,
@@ -38,7 +38,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-io/primitive/custom/select"
+} from "@gorth-com/primitive/custom/select";
 import {
   Table,
   TableBody,
@@ -46,18 +46,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
-import { dataTableFeatures } from "@/utils/data-table-features"
+} from "@gorth-com/primitive/default/table";
+import { dataTableFeatures } from "@/utils/renderer";
 
-import { recentCustomersColumns } from "./columns"
-import type { RecentCustomerRow } from "./schema"
+import { recentCustomersColumns } from "./columns";
+import type { RecentCustomerRow } from "./schema";
 
 const statusOptions = [
   { value: "all", label: "All" },
   { value: "Subscribed", label: "Subscribed" },
   { value: "Inactive", label: "Inactive" },
   { value: "Unsubscribed", label: "Unsubscribed" },
-] as const
+] as const;
 
 const billingOptions = [
   { value: "all", label: "All" },
@@ -65,49 +65,49 @@ const billingOptions = [
   { value: "Pending", label: "Pending" },
   { value: "Overdue", label: "Overdue" },
   { value: "Trial", label: "Trial" },
-] as const
+] as const;
 
 const joinedDateOptions = [
   { value: "all", label: "All time" },
   { value: "30", label: "Last 30 days" },
   { value: "90", label: "Last 90 days" },
-] as const
+] as const;
 
 const sortOptions = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
   { value: "name-asc", label: "Name A-Z" },
   { value: "name-desc", label: "Name Z-A" },
-] as const
+] as const;
 
 const sortOptionState = {
   newest: [{ id: "joined", desc: true }],
   oldest: [{ id: "joined", desc: false }],
   "name-asc": [{ id: "name", desc: false }],
   "name-desc": [{ id: "name", desc: true }],
-} satisfies Record<(typeof sortOptions)[number]["value"], SortingState>
+} satisfies Record<(typeof sortOptions)[number]["value"], SortingState>;
 
 const pageSizeItems = [10, 20, 30, 40, 50].map((pageSize) => ({
   value: `${pageSize}`,
   label: `${pageSize}`,
-}))
+}));
 
 export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
-  const [rowSelection, setRowSelection] = React.useState({})
+  const [rowSelection, setRowSelection] = React.useState({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
+    [],
+  );
   const [sorting, setSorting] = React.useState<SortingState>([
     { id: "joined", desc: true },
-  ])
+  ]);
   const [columnVisibility] = React.useState<ColumnVisibilityState>({
     search: false,
     joinedWindow: false,
-  })
+  });
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
-  })
+  });
 
   const table = useTable({
     features: dataTableFeatures,
@@ -126,29 +126,30 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
     onColumnFiltersChange: setColumnFilters,
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
-  })
+  });
 
   const searchQuery =
-    (table.getColumn("search")?.getFilterValue() as string | undefined) ?? ""
+    (table.getColumn("search")?.getFilterValue() as string | undefined) ?? "";
   const statusFilter =
-    (table.getColumn("status")?.getFilterValue() as string | undefined) ?? "all"
+    (table.getColumn("status")?.getFilterValue() as string | undefined) ??
+    "all";
   const billingFilter =
     (table.getColumn("billing")?.getFilterValue() as string | undefined) ??
-    "all"
+    "all";
   const joinedDateFilter =
     (table.getColumn("joinedWindow")?.getFilterValue() as string | undefined) ??
-    "all"
+    "all";
   const sortValue = React.useMemo(() => {
-    const currentSort = sorting[0]
+    const currentSort = sorting[0];
 
-    if (!currentSort) return "newest"
-    if (currentSort.id === "joined" && currentSort.desc) return "newest"
-    if (currentSort.id === "joined" && !currentSort.desc) return "oldest"
-    if (currentSort.id === "name" && !currentSort.desc) return "name-asc"
-    if (currentSort.id === "name" && currentSort.desc) return "name-desc"
+    if (!currentSort) return "newest";
+    if (currentSort.id === "joined" && currentSort.desc) return "newest";
+    if (currentSort.id === "joined" && !currentSort.desc) return "oldest";
+    if (currentSort.id === "name" && !currentSort.desc) return "name-asc";
+    if (currentSort.id === "name" && currentSort.desc) return "name-desc";
 
-    return "newest"
-  }, [sorting])
+    return "newest";
+  }, [sorting]);
 
   return (
     <div className="space-y-4">
@@ -163,8 +164,8 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
               onChange={(event) => {
                 table
                   .getColumn("search")
-                  ?.setFilterValue(event.target.value || undefined)
-                table.setPageIndex(0)
+                  ?.setFilterValue(event.target.value || undefined);
+                table.setPageIndex(0);
               }}
             />
           </div>
@@ -181,8 +182,8 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
                 onValueChange={(value) => {
                   table
                     .getColumn("status")
-                    ?.setFilterValue(value === "all" ? undefined : value)
-                  table.setPageIndex(0)
+                    ?.setFilterValue(value === "all" ? undefined : value);
+                  table.setPageIndex(0);
                 }}
               >
                 {statusOptions.map((status) => (
@@ -209,8 +210,8 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
                 onValueChange={(value) => {
                   table
                     .getColumn("joinedWindow")
-                    ?.setFilterValue(value === "all" ? undefined : value)
-                  table.setPageIndex(0)
+                    ?.setFilterValue(value === "all" ? undefined : value);
+                  table.setPageIndex(0);
                 }}
               >
                 {joinedDateOptions.map((option) => (
@@ -239,8 +240,8 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
                 onValueChange={(value) => {
                   table
                     .getColumn("billing")
-                    ?.setFilterValue(value === "all" ? undefined : value)
-                  table.setPageIndex(0)
+                    ?.setFilterValue(value === "all" ? undefined : value);
+                  table.setPageIndex(0);
                 }}
               >
                 {billingOptions.map((billing) => (
@@ -267,9 +268,9 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
                 onValueChange={(value) => {
                   table.setSorting(
                     sortOptionState[value as keyof typeof sortOptionState] ??
-                      sortOptionState.newest
-                  )
-                  table.setPageIndex(0)
+                      sortOptionState.newest,
+                  );
+                  table.setPageIndex(0);
                 }}
               >
                 {sortOptions.map((option) => (
@@ -349,7 +350,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
             <Select
               value={`${table.state.pagination.pageSize}`}
               onValueChange={(value) => {
-                table.setPageSize(Number(value))
+                table.setPageSize(Number(value));
               }}
               items={pageSizeItems}
             >
@@ -420,5 +421,5 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
         </div>
       </div>
     </div>
-  )
+  );
 }

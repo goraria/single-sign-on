@@ -1,21 +1,22 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
+import { getPageNumbers } from "@/utils/formatter";
 
 import {
   type ColumnFiltersState,
   type PaginationState,
   type SortingState,
   useTable,
-} from "@gorth-io/primitive/cores/tanstack/table"
+} from "@gorth-com/primitive/cores/tanstack/table";
 import {
   ArrowUpDown,
   ArrowUpRight,
   Download,
   MoreHorizontal,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-io/primitive/custom/button"
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -23,7 +24,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 import {
   Pagination,
   PaginationContent,
@@ -32,7 +33,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-io/primitive/default/pagination"
+} from "@gorth-com/primitive/default/pagination";
 import {
   Table,
   TableBody,
@@ -40,38 +41,38 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-io/primitive/default/table"
+} from "@gorth-com/primitive/default/table";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-io/primitive/default/toggle-group"
-import { dataTableFeatures } from "@/utils/data-table-features"
+} from "@gorth-com/primitive/default/toggle-group";
+import { dataTableFeatures } from "@/utils/renderer";
 
-import { recentOrdersColumns } from "./recent-orders-table/columns"
-import recentOrdersData from "./recent-orders-table/data.json"
+import { recentOrdersColumns } from "./recent-orders-table/columns";
+import recentOrdersData from "./recent-orders-table/data.json";
 import {
   formatOrderCount,
   formatSelectedOrderCount,
   preventPaginationNavigation,
-} from "./recent-orders-table/formatters"
+} from "./recent-orders-table/formatters";
 import {
   type OrderFilter,
   type OrderRow,
   orderFilters,
-} from "./recent-orders-table/schema"
+} from "./recent-orders-table/schema";
 
-const recentOrders = recentOrdersData as OrderRow[]
+const recentOrders = recentOrdersData as OrderRow[];
 
 export function RecentOrders() {
-  const [rowSelection, setRowSelection] = React.useState({})
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
+    [],
+  );
   const [pagination, setPagination] = React.useState<PaginationState>({
     pageIndex: 0,
     pageSize: 10,
-  })
+  });
 
   const table = useTable({
     features: dataTableFeatures,
@@ -89,31 +90,21 @@ export function RecentOrders() {
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onPaginationChange: setPagination,
-  })
+  });
 
   const activeFilter =
     (table.getColumn("statusSummary")?.getFilterValue() as
-      OrderFilter | undefined) ?? "All"
-  const orderCount = table.getFilteredRowModel().rows.length
-  const selectedOrderCount = table.getSelectedRowModel().rows.length
-  const visibleOrderCount = table.getRowModel().rows.length
-  const currentPage = table.state.pagination.pageIndex + 1
-  const pageCount = table.getPageCount()
+      OrderFilter | undefined) ?? "All";
+  const orderCount = table.getFilteredRowModel().rows.length;
+  const selectedOrderCount = table.getSelectedRowModel().rows.length;
+  const visibleOrderCount = table.getRowModel().rows.length;
+  const currentPage = table.state.pagination.pageIndex + 1;
+  const pageCount = table.getPageCount();
   const orderCountDescription =
     selectedOrderCount > 0
       ? formatSelectedOrderCount(selectedOrderCount)
-      : formatOrderCount(activeFilter, orderCount)
-  const pageNumbers = React.useMemo(() => {
-    if (pageCount <= 3) {
-      return Array.from({ length: pageCount }, (_, index) => index + 1)
-    }
-
-    if (currentPage <= 2) return [1, 2, 3]
-    if (currentPage >= pageCount - 1)
-      return [pageCount - 2, pageCount - 1, pageCount]
-
-    return [currentPage - 1, currentPage, currentPage + 1]
-  }, [currentPage, pageCount])
+      : formatOrderCount(activeFilter, orderCount);
+  const pageNumbers = getPageNumbers(currentPage, pageCount);
 
   return (
     <Card>
@@ -142,12 +133,12 @@ export function RecentOrders() {
           <ToggleGroup
             className="bg-muted p-0.75 text-muted-foreground **:data-[slot=toggle-group-item]:rounded-md **:data-[slot=toggle-group-item]:border **:data-[slot=toggle-group-item]:border-transparent **:data-[slot=toggle-group-item]:text-foreground/60 **:data-[slot=toggle-group-item]:hover:text-foreground [&_[data-slot=toggle-group-item][data-pressed]]:bg-background [&_[data-slot=toggle-group-item][data-pressed]]:text-foreground [&_[data-slot=toggle-group-item][data-pressed]]:shadow-sm dark:[&_[data-slot=toggle-group-item][data-pressed]]:border-input dark:[&_[data-slot=toggle-group-item][data-pressed]]:bg-input/30"
             onValueChange={(value) => {
-              const filter = value[0] as OrderFilter | undefined
-              if (!filter) return
+              const filter = value[0] as OrderFilter | undefined;
+              if (!filter) return;
               table
                 .getColumn("statusSummary")
-                ?.setFilterValue(filter === "All" ? undefined : filter)
-              table.setPageIndex(0)
+                ?.setFilterValue(filter === "All" ? undefined : filter);
+              table.setPageIndex(0);
             }}
             size="sm"
             spacing={1}
@@ -167,7 +158,7 @@ export function RecentOrders() {
               table
                 .getColumn("date")
                 ?.toggleSorting(
-                  table.getColumn("date")?.getIsSorted() === "asc"
+                  table.getColumn("date")?.getIsSorted() === "asc",
                 )
             }
           >
@@ -235,8 +226,8 @@ export function RecentOrders() {
                   }
                   href="#"
                   onClick={(event) => {
-                    preventPaginationNavigation(event)
-                    table.previousPage()
+                    preventPaginationNavigation(event);
+                    table.previousPage();
                   }}
                 />
               </PaginationItem>
@@ -253,8 +244,8 @@ export function RecentOrders() {
                       table.state.pagination.pageIndex === pageNumber - 1
                     }
                     onClick={(event) => {
-                      preventPaginationNavigation(event)
-                      table.setPageIndex(pageNumber - 1)
+                      preventPaginationNavigation(event);
+                      table.setPageIndex(pageNumber - 1);
                     }}
                   >
                     {pageNumber}
@@ -275,8 +266,8 @@ export function RecentOrders() {
                   }
                   href="#"
                   onClick={(event) => {
-                    preventPaginationNavigation(event)
-                    table.nextPage()
+                    preventPaginationNavigation(event);
+                    table.nextPage();
                   }}
                 />
               </PaginationItem>
@@ -285,5 +276,5 @@ export function RecentOrders() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

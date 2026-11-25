@@ -3,7 +3,7 @@ import {
   handoffOAuthCredential,
   readOAuthCredential,
   forgetOAuthCredential,
-} from "@/utils/client/oauth-credential-handoff"
+} from "@/utils/oauth"
 afterEach(() => vi.useRealTimers())
 it("passes the one-time secret to its exact edit page and removes it after consumption", () => {
   vi.useFakeTimers()

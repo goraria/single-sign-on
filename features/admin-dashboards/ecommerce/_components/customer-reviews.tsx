@@ -3,14 +3,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   Star,
-} from "@gorth-io/primitive/cores/lucide"
+} from "@gorth-com/primitive/cores/lucide";
 
 import {
   AvatarGroup,
   AvatarGroupCount,
-} from "@gorth-io/primitive/custom/avatar"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
+} from "@gorth-com/primitive/custom/avatar";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardAction,
@@ -18,9 +18,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
+} from "@gorth-com/primitive/default/card";
 
-const customerInitials = ["EM", "OW", "NO", "MM"] as const
+const customerInitials = ["EM", "OW", "NO", "MM"] as const;
 
 export function CustomerReviews() {
   return (
@@ -94,5 +94,5 @@ export function CustomerReviews() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

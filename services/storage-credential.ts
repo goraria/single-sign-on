@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm"
 import { database } from "@/database"
 import {
   oauthClient,
-  oauthClientResource,
+  oauthBinding,
   oauthResource,
 } from "@/database/schema"
 import {
@@ -14,9 +14,9 @@ import {
   awsBucket,
 } from "@/utils/environment"
 import { storageConfigurationSchema } from "@/schemas/storage-credential"
-import { createServiceError } from "@/services/helper"
+import { rawCreateServiceError } from "@/models/index"
 
-export function getStorageConfiguration() {
+export function rawGetStorageConfiguration() {
   const config = storageConfigurationSchema.safeParse({
     endpoint: awsEndpointUrlS3,
     region: awsRegion,
@@ -24,12 +24,12 @@ export function getStorageConfiguration() {
     accessKeyId: awsAccessKeyId,
     secretAccessKey: awsSecretAccessKey,
   })
-  if (!config.success) throw createServiceError("storage_not_configured", 503)
+  if (!config.success) throw rawCreateServiceError("storage_not_configured", 503)
   return config.data
 }
 
 // Signature verification is native Better Auth; this is current registry authorization.
-export async function authorizeStorageClient(
+export async function rawAuthorizeStorageClient(
   clientId: string,
   audience: string
 ) {
@@ -47,12 +47,12 @@ export async function authorizeStorageClient(
     })
     .from(oauthClient)
     .innerJoin(
-      oauthClientResource,
-      eq(oauthClient.clientId, oauthClientResource.clientId)
+      oauthBinding,
+      eq(oauthClient.clientId, oauthBinding.clientId)
     )
     .innerJoin(
       oauthResource,
-      eq(oauthResource.identifier, oauthClientResource.resourceId)
+      eq(oauthResource.identifier, oauthBinding.resourceId)
     )
     .where(
       and(
@@ -75,13 +75,13 @@ export async function authorizeStorageClient(
     !client.ttl ||
     client.ttl > 120
   ) {
-    throw createServiceError("forbidden_storage_client", 403)
+    throw rawCreateServiceError("forbidden_storage_client", 403)
   }
 }
 
-export function getStorageCredential(bucketName: string) {
-  const config = getStorageConfiguration()
+export function rawGetStorageCredential(bucketName: string) {
+  const config = rawGetStorageConfiguration()
   if (bucketName !== config.bucketName)
-    throw createServiceError("forbidden_storage_bucket", 403)
+    throw rawCreateServiceError("forbidden_storage_bucket", 403)
   return config
 }

@@ -11,14 +11,18 @@ import {
   username,
 } from "better-auth/plugins"
 import { waitUntil } from "@vercel/functions"
-import { oauthProvider } from "@better-auth/oauth-provider"
+import {
+  oauthProvider,
+  oauthProviderAuthServerMetadata,
+  oauthProviderOpenIdConfigMetadata,
+} from "@better-auth/oauth-provider"
 import {
   generateOAuthClientId,
   generateOAuthClientSecret,
-} from "@/utils/oauth-client-credentials"
+} from "@/lib/auth/server/client-credentials"
 import { sso } from "@better-auth/sso"
 import { dash } from "@better-auth/infra"
-import {
+import { appUrl,
   betterAuthUrl,
   cookiePrefix,
   googleClientId,
@@ -26,108 +30,46 @@ import {
   isProduction,
 } from "@/utils/environment"
 import {
-  getAudienceClaim,
+  synchronizeUserProfile,
   getCorsOrigins,
-  getStringClaim,
-} from "@/utils/server/formatter"
+  allowLocalAppRedirect,
+} from "@/utils/formatter"
 
 import { database } from "@/database"
 import { betterAuthSchema } from "@/database/schema"
 import {
-  getOAuthClientOrigins,
-  getSsoApplicationContext,
-} from "@/services/oauth-client"
-import { getUserProfileClaims } from "@/services/user"
+  rawGetOAuthClientOrigins,
+} from "@/models/oauth-client"
+import {
+  rawGetOAuthAdministratorRoleManagement,
+  rawGetUserInfoClaims,
+  rawGetUserProfileClaims,
+} from "@/models/user"
 import { sendVerificationOtpEmail } from "@/lib/email/mailer"
 import { adminAccessControl, adminRoles } from "@/lib/auth/access"
 import { mediaAccess } from "@/lib/auth/server/media-access"
 import { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
 import { commerceOrganization } from "@/lib/auth/server/commerce-organization"
 import { adminAudit } from "@/lib/auth/server/admin-audit"
-import { loadOAuthScopeRevision } from "@/services/oauth-registry"
-import { oauthManagementReference } from "@/utils/oauth"
-import { getOAuthAdministratorRole } from "@/services/oauth-management"
-import { oidcScopes } from "@/utils/oauth"
-import { onceAsync } from "@/utils/server/once"
-import { allowLocalAppRedirect } from "@/utils/url"
-import { createOAuthClientRegistrationPolicy } from "@/utils/oauth-client-authentication"
+import { rawLoadOAuthScopeRevision } from "@/models/oauth-scope-revision"
+import {
+  oauthManagementReference,
+  oidcScopes,
+} from "@/utils/oauth"
 
-const gorthAppClaim = "https://gorth-auth.vercel.app/claims/app"
+import { onceAsync } from "@/utils/once"
+
+import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
+
 const accessTokenExpiresIn = 60 * 10
 const refreshTokenExpiresIn = 60 * 60 * 24 * 30
 const jwtOptions = { disableSettingJwtHeader: true }
-
-function getNameParts(value: unknown) {
-  if (typeof value !== "string") return null
-
-  const parts = value.trim().split(/\s+/).filter(Boolean)
-  if (!parts.length) return null
-
-  return {
-    firstName: parts[0],
-    lastName: parts.slice(1).join(" ") || undefined,
-  }
-}
-
-function synchronizeUserProfile<T extends Record<string, unknown>>(user: T) {
-  const nameParts = getNameParts(user.name)
-  return {
-    ...user,
-    ...(nameParts
-      ? {
-          firstName:
-            typeof user.firstName === "string" && user.firstName.trim()
-              ? user.firstName.trim()
-              : nameParts.firstName,
-          lastName:
-            typeof user.lastName === "string" && user.lastName.trim()
-              ? user.lastName.trim()
-              : nameParts.lastName,
-        }
-      : {}),
-  }
-}
-
-async function getGorthUserInfoClaims(
-  payload: {
-    sub?: unknown
-    client_id?: unknown
-    azp?: unknown
-    aud?: unknown
-  },
-  scopes: readonly string[]
-) {
-  const userId = getStringClaim(payload.sub)
-  const clientId =
-    getStringClaim(payload.client_id) ?? getStringClaim(payload.azp)
-
-  const profile =
-    userId && scopes.includes("profile")
-      ? await getUserProfileClaims(userId)
-      : {}
-
-  if (!clientId) return profile
-
-  const application = await getSsoApplicationContext(clientId)
-
-  return {
-    ...profile,
-    [gorthAppClaim]: {
-      id: clientId,
-      name: application?.name ?? null,
-      origin: getAudienceClaim(payload.aud),
-      homepage_url: application?.homepageUrl ?? null,
-      scopes,
-      provider: "better-auth-oauth-provider",
-    },
-  }
-}
 
 export function createAuth(scopes: string[]) {
   const auth = betterAuth({
     hooks: {
       before: createOAuthClientRegistrationPolicy({
-        getAdministratorRole: getOAuthAdministratorRole,
+        getAdministratorRole: rawGetOAuthAdministratorRoleManagement,
       }),
     },
     basePath: "/auth",
@@ -139,8 +81,8 @@ export function createAuth(scopes: string[]) {
     // Real requests still validate against the registered OAuth client origins.
     trustedOrigins: (request) =>
       request
-        ? getOAuthClientOrigins(getCorsOrigins(), request)
-        : getCorsOrigins(),
+        ? rawGetOAuthClientOrigins(getCorsOrigins(appUrl), request)
+        : getCorsOrigins(appUrl),
     plugins: [
       multiSession(),
       username({
@@ -187,13 +129,13 @@ export function createAuth(scopes: string[]) {
 
         // Machine scope ceilings are administrative policy, never user consent.
         resourcePrivileges: async ({ user }) =>
-          Boolean(await getOAuthAdministratorRole(user?.id)),
+          Boolean(await rawGetOAuthAdministratorRoleManagement(user?.id)),
         clientReference: async ({ user }) =>
-          (await getOAuthAdministratorRole(user?.id))
+          (await rawGetOAuthAdministratorRoleManagement(user?.id))
             ? oauthManagementReference
             : undefined,
         clientPrivileges: async ({ action, user }) => {
-          const role = await getOAuthAdministratorRole(user?.id)
+          const role = await rawGetOAuthAdministratorRoleManagement(user?.id)
           return action === "configure-client-credentials-scopes"
             ? role === "master"
             : Boolean(role)
@@ -209,9 +151,9 @@ export function createAuth(scopes: string[]) {
         idTokenExpiresIn: 60 * 60 * 10,
         codeExpiresIn: 120,
         customIdTokenClaims: async ({ user, scopes }) =>
-          scopes.includes("profile") ? getUserProfileClaims(user.id) : {},
+          scopes.includes("profile") ? rawGetUserProfileClaims(user.id) : {},
         customUserInfoClaims: ({ jwt, scopes }) =>
-          getGorthUserInfoClaims(jwt, scopes),
+          rawGetUserInfoClaims(jwt, scopes),
         customTokenResponseFields: () => ({
           refresh_token_expires_in: refreshTokenExpiresIn,
         }),
@@ -387,6 +329,32 @@ export function createAuth(scopes: string[]) {
 
 // One immutable policy snapshot and one Better Auth instance per runtime.
 // Failed startup can retry; publishing never silently replaces a live instance.
-export const getAuth = onceAsync(async () =>
-  createAuth((await loadOAuthScopeRevision()).scopes)
+const initializeAuth = onceAsync(async () =>
+  createAuth((await rawLoadOAuthScopeRevision()).scopes)
 )
+
+type AuthInstance = ReturnType<typeof createAuth>
+
+// Load the database-backed policy on the first request and reuse the instance.
+export const authServer = {
+  api: new Proxy({} as AuthInstance["api"], {
+    get(_target, key: keyof AuthInstance["api"]) {
+      return async (...args: unknown[]) => {
+        const { api } = await initializeAuth()
+        return Reflect.apply(api[key], api, args)
+      }
+    },
+  }),
+  async handler(request: Request) {
+    return (await initializeAuth()).handler(request)
+  },
+  get $context() {
+    return initializeAuth().then((auth) => auth.$context)
+  },
+  async authorizationMetadata(request: Request) {
+    return oauthProviderAuthServerMetadata(await initializeAuth())(request)
+  },
+  async openIdMetadata(request: Request) {
+    return oauthProviderOpenIdConfigMetadata(await initializeAuth())(request)
+  },
+}

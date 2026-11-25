@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useState } from "react";
 import {
   useTable,
   filterFns,
@@ -11,20 +11,20 @@ import {
   type PaginationState,
   type RowData,
   type SortingState,
-} from "@gorth-io/primitive/cores/tanstack/table"
-import { dataTableFeatures } from "@gorth-io/primitive/custom/data-table"
+} from "@gorth-com/primitive/cores/tanstack/table";
+import { dataTableFeatures } from "@gorth-com/primitive/custom/data-table";
 import type {
   DataTableFilter,
   DataTableFilterOption,
   DataTableProps,
   DataTableSearch,
-} from "@gorth-io/primitive/utils/interface"
+} from "@gorth-com/primitive/utils/interface";
 
 const localFeatures = tableFeatures({
   ...dataTableFeatures,
   filterFns,
   sortFns,
-})
+});
 
 // Prepare local/demo rows for the same controlled DataTable used by API lists.
 // Filtering and sorting must happen before slicing the current page.
@@ -33,26 +33,26 @@ export function useLocalDataTable<TData extends RowData>({
   columns,
   initialPageSize = 10,
 }: {
-  data: TData[]
-  columns: DataTableProps<TData>["columns"]
-  initialPageSize?: number
+  data: TData[];
+  columns: DataTableProps<TData>["columns"];
+  initialPageSize?: number;
 }) {
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: initialPageSize,
-  })
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const resetPage = () =>
-    setPagination((current) => ({ ...current, pageIndex: 0 }))
+    setPagination((current) => ({ ...current, pageIndex: 0 }));
   const onSortingChange: OnChangeFn<SortingState> = (updater) => {
-    setSorting(updater)
-    resetPage()
-  }
+    setSorting(updater);
+    resetPage();
+  };
   const onColumnFiltersChange: OnChangeFn<ColumnFiltersState> = (updater) => {
-    setColumnFilters(updater)
-    resetPage()
-  }
+    setColumnFilters(updater);
+    resetPage();
+  };
   const table = useTable({
     features: localFeatures,
     data,
@@ -61,23 +61,23 @@ export function useLocalDataTable<TData extends RowData>({
     onPaginationChange: setPagination,
     onSortingChange,
     onColumnFiltersChange,
-  })
+  });
 
   function search(columnId: string, placeholder: string): DataTableSearch {
-    const column = table.getColumn(columnId)
+    const column = table.getColumn(columnId);
     return {
       placeholder,
       value: (column?.getFilterValue() as string | undefined) ?? "",
       onValueChange: (value) => column?.setFilterValue(value),
-    }
+    };
   }
 
   function filter(
     id: string,
     title: string,
-    options: DataTableFilterOption[]
+    options: DataTableFilterOption[],
   ): DataTableFilter {
-    const column = table.getColumn(id)
+    const column = table.getColumn(id);
     return {
       id,
       title,
@@ -87,7 +87,7 @@ export function useLocalDataTable<TData extends RowData>({
       onValueChange: (value) =>
         column?.setFilterValue(value.length ? value : undefined),
       getCount: (value) => column?.getFacetedUniqueValues().get(value),
-    }
+    };
   }
 
   return {
@@ -103,5 +103,5 @@ export function useLocalDataTable<TData extends RowData>({
       columnFilters,
       onColumnFiltersChange,
     },
-  }
+  };
 }

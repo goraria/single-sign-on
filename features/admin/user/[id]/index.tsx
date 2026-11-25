@@ -1,26 +1,30 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { ArrowLeft } from "@gorth-io/primitive/cores/lucide"
-import { NavIdentity } from "@gorth-io/primitive/dashboard/nav-user"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { Card, CardContent, CardHeader } from "@gorth-io/primitive/default/card"
-import { formatDateTime } from "@/utils/client/formatter"
-import { renderUserRole, renderUserStatus } from "@/utils/renderer"
-import { useUserQuery } from "@/services/client/admin"
+import Link from "next/link";
+import { ArrowLeft } from "@gorth-com/primitive/cores/lucide";
+import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
+import { Button } from "@gorth-com/primitive/custom/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+} from "@gorth-com/primitive/default/card";
+import { formatDateTime } from "@/utils/formatter";
+import { renderUserRole, renderUserStatus } from "@/utils/renderer";
+import { useUserQuery } from "@/queries/admin";
 
 export function UserDetails({ id }: { id: string }) {
-  const query = useUserQuery(id)
-  const user = query.data
+  const query = useUserQuery(id);
+  const user = query.data;
 
   if (query.isLoading)
-    return <p className="text-muted-foreground">Loading user...</p>
+    return <p className="text-muted-foreground">Loading user...</p>;
   if (query.error || !user) {
     return (
       <p className="text-destructive">
         {query.error?.message ?? "User not found."}
       </p>
-    )
+    );
   }
 
   const details = [
@@ -30,7 +34,7 @@ export function UserDetails({ id }: { id: string }) {
     ["Last name", user.lastName ?? "Unknown"],
     ["Created", formatDateTime(user.createdAt)],
     ["Updated", formatDateTime(user.updatedAt)],
-  ]
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,5 +81,5 @@ export function UserDetails({ id }: { id: string }) {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

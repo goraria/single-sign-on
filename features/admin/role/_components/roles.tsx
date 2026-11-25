@@ -1,41 +1,45 @@
-"use client"
+"use client";
 
-import { AlertTriangle, ChevronRight } from "@gorth-io/primitive/cores/lucide"
+import { AlertTriangle, ChevronRight } from "@gorth-com/primitive/cores/lucide";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@gorth-io/primitive/default/alert"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { DataTable } from "@gorth-io/primitive/custom/data-table"
-import { toast } from "@gorth-io/primitive/custom/toast"
-import { useLocalDataTable } from "@/hooks/use-local-data-table"
+} from "@gorth-com/primitive/default/alert";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { DataTable } from "@gorth-com/primitive/custom/data-table";
+import { toast } from "@gorth-com/primitive/custom/toast";
+import { useLocalDataTable } from "@/hooks/use-local-data-table";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-io/primitive/custom/tabs"
-import { rolesColumns } from "./roles-table/columns"
-import type { Role } from "./roles-table/data"
+} from "@gorth-com/primitive/custom/tabs";
+import { rolesColumns } from "./roles-table/columns";
+import type { Role } from "@/utils/interface";
 
 export function Roles({
   roles,
   readOnly = false,
 }: {
-  roles: Role[]
-  readOnly?: boolean
+  roles: Role[];
+  readOnly?: boolean;
 }) {
   const columns = readOnly
     ? rolesColumns.filter((column) => column.id !== "actions")
-    : rolesColumns
-  const table = useLocalDataTable({ data: roles, columns, initialPageSize: 12 })
+    : rolesColumns;
+  const table = useLocalDataTable({
+    data: roles,
+    columns,
+    initialPageSize: 12,
+  });
 
   function explainDemoAction(action: string) {
     toast.add({
       type: "info",
       description: `${action} is not connected yet. This role list is a demo and does not change SSO permissions.`,
-    })
+    });
   }
 
   return (
@@ -96,8 +100,8 @@ export function Roles({
                   "owner",
                   "Owner",
                   [...new Set(roles.map((role) => role.owner))].map(
-                    (owner) => ({ label: owner, value: owner })
-                  )
+                    (owner) => ({ label: owner, value: owner }),
+                  ),
                 ),
                 table.filter("status", "Status", [
                   { label: "Active", value: "Active" },
@@ -128,5 +132,5 @@ export function Roles({
         )}
       </Tabs>
     </div>
-  )
+  );
 }

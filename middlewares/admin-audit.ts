@@ -1,10 +1,6 @@
 import type { MiddlewareHandler } from "hono"
-import {
-  recordAdminAudit,
-  newAuditRequestId,
-  type AuditActor,
-  type AdminAuditOperation,
-} from "@/services/audit"
+import { rawRecordAuditManagement, rawNewAuditRequestId } from "@/models/audit-log"
+import type { AdminAuditOperation, AuditActor } from "@/utils/interface"
 
 export function auditAdminMutation(
   resourceType: string,
@@ -18,10 +14,10 @@ export function auditAdminMutation(
       resourceId: /^[0-9a-f-]{36}$/i.test(context.req.param("id") ?? "")
         ? context.req.param("id")
         : null,
-      requestId: newAuditRequestId(),
+      requestId: rawNewAuditRequestId(),
     }
     // Durable intent before side effects. Never execute a mutation if this write fails.
-    await recordAdminAudit(operation, "success", "requested")
+    await rawRecordAuditManagement(operation, "success", "requested")
     await next()
     const status = context.res.status
     if (status < 400) {
@@ -50,7 +46,7 @@ export function auditAdminMutation(
         operation.clientId = clientId
     }
     try {
-      await recordAdminAudit(
+      await rawRecordAuditManagement(
         operation,
         status < 400 ? "success" : "failure",
         "completed",

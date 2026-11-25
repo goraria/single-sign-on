@@ -1,31 +1,31 @@
-"use client"
+"use client";
 
-import { type FormEvent, useState } from "react"
-import Link from "next/link"
-import { useTheme } from "next-themes"
-import { Button } from "@gorth-io/primitive/custom/button"
-import { RadioGroup, RadioGroupItem } from "@gorth-io/primitive/custom/radio"
-import { Checkbox } from "@gorth-io/primitive/default/checkbox"
-import { Input } from "@gorth-io/primitive/default/input"
-import { Label } from "@gorth-io/primitive/default/label"
-import { Switch } from "@gorth-io/primitive/default/switch"
-import { Textarea } from "@gorth-io/primitive/default/textarea"
-import { ContentSection } from "@/components/preference/content-section"
+import { type FormEvent, useState } from "react";
+import Link from "next/link";
+import { useTheme } from "next-themes";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { RadioGroup, RadioGroupItem } from "@gorth-com/primitive/custom/radio";
+import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Input } from "@gorth-com/primitive/default/input";
+import { Label } from "@gorth-com/primitive/default/label";
+import { Switch } from "@gorth-com/primitive/default/switch";
+import { Textarea } from "@gorth-com/primitive/default/textarea";
+import { ContentSection } from "@/components/preference/content-section";
 
 function SavedNotice({ visible }: { visible: boolean }) {
   return visible ? (
     <p className="text-sm text-muted-foreground">
       Preview updated. Changes are not saved to your account.
     </p>
-  ) : null
+  ) : null;
 }
 
 export function ProfileSettings() {
   const [urls, setUrls] = useState([
     "https://shadcn.com",
     "http://twitter.com/shadcn",
-  ])
-  const [saved, setSaved] = useState(false)
+  ]);
+  const [saved, setSaved] = useState(false);
 
   return (
     <ContentSection
@@ -35,8 +35,8 @@ export function ProfileSettings() {
       <form
         className="space-y-8"
         onSubmit={(event) => {
-          event.preventDefault()
-          setSaved(true)
+          event.preventDefault();
+          setSaved(true);
         }}
       >
         <Field
@@ -86,8 +86,8 @@ export function ProfileSettings() {
                 onChange={(event) =>
                   setUrls((current) =>
                     current.map((item, itemIndex) =>
-                      itemIndex === index ? event.target.value : item
-                    )
+                      itemIndex === index ? event.target.value : item,
+                    ),
                   )
                 }
               />
@@ -106,11 +106,11 @@ export function ProfileSettings() {
         <Button type="submit">Update profile</Button>
       </form>
     </ContentSection>
-  )
+  );
 }
 
 export function AccountSettings() {
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState(false);
 
   return (
     <ContentSection
@@ -120,8 +120,8 @@ export function AccountSettings() {
       <form
         className="space-y-8"
         onSubmit={(event) => {
-          event.preventDefault()
-          setSaved(true)
+          event.preventDefault();
+          setSaved(true);
         }}
       >
         <Field
@@ -161,20 +161,20 @@ export function AccountSettings() {
         <Button type="submit">Update account</Button>
       </form>
     </ContentSection>
-  )
+  );
 }
 
 export function AppearanceSettings() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme();
   const [theme, setSelectedTheme] = useState(
-    resolvedTheme === "dark" ? "dark" : "light"
-  )
-  const [font, setFont] = useState("inter")
+    resolvedTheme === "dark" ? "dark" : "light",
+  );
+  const [font, setFont] = useState("inter");
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setTheme(theme)
-    document.documentElement.dataset.font = font
+    event.preventDefault();
+    setTheme(theme);
+    document.documentElement.dataset.font = font;
   }
 
   return (
@@ -218,17 +218,17 @@ export function AppearanceSettings() {
         <Button type="submit">Update preferences</Button>
       </form>
     </ContentSection>
-  )
+  );
 }
 
 export function NotificationSettings() {
-  const [type, setType] = useState("all")
+  const [type, setType] = useState("all");
   const [settings, setSettings] = useState({
     communication: false,
     marketing: false,
     social: true,
     mobile: false,
-  })
+  });
 
   return (
     <ContentSection
@@ -317,7 +317,7 @@ export function NotificationSettings() {
         <Button type="submit">Update notifications</Button>
       </form>
     </ContentSection>
-  )
+  );
 }
 
 const displayItems = [
@@ -327,10 +327,10 @@ const displayItems = [
   "Desktop",
   "Downloads",
   "Documents",
-]
+];
 
 export function DisplaySettings() {
-  const [selected, setSelected] = useState(["Recents", "Home"])
+  const [selected, setSelected] = useState(["Recents", "Home"]);
 
   return (
     <ContentSection
@@ -352,7 +352,7 @@ export function DisplaySettings() {
                     setSelected((current) =>
                       checked
                         ? [...current, item]
-                        : current.filter((value) => value !== item)
+                        : current.filter((value) => value !== item),
                     )
                   }
                 />
@@ -364,7 +364,7 @@ export function DisplaySettings() {
         <Button type="submit">Update display</Button>
       </form>
     </ContentSection>
-  )
+  );
 }
 
 function Field({
@@ -372,9 +372,9 @@ function Field({
   description,
   children,
 }: {
-  label: string
-  description: React.ReactNode
-  children: React.ReactNode
+  label: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
     <div className="space-y-2">
@@ -382,7 +382,7 @@ function Field({
       {children}
       <p className="text-sm text-muted-foreground">{description}</p>
     </div>
-  )
+  );
 }
 
 function ThemePreview({
@@ -390,11 +390,11 @@ function ThemePreview({
   title,
   active,
 }: {
-  value: string
-  title: string
-  active: boolean
+  value: string;
+  title: string;
+  active: boolean;
 }) {
-  const dark = value === "dark"
+  const dark = value === "dark";
   return (
     <Label className="cursor-pointer">
       <RadioGroupItem value={value} className="sr-only" />
@@ -431,7 +431,7 @@ function ThemePreview({
       </div>
       <span className="block w-full p-2 text-center font-normal">{title}</span>
     </Label>
-  )
+  );
 }
 
 function ToggleCard({
@@ -441,11 +441,11 @@ function ToggleCard({
   onCheckedChange,
   disabled,
 }: {
-  title: string
-  description: string
-  checked: boolean
-  onCheckedChange?: (checked: boolean) => void
-  disabled?: boolean
+  title: string;
+  description: string;
+  checked: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
@@ -459,5 +459,5 @@ function ToggleCard({
         disabled={disabled}
       />
     </div>
-  )
+  );
 }

@@ -1,77 +1,78 @@
-"use client"
+"use client";
 
-import React, { useState } from "react"
-import { useSearchParams } from "next/navigation"
+import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 
-import { cn } from "@gorth-io/primitive/cores/cn"
-import { additionalAccountAuth, auth } from "@/lib/auth/client"
-import { resolveInternalPath } from "@/utils/client/formatter"
-import { defaultAuthRedirect } from "@/utils/constant"
+import { cn } from "@gorth-com/primitive/cores/cn";
+import { additionalAccountAuth, authClient } from "@/lib/auth/client";
+import { resolveInternalPath } from "@/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
 import {
   buildLegacyDisabledPath,
   buildOAuthAuthorizePath,
   hasOAuthQuery,
   isExternalRedirect,
-} from "@/utils/client/oauth-client"
-import { Button } from "@gorth-io/primitive/custom/button"
+} from "@/utils/oauth";
+import { Button } from "@gorth-com/primitive/custom/button";
+import { useProgress } from "@/hooks/use-progress";
 
 export function SocialForm({
   className,
   addAccount = false,
   ...props
 }: React.ComponentPropsWithoutRef<"div"> & { addAccount?: boolean }) {
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const searchParams = useSearchParams()
-  const next = searchParams.get("redirect") ?? defaultAuthRedirect
-  const oauthQuery = new URLSearchParams(searchParams.toString())
+  const [error, setError] = useState<string | null>(null);
+  const { pending: isLoading, start, fail } = useProgress();
+  const searchParams = useSearchParams();
+  const next = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const oauthQuery = new URLSearchParams(searchParams.toString());
   const getCallbackURL = () => {
     if (hasOAuthQuery(oauthQuery)) {
       return new URL(
         addAccount
           ? `/auth/select-account?${oauthQuery.toString()}`
           : buildOAuthAuthorizePath(oauthQuery),
-        window.location.origin
-      ).toString()
+        window.location.origin,
+      ).toString();
     }
 
     if (isExternalRedirect(next)) {
       return new URL(
         buildLegacyDisabledPath(),
-        window.location.origin
-      ).toString()
+        window.location.origin,
+      ).toString();
     }
 
     return new URL(
       resolveInternalPath(next, defaultAuthRedirect),
-      window.location.origin
-    ).toString()
-  }
+      window.location.origin,
+    ).toString();
+  };
 
   const handleSocialLogin = async () => {
-    setIsLoading(true)
-    setError(null)
+    if (!start()) return;
+    setError(null);
 
     try {
       const { error } = await (
-        addAccount ? additionalAccountAuth : auth
+        addAccount ? additionalAccountAuth : authClient
       ).signIn.social({
         provider: "google",
         additionalParams: addAccount ? { prompt: "select_account" } : undefined,
         callbackURL: getCallbackURL(),
         errorCallbackURL: `${window.location.origin}/auth/error`,
-      })
+      });
 
       if (error) {
-        setError(error.message ?? "Google sign in failed")
-        setIsLoading(false)
-        return
+        setError(error.message ?? "Google sign in failed");
+        fail("Google sign in failed. Please try again.");
+        return;
       }
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
-      setIsLoading(false)
+      setError(error instanceof Error ? error.message : "An error occurred");
+      fail("Google sign in is unavailable. Please try again.");
     }
-  }
+  };
 
   return (
     <div className={cn("grid gap-3", className)} {...props}>
@@ -92,6 +93,7 @@ export function SocialForm({
           className="w-full gap-3"
           variant="outline"
           disabled={isLoading}
+          aria-busy={isLoading}
           onClick={() => void handleSocialLogin()}
         >
           <GoogleLogo />
@@ -99,7 +101,7 @@ export function SocialForm({
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function GoogleLogo() {
@@ -129,5 +131,5 @@ function GoogleLogo() {
         fill="#EA4335"
       />
     </svg>
-  )
+  );
 }

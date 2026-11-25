@@ -1,9 +1,13 @@
-import { randomBytes } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import { expect, it, vi } from "vitest"
 import { betterAuth } from "better-auth"
 import { memoryAdapter } from "better-auth/adapters/memory"
 import { oauthProviderOpenIdConfigMetadata } from "@better-auth/oauth-provider"
 
+const loadScopes = vi.hoisted(() => vi.fn())
+vi.mock("@/models/oauth-scope-revision", () => ({
+  rawLoadOAuthScopeRevision: loadScopes,
+}))
 vi.mock("server-only", () => ({}))
 vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso.example",
@@ -14,18 +18,39 @@ vi.mock("@/utils/environment", () => ({
   googleClientSecret: undefined,
 }))
 vi.mock("@/database", () => ({ database: {} }))
-vi.mock("@/services/oauth-management", () => ({
-  getOAuthAdministratorRole: async () => "master",
+vi.mock("@/models/user", async (original) => ({
+  ...(await original<typeof import("@/models/user")>()),
+  rawGetOAuthAdministratorRoleManagement: async () => "master",
 }))
-vi.mock("@/services/oauth-client", () => ({
-  getOAuthClientOrigins: async () => ["https://sso.example"],
+vi.mock("@/models/oauth-client", () => ({
+  rawGetOAuthClientOrigins: async () => ["https://sso.example"],
+  rawGetSsoApplicationContext: async (id: string) => ({ id, name: "Fixture app", homepageUrl: "https://new-app.example" }),
 }))
-vi.mock("@/services/audit", () => ({
-  recordAdminAudit: async () => {},
-  newAuditRequestId: () => "fixture",
+vi.mock("@/models/audit-log", () => ({
+  rawRecordAuditManagement: async () => {},
+  rawNewAuditRequestId: () => "fixture",
 }))
-import { createAuth } from "@/lib/auth/server/index"
-import { withRequestedOAuthClientId } from "@/utils/oauth-client-credentials"
+import { authServer, createAuth } from "@/lib/auth/server/index"
+import { withRequestedOAuthClientId } from "@/lib/auth/server/client-credentials"
+
+it("initializes authServer lazily, retries a failed scope load, and shares the next load", async () => {
+  vi.stubEnv("BETTER_AUTH_SECRET", randomBytes(48).toString("base64url"))
+  try {
+    expect(loadScopes).not.toHaveBeenCalled()
+    loadScopes.mockRejectedValueOnce(new Error("registry unavailable"))
+    await expect(authServer.$context).rejects.toThrow("registry unavailable")
+    loadScopes.mockResolvedValueOnce({
+      revision: 1,
+      scopes: ["openid", "profile", "email", "offline_access"],
+    })
+    const [one, two] = await Promise.all([authServer.$context, authServer.$context])
+    expect(one).toBe(two)
+    expect(await authServer.api.getSession({ headers: new Headers() })).toBeNull()
+    expect(loadScopes).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
 
 it("uses DB-supplied scopes and native shared ownership, exact redirects and per-client resource links", async () => {
   const scopes = [
@@ -133,7 +158,7 @@ it("uses DB-supplied scopes and native shared ownership, exact redirects and per
     headers,
     body: {
       identifier: "https://api.new-app.example",
-      allowedScopes: ["new-app:read"],
+      allowedScopes: ["openid", "new-app:read"],
     },
   })
   const authorize = (
@@ -148,7 +173,7 @@ it("uses DB-supplied scopes and native shared ownership, exact redirects and per
           response_type: "code",
           scope: "openid new-app:read",
           resource,
-          code_challenge: "a".repeat(43),
+          code_challenge: createHash("sha256").update("a".repeat(43)).digest("base64url"),
           code_challenge_method: "S256",
           state: "fixture-state",
         })}`,
@@ -174,6 +199,22 @@ it("uses DB-supplied scopes and native shared ownership, exact redirects and per
     (allowed.headers.get("location") ?? "") + (await allowed.text())
   expect(allowedOutput).not.toContain("invalid_target")
   expect(allowedOutput).toContain("code=")
+  const code = new URL(allowed.headers.get("location")!).searchParams.get("code")!
+  const tokenResponse = await auth.handler(new Request("https://sso.example/auth/oauth2/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "authorization_code", client_id: client.client_id, code, redirect_uri: "https://new-app.example/auth/callback", code_verifier: "a".repeat(43) }),
+  }))
+  expect(tokenResponse.status).toBe(200)
+  const token = await tokenResponse.json()
+  const profileResponse = await auth.handler(new Request("https://sso.example/auth/oauth2/userinfo", {
+    headers: { Authorization: `Bearer ${token.access_token}` },
+  }))
+  const profile = await profileResponse.json()
+  expect(profileResponse.status, JSON.stringify(profile)).toBe(200)
+  expect(profile["https://sso.example/claims/app"]).toMatchObject({ id: client.client_id, name: "Fixture app" })
+  expect(profile["https://gorth.dev/claims/app"]).toBeUndefined()
+  expect(profile["https://gorth-auth.vercel.app/claims/app"]).toBeUndefined()
   await auth.api.adminUnlinkClientResource({ headers, params })
   const revoked = await authorize("https://api.new-app.example")
   expect(

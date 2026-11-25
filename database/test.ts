@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm/_relations"
+import { relations } from "drizzle-orm/_relations";
 import {
   type AnyPgColumn,
   boolean,
@@ -11,8 +11,8 @@ import {
   timestamp,
   uniqueIndex,
   varchar,
-} from "drizzle-orm/pg-core"
-import { v4 } from "@gorth-io/structure/cores/uuid"
+} from "drizzle-orm/pg-core";
+import { v4 } from "@gorth-com/structure/cores/uuid";
 
 export const categoryValues = [
   "FOLLOWING",
@@ -21,11 +21,11 @@ export const categoryValues = [
   "COMPLETED",
   "DROPPED",
   "RE_READING",
-] as const
+] as const;
 
-export type Category = (typeof categoryValues)[number]
+export type Category = (typeof categoryValues)[number];
 
-export const category = pgEnum("Category", categoryValues)
+export const category = pgEnum("Category", categoryValues);
 
 export const users = pgTable(
   "User",
@@ -54,8 +54,8 @@ export const users = pgTable(
   (table) => [
     uniqueIndex("User_username_key").on(table.username),
     uniqueIndex("User_email_key").on(table.email),
-  ]
-)
+  ],
+);
 
 export const accounts = pgTable(
   "Account",
@@ -96,10 +96,10 @@ export const accounts = pgTable(
     index("Account_userId_idx").on(table.userId),
     uniqueIndex("Account_provider_providerAccountId_key").on(
       table.provider,
-      table.providerAccountId
+      table.providerAccountId,
     ),
-  ]
-)
+  ],
+);
 
 export const sessions = pgTable(
   "Session",
@@ -123,8 +123,8 @@ export const sessions = pgTable(
   (table) => [
     uniqueIndex("Session_sessionToken_key").on(table.sessionToken),
     index("Session_userId_idx").on(table.userId),
-  ]
-)
+  ],
+);
 
 export const verificationTokens = pgTable(
   "VerificationToken",
@@ -136,10 +136,10 @@ export const verificationTokens = pgTable(
   (table) => [
     uniqueIndex("VerificationToken_identifier_token_key").on(
       table.identifier,
-      table.token
+      table.token,
     ),
-  ]
-)
+  ],
+);
 
 export const verifications = pgTable(
   "Verification",
@@ -156,8 +156,8 @@ export const verifications = pgTable(
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date()),
   },
-  (table) => [index("Verification_identifier_idx").on(table.identifier)]
-)
+  (table) => [index("Verification_identifier_idx").on(table.identifier)],
+);
 
 export const libraries = pgTable(
   "Library",
@@ -177,8 +177,8 @@ export const libraries = pgTable(
   (table) => [
     uniqueIndex("Library_userId_key").on(table.userId),
     index("Library_userId_idx").on(table.userId),
-  ]
-)
+  ],
+);
 
 export const mangas = pgTable("Manga", {
   id: varchar("mangadexId", { length: 191 }).primaryKey(),
@@ -192,7 +192,7 @@ export const mangas = pgTable("Manga", {
     .notNull()
     .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
-})
+});
 
 export const libraryMangas = pgTable(
   "LibraryManga",
@@ -216,16 +216,16 @@ export const libraryMangas = pgTable(
   (table) => [
     uniqueIndex("uq_library_manga_composite").on(
       table.libraryId,
-      table.mangaId
+      table.mangaId,
     ),
     index("idx_library_category_time").on(
       table.libraryId,
       table.category,
-      table.updatedAt.desc()
+      table.updatedAt.desc(),
     ),
     index("fk_library_manga_manga_cascade_idx").on(table.mangaId),
-  ]
-)
+  ],
+);
 
 export const mangaComments = pgTable(
   "MangaComment",
@@ -243,7 +243,7 @@ export const mangaComments = pgTable(
       .references(() => mangas.id, { onDelete: "cascade" }),
     parentId: varchar("parentId", { length: 191 }).references(
       (): AnyPgColumn => mangaComments.id,
-      { onDelete: "cascade" }
+      { onDelete: "cascade" },
     ),
     createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
       .notNull()
@@ -258,10 +258,10 @@ export const mangaComments = pgTable(
     index("MangaComment_parentId_idx").on(table.parentId),
     index("MangaComment_mangaId_createdAt_idx").on(
       table.mangaId,
-      table.createdAt.desc()
+      table.createdAt.desc(),
     ),
-  ]
-)
+  ],
+);
 
 export const chapters = pgTable("Chapter", {
   id: varchar("mangadexId", { length: 191 }).primaryKey(),
@@ -272,7 +272,7 @@ export const chapters = pgTable("Chapter", {
     .notNull()
     .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
-})
+});
 
 export const chapterComments = pgTable(
   "ChapterComment",
@@ -293,7 +293,7 @@ export const chapterComments = pgTable(
       .references(() => chapters.id, { onDelete: "cascade" }),
     parentId: varchar("parentId", { length: 191 }).references(
       (): AnyPgColumn => chapterComments.id,
-      { onDelete: "cascade" }
+      { onDelete: "cascade" },
     ),
     createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
       .notNull()
@@ -308,10 +308,10 @@ export const chapterComments = pgTable(
     index("ChapterComment_parentId_idx").on(table.parentId),
     index("ChapterComment_chapterId_createdAt_idx").on(
       table.chapterId,
-      table.createdAt.desc()
+      table.createdAt.desc(),
     ),
-  ]
-)
+  ],
+);
 
 export const notifications = pgTable(
   "Notify",
@@ -330,10 +330,10 @@ export const notifications = pgTable(
     index("Notify_toUserId_isRead_idx").on(table.toUserId, table.isRead),
     index("Notify_toUserId_createdAt_idx").on(
       table.toUserId,
-      table.createdAt.desc()
+      table.createdAt.desc(),
     ),
-  ]
-)
+  ],
+);
 
 export const usersRelations = relations(users, ({ many, one }) => ({
   accounts: many(accounts),
@@ -347,21 +347,21 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   }),
   mangaComments: many(mangaComments),
   chapterComments: many(chapterComments),
-}))
+}));
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
   user: one(users, {
     fields: [accounts.userId],
     references: [users.id],
   }),
-}))
+}));
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, {
     fields: [sessions.userId],
     references: [users.id],
   }),
-}))
+}));
 
 export const librariesRelations = relations(libraries, ({ many, one }) => ({
   user: one(users, {
@@ -369,12 +369,12 @@ export const librariesRelations = relations(libraries, ({ many, one }) => ({
     references: [users.id],
   }),
   mangas: many(libraryMangas),
-}))
+}));
 
 export const mangasRelations = relations(mangas, ({ many }) => ({
   libraries: many(libraryMangas),
   comments: many(mangaComments),
-}))
+}));
 
 export const libraryMangasRelations = relations(libraryMangas, ({ one }) => ({
   library: one(libraries, {
@@ -385,7 +385,7 @@ export const libraryMangasRelations = relations(libraryMangas, ({ one }) => ({
     fields: [libraryMangas.mangaId],
     references: [mangas.id],
   }),
-}))
+}));
 
 export const mangaCommentsRelations = relations(
   mangaComments,
@@ -406,12 +406,12 @@ export const mangaCommentsRelations = relations(
     replies: many(mangaComments, {
       relationName: "mangaCommentReplies",
     }),
-  })
-)
+  }),
+);
 
 export const chaptersRelations = relations(chapters, ({ many }) => ({
   comments: many(chapterComments),
-}))
+}));
 
 export const chapterCommentsRelations = relations(
   chapterComments,
@@ -432,8 +432,8 @@ export const chapterCommentsRelations = relations(
     replies: many(chapterComments, {
       relationName: "chapterCommentReplies",
     }),
-  })
-)
+  }),
+);
 
 export const notificationsRelations = relations(notifications, ({ one }) => ({
   toUser: one(users, {
@@ -441,26 +441,26 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
     references: [users.id],
     relationName: "notificationsToUser",
   }),
-}))
+}));
 
-export type User = typeof users.$inferSelect
-export type Account = typeof accounts.$inferSelect
-export type Session = typeof sessions.$inferSelect
-export type VerificationToken = typeof verificationTokens.$inferSelect
-export type Verification = typeof verifications.$inferSelect
-export type Library = typeof libraries.$inferSelect
-export type Manga = typeof mangas.$inferSelect
-export type LibraryManga = typeof libraryMangas.$inferSelect
-export type MangaComment = typeof mangaComments.$inferSelect
-export type Chapter = typeof chapters.$inferSelect
-export type ChapterComment = typeof chapterComments.$inferSelect
-export type Notification = typeof notifications.$inferSelect
+export type User = typeof users.$inferSelect;
+export type Account = typeof accounts.$inferSelect;
+export type Session = typeof sessions.$inferSelect;
+export type VerificationToken = typeof verificationTokens.$inferSelect;
+export type Verification = typeof verifications.$inferSelect;
+export type Library = typeof libraries.$inferSelect;
+export type Manga = typeof mangas.$inferSelect;
+export type LibraryManga = typeof libraryMangas.$inferSelect;
+export type MangaComment = typeof mangaComments.$inferSelect;
+export type Chapter = typeof chapters.$inferSelect;
+export type ChapterComment = typeof chapterComments.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
 
-export type NewLibrary = typeof libraries.$inferInsert
-export type NewManga = typeof mangas.$inferInsert
-export type NewLibraryManga = typeof libraryMangas.$inferInsert
-export type NewMangaComment = typeof mangaComments.$inferInsert
-export type NewChapterComment = typeof chapterComments.$inferInsert
+export type NewLibrary = typeof libraries.$inferInsert;
+export type NewManga = typeof mangas.$inferInsert;
+export type NewLibraryManga = typeof libraryMangas.$inferInsert;
+export type NewMangaComment = typeof mangaComments.$inferInsert;
+export type NewChapterComment = typeof chapterComments.$inferInsert;
 
 export const appSchema = {
   users,
@@ -475,13 +475,13 @@ export const appSchema = {
   chapters,
   chapterComments,
   notifications,
-}
+};
 
 export const betterAuthSchema = {
   user: users,
   session: sessions,
   account: accounts,
   verification: verifications,
-}
+};
 
-export type AppSchema = typeof appSchema
+export type AppSchema = typeof appSchema;

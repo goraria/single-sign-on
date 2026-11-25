@@ -66,7 +66,7 @@ afterAll(async () => {
   }
 })
 it("owner needs no team row and gets access to all real teams", async () => {
-  const r = await services.getCommerceAuthorization(owner, resource)
+  const r = await services.rawGetCommerceAuthorization(owner, resource)
   expect(r.authorization_details).toHaveLength(3)
   expect(r.authorization_details).toContainEqual({
     type: "commerce",
@@ -80,7 +80,7 @@ it("owner needs no team row and gets access to all real teams", async () => {
   ).toBe(0)
 })
 it("one user has independent roles in two branches", async () => {
-  const r = await services.getCommerceAuthorization(manager, resource)
+  const r = await services.rawGetCommerceAuthorization(manager, resource)
   expect(r.authorization_details).toHaveLength(2)
   expect(
     r.authorization_details.find((d) => d.team_id === teamA)!.actions
@@ -91,24 +91,24 @@ it("one user has independent roles in two branches", async () => {
 })
 it("org membership without branch assignment grants no business authority", async () => {
   expect(
-    (await services.getCommerceAuthorization(orphan, resource))
+    (await services.rawGetCommerceAuthorization(orphan, resource))
       .authorization_details
   ).toEqual([])
   expect(
-    (await services.getCommerceAuthorization(outsider, resource))
+    (await services.rawGetCommerceAuthorization(outsider, resource))
       .authorization_details
   ).toEqual([])
 })
 it("manager cannot self-promote or assign another manager", async () => {
   await expect(
-    services.updateCommerceTeamRole(manager, {
+    services.rawUpdateCommerceTeamRole(manager, {
       teamId: teamA,
       userId: manager,
       role: "manager",
     })
   ).rejects.toMatchObject({ status: 403 })
   await expect(
-    services.updateCommerceTeamRole(manager, {
+    services.rawUpdateCommerceTeamRole(manager, {
       teamId: teamA,
       userId: staff,
       role: "manager",
@@ -116,13 +116,13 @@ it("manager cannot self-promote or assign another manager", async () => {
   ).rejects.toMatchObject({ status: 403 })
 })
 it("role changes and membership revocation affect the next snapshot", async () => {
-  await services.updateCommerceTeamRole(manager, {
+  await services.rawUpdateCommerceTeamRole(manager, {
     teamId: teamA,
     userId: staff,
     role: "inventory",
   })
   expect(
-    (await services.getCommerceAuthorization(staff, resource))
+    (await services.rawGetCommerceAuthorization(staff, resource))
       .authorization_details[0]!.actions
   ).toContain("inventory:write")
   await db.pool.query(
@@ -130,7 +130,7 @@ it("role changes and membership revocation affect the next snapshot", async () =
     [staff, teamA]
   )
   expect(
-    (await services.getCommerceAuthorization(staff, resource))
+    (await services.rawGetCommerceAuthorization(staff, resource))
       .authorization_details
   ).toEqual([])
   await db.pool.query(
@@ -138,20 +138,20 @@ it("role changes and membership revocation affect the next snapshot", async () =
     [manager, org]
   )
   expect(
-    (await services.getCommerceAuthorization(manager, resource))
+    (await services.rawGetCommerceAuthorization(manager, resource))
       .authorization_details
   ).toEqual([])
 })
 it("live ban/status overrides otherwise valid OAuth identity", async () => {
   await db.pool.query('UPDATE "user" SET banned=true WHERE id=$1', [owner])
   await expect(
-    services.getCommerceAuthorization(owner, resource)
+    services.rawGetCommerceAuthorization(owner, resource)
   ).rejects.toMatchObject({ status: 403 })
   await db.pool.query(
     "UPDATE \"user\" SET banned=false,status='suspended' WHERE id=$1",
     [owner]
   )
   await expect(
-    services.getCommerceAuthorization(owner, resource)
+    services.rawGetCommerceAuthorization(owner, resource)
   ).rejects.toMatchObject({ status: 403 })
 })

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { getOAuthScopeGroups } from "@/utils/client/oauth-scope-groups"
+import { getOAuthScopeGroups } from "@/utils/oauth"
 
 it.each([
   ["a:b:x", ["a", "b"]],

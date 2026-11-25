@@ -1,21 +1,22 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
+import type { ReactNode } from "react";
 import {
   Monitor,
   Palette,
   UserCog,
   Wrench,
-} from "@gorth-io/primitive/cores/lucide"
-import { Separator } from "@gorth-io/primitive/default/separator"
-import { SidebarNav, type PreferenceNavItem } from "./sidebar-nav"
+} from "@gorth-com/primitive/cores/lucide";
+import { Separator } from "@gorth-com/primitive/default/separator";
+import { SidebarNav } from "./sidebar-nav";
+import type { PreferenceNavItem } from "@/utils/interface";
 
 const preferenceItems: PreferenceNavItem[] = [
   { title: "Profile", href: "/settings/profile", icon: UserCog },
   { title: "Account", href: "/settings/account", icon: Wrench },
   { title: "Appearance", href: "/settings/appearance", icon: Palette },
   { title: "Display", href: "/settings/display", icon: Monitor },
-]
+];
 
 export function SettingsShell({ children }: { children: ReactNode }) {
   return (
@@ -38,5 +39,5 @@ export function SettingsShell({ children }: { children: ReactNode }) {
         </div>
       </div>
     </div>
-  )
+  );
 }

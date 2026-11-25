@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@gorth-io/primitive/cores/lucide"
+import { ArrowUpRight } from "@gorth-com/primitive/cores/lucide";
 
 import {
   Card,
@@ -7,8 +7,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-io/primitive/default/card"
-import { Separator } from "@gorth-io/primitive/default/separator"
+} from "@gorth-com/primitive/default/card";
+import { Separator } from "@gorth-com/primitive/default/separator";
 
 const categories = [
   {
@@ -26,7 +26,7 @@ const categories = [
     share: 24,
     color: "var(--chart-1)",
   },
-] as const
+] as const;
 
 const products = [
   {
@@ -47,7 +47,7 @@ const products = [
     share: "18%",
     sales: "$8,930",
   },
-] as const
+] as const;
 
 export function TopProducts() {
   return (
@@ -126,5 +126,5 @@ export function TopProducts() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
