@@ -12,6 +12,12 @@ import {
   CardContent,
 } from "@gorth-com/primitive/default/card";
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemTitle,
+} from "@gorth-com/primitive/default/item";
+import {
   Table,
   TableHeader,
   TableBody,
@@ -88,9 +94,13 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
       setRemoved((current) => [...new Set([...current, scope])]);
   };
   const groups = (scope: string) => (
-    <div className="flex flex-nowrap items-center gap-1 overflow-x-auto">
+    <div className="flex flex-wrap items-center gap-1">
       {getOAuthScopeGroups(scope).map((group, index) => (
-        <Badge key={index} variant="outline">
+        <Badge
+          key={index}
+          variant="outline"
+          className="h-auto max-w-full wrap-anywhere whitespace-normal"
+        >
           {group}
         </Badge>
       ))}
@@ -211,18 +221,18 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
               </div>
             ) : (
               <>
-                <TabsContent value="list">
+                <TabsContent value="list" className="p-0">
                   <Table className="table-fixed">
                     <colgroup>
                       <col />
-                      <col style={{ width: 200 }} />
-                      <col style={{ width: 50 }} />
+                      <col style={{ width: "clamp(10rem, 30%, 18rem)" }} />
+                      <col style={{ width: 88 }} />
                     </colgroup>
                     <TableHeader>
                       <TableRow className="h-14">
-                        <TableHead className="h-14 pl-0">Scope</TableHead>
-                        <TableHead className="h-14 px-0">Group</TableHead>
-                        <TableHead className="h-14 px-0">
+                        <TableHead className="h-14 px-6">Scope</TableHead>
+                        <TableHead className="h-14 px-6">Group</TableHead>
+                        <TableHead className="h-14 px-6">
                           <span className="sr-only">Actions</span>
                         </TableHead>
                       </TableRow>
@@ -230,22 +240,22 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                     <TableBody>
                       {rows.map((scope) => (
                         <TableRow key={scope} className="h-14">
-                          <TableCell className="h-14 pl-0">
+                          <TableCell className="h-14 px-6">
                             <span className="block truncate" title={scope}>
                               {scope}
                             </span>
                           </TableCell>
-                          <TableCell className="h-14 px-0">
+                          <TableCell className="h-14 px-6">
                             {groups(scope)}
                           </TableCell>
-                          <TableCell className="h-14 px-0 text-right">
+                          <TableCell className="h-14 px-6 text-right">
                             {action(scope)}
                           </TableCell>
                         </TableRow>
                       ))}
                       {!rows.length && (
                         <TableRow className="h-14">
-                          <TableCell colSpan={3} className="text-center">
+                          <TableCell colSpan={3} className="px-6 text-center">
                             No scopes found.
                           </TableCell>
                         </TableRow>
@@ -253,21 +263,18 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                     </TableBody>
                   </Table>
                 </TabsContent>
-                <TabsContent value="grid">
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <TabsContent value="grid" className="@container p-6">
+                  <div className="grid gap-4 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
                     {rows.map((scope) => (
-                      <Card key={scope}>
-                        <CardHeader className="flex flex-row items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <CardTitle className="break-all">{scope}</CardTitle>
-                            <CardDescription className="sr-only">
-                              OAuth scope
-                            </CardDescription>
-                          </div>
-                          {action(scope)}
-                        </CardHeader>
-                        <CardContent>{groups(scope)}</CardContent>
-                      </Card>
+                      <Item key={scope} variant="outline" className="p-4">
+                        <ItemContent className="min-w-0">
+                          <ItemTitle className="break-all">{scope}</ItemTitle>
+                          {scope.includes(":") && groups(scope)}
+                        </ItemContent>
+                        {canPublish && (
+                          <ItemActions>{action(scope)}</ItemActions>
+                        )}
+                      </Item>
                     ))}
                     {!rows.length && (
                       <p className="col-span-full py-4 text-center">

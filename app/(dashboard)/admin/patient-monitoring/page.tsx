@@ -1,4 +1,4 @@
-import Dashboard from "@/features/admin-dashboards/patient-monitoring"
+import Dashboard from "@/features/dashboard/admin/patient-monitoring"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export default async function Page() {

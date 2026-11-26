@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { join } from "node:path"
 import { expect, it } from "vitest"
-import { infrastructureGroups } from "@/features/admin-dashboards/infrastructure/_components/infrastructure-data"
+import { infrastructureGroups } from "@/features/dashboard/admin/infrastructure/_components/infrastructure-data"
 
 it("uses the SSO domain instead of the old template domain", () => {
   const domains = infrastructureGroups.flatMap((group) =>
@@ -27,6 +27,6 @@ it("does not retain template deployment URLs in dashboard source", () => {
     }
   }
   inspect(
-    fileURLToPath(new URL("../features/admin-dashboards", import.meta.url))
+    fileURLToPath(new URL("../features/dashboard/admin", import.meta.url))
   )
 })

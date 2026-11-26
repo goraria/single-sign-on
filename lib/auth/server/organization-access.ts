@@ -11,7 +11,7 @@ import { rawCreateServiceError } from "@/models/index"
 import {
   rawGetCommerceRegistration,
   rawUpdateCommerceTeamRole,
-} from "@/services/commerce-access";
+} from "@/services/organization-access";
 import { teamMemberRoleInput } from "@/schemas/team-member";
 import {
   accessTokenAlgorithms,

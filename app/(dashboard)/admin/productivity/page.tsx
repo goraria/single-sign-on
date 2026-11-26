@@ -1,4 +1,4 @@
-import Dashboard from "@/features/admin-dashboards/productivity"
+import Dashboard from "@/features/dashboard/admin/productivity"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export default async function Page() {

@@ -1,5 +1,5 @@
-import { requireCommerceUser } from "@/lib/auth/server/commerce-access"
-import { rawGetCommerceAuthorization } from "@/services/commerce-access"
+import { requireCommerceUser } from "@/lib/auth/server/organization-access"
+import { rawGetCommerceAuthorization } from "@/services/organization-access"
 import { HTTPException } from "hono/http-exception"
 import { isInsufficientScopeError } from "better-auth/oauth2"
 const headers = {

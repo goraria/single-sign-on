@@ -9,7 +9,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso-bearer.test",
 }));
-vi.mock("@/services/commerce-access", () => ({
+vi.mock("@/services/organization-access", () => ({
   rawGetCommerceRegistration: registry,
   rawUpdateCommerceTeamRole: vi.fn(),
 }));
@@ -23,7 +23,7 @@ vi.mock("@/models/index", async () => {
     ) => new HTTPException(status, { message }),
   };
 });
-import { requireCommerceUser } from "@/lib/auth/server/commerce-access";
+import { requireCommerceUser } from "@/lib/auth/server/organization-access";
 let keys: Awaited<ReturnType<typeof generateKeyPair>>,
   jwk: Record<string, unknown>;
 const resource = "https://commerce.test",
@@ -65,7 +65,7 @@ async function request(
       .setProtectedHeader({ alg: "ES256", typ: "at+jwt", kid: "commerce-sso" })
       .sign(keys.privateKey);
   return new Request(
-    "https://sso-bearer.test/external/commerce/authorization",
+    "https://sso-bearer.test/external/organization/authorization",
     {
       headers: {
         Authorization: "Bearer " + token,

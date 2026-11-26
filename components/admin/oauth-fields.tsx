@@ -5,12 +5,13 @@ import { Button } from "@gorth-com/primitive/custom/button";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
+import { Separator } from "@gorth-com/primitive/default/separator";
 import {
   Command,
   CommandEmpty,
@@ -47,14 +48,23 @@ export function TextField({
   label,
   children,
   id,
+  help,
 }: {
   label: string;
   children: React.ReactNode;
   id?: string;
+  help?: React.ReactNode;
 }) {
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      {help ? (
+        <div className="flex items-center gap-2">
+          <Label htmlFor={id}>{label}</Label>
+          {help}
+        </div>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       {children}
     </div>
   );
@@ -156,7 +166,7 @@ export function MultiSelectField({
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-(--anchor-width) p-0">
-          <Command>
+          <Command className="p-0">
             <CommandInput placeholder={`Search ${label.toLowerCase()}...`} />
             <CommandList>
               <CommandEmpty>No options found.</CommandEmpty>
@@ -210,28 +220,24 @@ export function UriTableField({
   onRemove: (index: number) => void;
 }) {
   return (
-    <Card>
-      <CardHeader>
+    <Card className="gap-0 py-0">
+      <CardHeader className="py-6">
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
-        <CardAction>
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-            <Plus className="size-4" /> Add row
-          </Button>
-        </CardAction>
       </CardHeader>
+      <Separator />
       <CardContent className="px-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-6">URL</TableHead>
-              <TableHead className="w-20 pr-6 text-right">Action</TableHead>
+              <TableHead className="h-14 pl-6">URL</TableHead>
+              <TableHead className="h-14 w-20 pr-6" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {values.length ? (
               values.map((value, index) => (
-                <TableRow key={`${title}-${index}`}>
+                <TableRow key={`${title}-${index}`} className="h-14">
                   <TableCell className="py-2 pl-6">
                     <Input
                       type="url"
@@ -245,13 +251,13 @@ export function UriTableField({
                   <TableCell className="pr-6 text-right">
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="destructive"
                       size="icon"
                       disabled={required && values.length === 1}
                       aria-label={`Remove ${title} row ${index + 1}`}
                       onClick={() => onRemove(index)}
                     >
-                      <Trash2 className="size-4 text-destructive" />
+                      <Trash2 />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -260,7 +266,7 @@ export function UriTableField({
               <TableRow>
                 <TableCell
                   colSpan={2}
-                  className="h-20 text-center text-muted-foreground"
+                  className="h-14 text-center text-muted-foreground"
                 >
                   No URLs added. Use Add row to create one.
                 </TableCell>
@@ -269,6 +275,12 @@ export function UriTableField({
           </TableBody>
         </Table>
       </CardContent>
+      <Separator />
+      <CardFooter className="justify-end py-4">
+        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+          <Plus data-icon="inline-start" /> Add row
+        </Button>
+      </CardFooter>
     </Card>
   );
 }

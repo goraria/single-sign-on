@@ -6,12 +6,20 @@ import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
 import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
 import { Label } from "@gorth-com/primitive/default/label";
+import { Info } from "@gorth-com/primitive/cores/lucide";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@gorth-com/primitive/custom/tooltip";
 import {
   Select,
   SelectGroup,
@@ -36,6 +44,31 @@ import {
 } from "@/utils/formatter";
 import { TextField, MultiSelectField } from "@/components/admin/oauth-fields";
 import type { OAuthResource, OAuthResourceFormState } from "@/utils/interface";
+
+function ResourceHelp({
+  label,
+  children,
+}: {
+  label: string;
+  children: string;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={`About ${label}`}
+            className="inline-flex shrink-0 text-muted-foreground"
+          />
+        }
+      >
+        <Info className="size-4" aria-hidden="true" />
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">{children}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function OAuthResourceEditor({ id }: { id: string }) {
   const resourceQuery = useOAuthResourceQuery(id);
@@ -111,181 +144,195 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
           {error.message}
         </div>
       ) : null}
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Resource details</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <TextField label="Name" id="resource-name">
-              <Input
-                id="resource-name"
-                value={form.name}
-                required
-                maxLength={255}
-                onChange={(event) => update("name", event.target.value)}
-              />
-            </TextField>
-            <TextField
-              label="Directory application key"
-              id="resource-application"
-            >
-              <Input
+      <TooltipProvider>
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Card>
+            <CardHeader>
+              <CardTitle>Resource details</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <TextField label="Name" id="resource-name">
+                <Input
+                  id="resource-name"
+                  value={form.name}
+                  required
+                  maxLength={255}
+                  onChange={(event) => update("name", event.target.value)}
+                />
+              </TextField>
+              <TextField
+                label="Directory application key"
                 id="resource-application"
-                value={form.application}
-                maxLength={64}
-                placeholder="shared-payment-gateway"
-                onChange={(event) => update("application", event.target.value)}
-              />
-            </TextField>
-            <p className="text-sm text-muted-foreground">
-              Services resolve this resource through SSO using its directory
-              key. Changing it affects routing; it does not grant client
-              permissions.
-            </p>
-            <TextField
-              label="Audience / resource identifier"
-              id="resource-identifier"
-            >
-              <Input
-                id="resource-identifier"
-                type="url"
-                value={form.identifier}
-                required
-                disabled={Boolean(resource)}
-                placeholder="https://service.example.com"
-                onChange={(event) => update("identifier", event.target.value)}
-              />
-            </TextField>
-            <p className="text-sm text-muted-foreground">
-              The audience cannot be renamed after creation. Apps must request
-              this exact identifier to use the service.
-            </p>
-            <TextField
-              label="Access token TTL (seconds)"
-              id="resource-access-ttl"
-            >
-              <Input
-                id="resource-access-ttl"
-                type="number"
-                min={1}
-                max={2147483647}
-                step={1}
-                value={form.accessTokenTtl}
-                placeholder="Provider default"
-                onChange={(event) =>
-                  update("accessTokenTtl", event.target.value)
-                }
-              />
-            </TextField>
-            <TextField
-              label="Refresh token TTL (seconds)"
-              id="resource-refresh-ttl"
-            >
-              <Input
-                id="resource-refresh-ttl"
-                type="number"
-                min={1}
-                max={2147483647}
-                step={1}
-                value={form.refreshTokenTtl}
-                placeholder="Provider default"
-                onChange={(event) =>
-                  update("refreshTokenTtl", event.target.value)
-                }
-              />
-            </TextField>
-            <TextField label="Signing algorithm" id="resource-algorithm">
-              <Select
-                value={form.signingAlgorithm || "default"}
-                onValueChange={(value) =>
-                  update(
-                    "signingAlgorithm",
-                    oauthSigningAlgorithms.find(
-                      (algorithm) => algorithm === value,
-                    ) ?? "",
-                  )
+                help={
+                  <ResourceHelp label="directory application key">
+                    Services use this key to find the resource in SSO. Changing
+                    it affects routing and leaves client permissions as
+                    configured.
+                  </ResourceHelp>
                 }
               >
-                <SelectTrigger id="resource-algorithm" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="default">Provider default</SelectItem>
-                    {oauthSigningAlgorithms.map((algorithm) => (
-                      <SelectItem key={algorithm} value={algorithm}>
-                        {algorithm}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </TextField>
-            <TextField label="Signing key ID" id="resource-key-id">
-              <Input
-                id="resource-key-id"
-                value={form.signingKeyId}
-                placeholder="Provider default"
-                onChange={(event) => update("signingKeyId", event.target.value)}
-              />
-            </TextField>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>OAuth policy</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <Label className="flex items-center gap-2">
-              <Checkbox
-                checked={form.restrictScopes}
-                onCheckedChange={(checked) =>
-                  update("restrictScopes", Boolean(checked))
-                }
-              />
-              Restrict allowed scopes
-            </Label>
-            {form.restrictScopes ? (
-              <MultiSelectField
-                label="Allowed scopes"
-                placeholder="Select scopes"
-                options={scopeOptions}
-                value={form.allowedScopes}
-                onChange={(value) => update("allowedScopes", value)}
-              />
-            ) : null}
-            <p className="text-sm text-muted-foreground">
-              An empty restricted list denies all scopes. Turning off the
-              restriction leaves scope validation to the provider and client
-              policy; it does not grant access by itself.
-            </p>
-            <Label className="flex items-center gap-2">
-              <Checkbox
-                checked={form.dpopBoundAccessTokensRequired}
-                onCheckedChange={(checked) =>
-                  update("dpopBoundAccessTokensRequired", Boolean(checked))
-                }
-              />
-              Require DPoP-bound access tokens
-            </Label>
-            <Label className="flex items-center gap-2">
-              <Checkbox
-                checked={form.disabled}
-                onCheckedChange={(checked) =>
-                  update("disabled", Boolean(checked))
-                }
-              />
-              Disabled
-            </Label>
-            <p className="text-sm text-muted-foreground">
-              This form changes token policy only. It does not deploy a service,
-              configure storage credentials or automatically link existing
-              clients.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+                <Input
+                  id="resource-application"
+                  value={form.application}
+                  maxLength={64}
+                  placeholder="shared-payment-gateway"
+                  onChange={(event) =>
+                    update("application", event.target.value)
+                  }
+                />
+              </TextField>
+              <div className="sm:col-span-2">
+                <TextField
+                  label="Audience / resource identifier"
+                  id="resource-identifier"
+                  help={
+                    <ResourceHelp label="audience">
+                      Apps must request this exact identifier. It is fixed once
+                      the resource is created.
+                    </ResourceHelp>
+                  }
+                >
+                  <Input
+                    id="resource-identifier"
+                    type="url"
+                    value={form.identifier}
+                    required
+                    disabled={Boolean(resource)}
+                    placeholder="https://service.example.com"
+                    onChange={(event) =>
+                      update("identifier", event.target.value)
+                    }
+                  />
+                </TextField>
+              </div>
+              <TextField
+                label="Access token TTL (seconds)"
+                id="resource-access-ttl"
+              >
+                <Input
+                  id="resource-access-ttl"
+                  type="number"
+                  min={1}
+                  max={2147483647}
+                  step={1}
+                  value={form.accessTokenTtl}
+                  placeholder="Provider default"
+                  onChange={(event) =>
+                    update("accessTokenTtl", event.target.value)
+                  }
+                />
+              </TextField>
+              <TextField
+                label="Refresh token TTL (seconds)"
+                id="resource-refresh-ttl"
+              >
+                <Input
+                  id="resource-refresh-ttl"
+                  type="number"
+                  min={1}
+                  max={2147483647}
+                  step={1}
+                  value={form.refreshTokenTtl}
+                  placeholder="Provider default"
+                  onChange={(event) =>
+                    update("refreshTokenTtl", event.target.value)
+                  }
+                />
+              </TextField>
+              <TextField label="Signing algorithm" id="resource-algorithm">
+                <Select
+                  value={form.signingAlgorithm || "default"}
+                  onValueChange={(value) =>
+                    update(
+                      "signingAlgorithm",
+                      oauthSigningAlgorithms.find(
+                        (algorithm) => algorithm === value,
+                      ) ?? "",
+                    )
+                  }
+                >
+                  <SelectTrigger id="resource-algorithm" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="default">Provider default</SelectItem>
+                      {oauthSigningAlgorithms.map((algorithm) => (
+                        <SelectItem key={algorithm} value={algorithm}>
+                          {algorithm}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </TextField>
+              <TextField label="Signing key ID" id="resource-key-id">
+                <Input
+                  id="resource-key-id"
+                  value={form.signingKeyId}
+                  placeholder="Provider default"
+                  onChange={(event) =>
+                    update("signingKeyId", event.target.value)
+                  }
+                />
+              </TextField>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>OAuth policy</CardTitle>
+              <CardDescription>
+                This form configures token policy. Service deployments, storage
+                credentials and client links are managed separately.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <div className="flex items-center gap-2">
+                <Label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={form.restrictScopes}
+                    onCheckedChange={(checked) =>
+                      update("restrictScopes", Boolean(checked))
+                    }
+                  />
+                  Restrict allowed scopes
+                </Label>
+                <ResourceHelp label="allowed scope restrictions">
+                  An empty restricted list denies all scopes. With the
+                  restriction off, provider and client policies still apply.
+                </ResourceHelp>
+              </div>
+              {form.restrictScopes ? (
+                <MultiSelectField
+                  label="Allowed scopes"
+                  placeholder="Select scopes"
+                  options={scopeOptions}
+                  value={form.allowedScopes}
+                  onChange={(value) => update("allowedScopes", value)}
+                />
+              ) : null}
+              <Label className="flex items-center gap-2">
+                <Checkbox
+                  checked={form.dpopBoundAccessTokensRequired}
+                  onCheckedChange={(checked) =>
+                    update("dpopBoundAccessTokensRequired", Boolean(checked))
+                  }
+                />
+                Require DPoP-bound access tokens
+              </Label>
+              <Label className="flex items-center gap-2">
+                <Checkbox
+                  checked={form.disabled}
+                  onCheckedChange={(checked) =>
+                    update("disabled", Boolean(checked))
+                  }
+                />
+                Disabled
+              </Label>
+            </CardContent>
+          </Card>
+        </div>
+      </TooltipProvider>
     </form>
   );
 }

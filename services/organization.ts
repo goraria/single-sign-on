@@ -3,8 +3,8 @@ import { sql } from "drizzle-orm";
 import { APIError } from "better-auth";
 import { database } from "@/database";
 import { authServer } from "@/lib/auth/server";
-import { requireCommerceUser } from "@/lib/auth/server/commerce-access";
-import { commerceOrganizationDelegation } from "@/lib/auth/server/commerce-organization";
+import { requireCommerceUser } from "@/lib/auth/server/organization-access";
+import { commerceOrganizationDelegation } from "@/lib/auth/server/organization";
 import {
   getOrganizationOperation,
   teamMemberOutput,
@@ -13,7 +13,7 @@ import { teamMemberRoleInput } from "@/schemas/team-member";
 import {
   rawUpdateCommerceTeamRole,
   rawGetCommerceTeamUsers,
-} from "@/services/commerce-access";
+} from "@/services/organization-access";
 import { formatCommerceTeamMembers } from "@/utils/formatter";
 import { rawCreateServiceError } from "@/models/index"
 

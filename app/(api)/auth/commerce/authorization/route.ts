@@ -1,4 +1,4 @@
-export { actCommerceAuthorization as GET } from "@/controllers/commerce-authorization"
+export { actCommerceAuthorization as GET } from "@/controllers/organization-authorization"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"

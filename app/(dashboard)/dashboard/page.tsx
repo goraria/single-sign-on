@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import { LoadingScreen } from "@/features/shared/loading"
-import { DashboardRedirect } from "@/features/role-dashboard/redirect"
+import { DashboardRedirect } from "@/features/dashboard/role/redirect"
 
 export default function Page() {
   return (

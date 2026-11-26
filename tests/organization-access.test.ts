@@ -19,7 +19,7 @@ import {
   rawGetCommerceAuthorization,
   rawUpdateCommerceTeamRole,
   rawGetCommerceRegistration,
-} from "@/services/commerce-access";
+} from "@/services/organization-access";
 import { teamMemberRoleInput } from "@/schemas/team-member";
 beforeEach(() => {
   state.rows = [];

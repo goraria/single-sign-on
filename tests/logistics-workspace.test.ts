@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, it } from "vitest"
-import { shipments } from "@/features/admin-dashboards/logistics/_components/shipment-data"
-import { ShipmentRouteMap } from "@/features/admin-dashboards/logistics/_components/shipment-route-map"
+import { shipments } from "@/features/dashboard/admin/logistics/_components/shipment-data"
+import { ShipmentRouteMap } from "@/features/dashboard/admin/logistics/_components/shipment-route-map"
 
 const shipment = shipments[0]
 
@@ -45,17 +45,17 @@ it("confines logistics scrolling to the shipment list, leaving other dashboards 
   expect(shell).toContain('usePathname() === "/admin/logistics"')
   expect(shell).toContain('"min-h-0 min-w-0 overflow-hidden"')
   const logistics = source(
-    "features/admin-dashboards/logistics/_components/logistics.tsx"
+    "features/dashboard/admin/logistics/_components/logistics.tsx"
   )
   expect(logistics).not.toContain("--dashboard-header-height")
   expect(logistics).toContain("h-full min-h-0 flex-1 overflow-hidden")
   expect(logistics).toContain(">(shipments[0].id)")
   const details = source(
-    "features/admin-dashboards/logistics/_components/shipment-details.tsx"
+    "features/dashboard/admin/logistics/_components/shipment-details.tsx"
   )
   expect(details).not.toContain("overflow-auto")
   const list = source(
-    "features/admin-dashboards/logistics/_components/shipment-list.tsx"
+    "features/dashboard/admin/logistics/_components/shipment-list.tsx"
   )
   expect(list).toContain('<ScrollArea className="h-0 flex-1">')
 })

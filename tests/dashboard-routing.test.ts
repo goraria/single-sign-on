@@ -25,7 +25,7 @@ vi.mock("@/services/session", () => ({ rawGetSession: mocks.getSession }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/layouts/dashboard-shell", () => ({ DashboardShell: () => null }));
 
-import { DashboardRedirect as DashboardPage } from "@/features/role-dashboard/redirect";
+import { DashboardRedirect as DashboardPage } from "@/features/dashboard/role/redirect";
 import { RoleDashboardLayout } from "@/layouts/role-dashboard";
 
 beforeEach(() => {

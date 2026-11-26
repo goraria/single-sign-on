@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { expect, it, vi } from "vitest"
 import { defaultAuthRedirect } from "@/utils/constant"
 import { resolveInternalPath } from "@/utils/formatter"
-vi.mock("@/features/role-dashboard/redirect", () => ({
+vi.mock("@/features/dashboard/role/redirect", () => ({
   DashboardRedirect: () => null,
 }))
 import Page from "@/app/(dashboard)/dashboard/page"

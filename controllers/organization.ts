@@ -2,7 +2,7 @@ import { APIError } from "better-auth";
 import { isInsufficientScopeError } from "better-auth/oauth2";
 import { HTTPException } from "hono/http-exception";
 import { ZodError } from "@gorth-com/structure/cores/zod";
-import { rawExecuteCommerceOrganization } from "@/services/commerce-organization";
+import { rawExecuteCommerceOrganization } from "@/services/organization";
 const headers = {
   "Cache-Control": "no-store, private",
   Pragma: "no-cache",

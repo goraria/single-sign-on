@@ -9,13 +9,13 @@ import type {
   VerificationSource,
   VerificationType,
 } from "@/lib/auth/client/flow";
-import type { FileKind } from "@/features/admin-dashboards/file-manager/_components/data";
-import type { CardiacRhythm } from "@/features/admin-dashboards/patient-monitoring/_components/data";
+import type { FileKind } from "@/features/dashboard/admin/file-manager/_components/data";
+import type { CardiacRhythm } from "@/features/dashboard/admin/patient-monitoring/_components/data";
 import type {
   EcgLead,
   TrendKind,
-} from "@/features/admin-dashboards/patient-monitoring/_components/use-patient-vital-series";
-import type { WaveformKind } from "@/features/admin-dashboards/patient-monitoring/_components/vital-waveform";
+} from "@/features/dashboard/admin/patient-monitoring/_components/use-patient-vital-series";
+import type { WaveformKind } from "@/features/dashboard/admin/patient-monitoring/_components/vital-waveform";
 import type { User } from "@/schemas/user";
 
 // Request, pagination and mutation

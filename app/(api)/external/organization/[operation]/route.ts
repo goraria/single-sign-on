@@ -1,6 +1,7 @@
-import { actCommerceOrganization } from "@/controllers/commerce-organization"
+import { actCommerceOrganization } from "@/controllers/organization"
 
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
 async function handle(
   request: Request,

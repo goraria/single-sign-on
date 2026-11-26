@@ -48,8 +48,8 @@ import {
 import { sendVerificationOtpEmail } from "@/lib/email/mailer"
 import { adminAccessControl, adminRoles } from "@/lib/auth/access"
 import { mediaAccess } from "@/lib/auth/server/media-access"
-import { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
-import { commerceOrganization } from "@/lib/auth/server/commerce-organization"
+import { commerceTeamAccess } from "@/lib/auth/server/organization-access"
+import { commerceOrganization } from "@/lib/auth/server/organization"
 import { adminAudit } from "@/lib/auth/server/admin-audit"
 import { rawLoadOAuthScopeRevision } from "@/models/oauth-scope-revision"
 import {

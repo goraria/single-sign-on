@@ -2,7 +2,7 @@ import { beforeAll, afterAll, expect, it, vi } from "vitest"
 import nextEnv from "@next/env"
 vi.mock("server-only", () => ({}))
 let db: typeof import("@/database"),
-  services: typeof import("@/services/commerce-access")
+  services: typeof import("@/services/organization-access")
 const ids = Array.from({ length: 5 }, () => crypto.randomUUID()),
   [owner, manager, staff, orphan, outsider] = ids as [
     string,
@@ -19,7 +19,7 @@ const org = crypto.randomUUID(),
 beforeAll(async () => {
   nextEnv.loadEnvConfig(process.cwd())
   db = await import("@/database")
-  services = await import("@/services/commerce-access")
+  services = await import("@/services/organization-access")
   for (const id of ids)
     await db.pool.query('INSERT INTO "user"(id,email,name) VALUES($1,$2,$3)', [
       id,

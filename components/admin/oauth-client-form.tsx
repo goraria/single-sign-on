@@ -29,7 +29,14 @@ import {
 import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
 import { Label } from "@gorth-com/primitive/default/label";
-import { Field } from "@gorth-com/primitive/default/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "@gorth-com/primitive/default/field";
 import {
   Select,
   SelectGroup,
@@ -39,13 +46,36 @@ import {
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@gorth-com/primitive/default/dialog";
-import { Check, Copy, RefreshCw } from "@gorth-com/primitive/cores/lucide";
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@gorth-com/primitive/default/alert-dialog";
+import { Badge } from "@gorth-com/primitive/custom/badge";
+import { cn } from "@gorth-com/primitive/cores/cn";
+import { useLayout } from "@gorth-com/primitive/providers/layout";
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  RefreshCw,
+} from "@gorth-com/primitive/cores/lucide";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@gorth-com/primitive/custom/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@gorth-com/primitive/default/popover";
 import { LoadingScreen } from "@/features/shared/loading";
 import {
   useAdoptOAuthClientMutation,
@@ -108,18 +138,10 @@ const environmentOptions = [
   { value: "local", label: "Local" },
 ] as const;
 
-const grantTypeLabels = {
-  authorization_code: "Authorization code",
-  refresh_token: "Refresh token",
-  client_credentials: "Client credentials",
-};
-
-const responseTypeLabels = { code: "Authorization code" };
-
 const tokenEndpointAuthMethodOptions = [
-  { value: "none", label: "None" },
-  { value: "client_secret_basic", label: "Client secret (Basic)" },
-  { value: "client_secret_post", label: "Client secret (POST, legacy)" },
+  { value: "none", label: "Public client (no secret)" },
+  { value: "client_secret_basic", label: "Client secret (header)" },
+  { value: "client_secret_post", label: "Client secret (body, legacy)" },
 ] as const;
 
 export function ApplicationEditor({ id }: { id: string }) {
@@ -146,6 +168,7 @@ export function ApplicationForm({
   const registry = useOAuthScopeRegistryQuery();
   const scopeOptions = registry.data?.active.scopes ?? [];
   const router = useRouter();
+  const { navbarBehavior, variant } = useLayout();
   const [form, setForm] = useState(() =>
     application ? toSsoApplicationFormState(application) : emptyApplication,
   );
@@ -196,6 +219,7 @@ export function ApplicationForm({
   const [rotateCredential, rotateResult] =
     useRotateSsoApplicationCredentialMutation();
   const [confirmRotation, setConfirmRotation] = useState(false);
+  const [authMethodOpen, setAuthMethodOpen] = useState(false);
   const [updateApplication, updateResult] = useUpdateSsoApplicationMutation();
   const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation();
   const saving =
@@ -323,61 +347,65 @@ export function ApplicationForm({
           </div>
         </div>
 
-        <Dialog
+        <AlertDialog
           open={confirmRotation}
           onOpenChange={(open) => !saving && setConfirmRotation(open)}
         >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
+          <AlertDialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
+            <AlertDialogHeader className="gap-2 p-4 text-left">
+              <AlertDialogTitle>
                 {application?.tokenEndpointAuthMethod === "client_secret_post"
                   ? "Create a Basic replacement client?"
                   : "Generate a new client secret?"}
-              </DialogTitle>
-              <DialogDescription>
+              </AlertDialogTitle>
+              <AlertDialogDescription>
                 {application?.tokenEndpointAuthMethod === "client_secret_post"
                   ? "A new disabled Basic client will copy this client's scopes, resource links and callbacks. The old client remains unchanged. Save the new ID/secret, configure its exact service bindings and backend, then enable the replacement."
                   : "The current credential will stop working. The new secret is shown once; copy it to the service backend before enabling the client."}
-              </DialogDescription>
-            </DialogHeader>
-            <Button
-              type="button"
-              disabled={saving}
-              onClick={async () => {
-                if (!application) return;
-                try {
-                  const result = await rotateCredential({
-                    id: application.id,
-                  }).unwrap();
-                  clearTimeout(copyTimers.current.secret);
-                  setCopied((current) => ({ ...current, secret: false }));
-                  if (result.id !== application.id) {
-                    handoffOAuthCredential({
-                      id: result.id,
-                      clientId: result.clientId,
-                      secret: result.clientSecret,
-                    });
-                    router.replace(
-                      `${oauthAdminPaths.client}/edit/${result.id}`,
-                    );
-                  } else
-                    setCreatedCredential({
-                      id: result.id,
-                      clientId: result.clientId,
-                      secret: result.clientSecret,
-                    });
-                  setConfirmRotation(false);
-                } catch {
-                  // The mutation already displays the error toast.
-                }
-              }}
-            >
-              {application?.tokenEndpointAuthMethod === "client_secret_post"
-                ? "Create replacement"
-                : "Confirm rotation"}
-            </Button>
-          </DialogContent>
-        </Dialog>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="border-t bg-muted/30 p-4">
+              <AlertDialogCancel size="sm" disabled={saving}>
+                Cancel
+              </AlertDialogCancel>
+              <Button
+                type="button"
+                size="sm"
+                disabled={saving}
+                onClick={async () => {
+                  if (!application) return;
+                  try {
+                    const result = await rotateCredential({
+                      id: application.id,
+                    }).unwrap();
+                    clearTimeout(copyTimers.current.secret);
+                    setCopied((current) => ({ ...current, secret: false }));
+                    if (result.id !== application.id) {
+                      handoffOAuthCredential({
+                        id: result.id,
+                        clientId: result.clientId,
+                        secret: result.clientSecret,
+                      });
+                      router.replace(
+                        `${oauthAdminPaths.client}/edit/${result.id}`,
+                      );
+                    } else
+                      setCreatedCredential({
+                        id: result.id,
+                        clientId: result.clientId,
+                        secret: result.clientSecret,
+                      });
+                    setConfirmRotation(false);
+                  } catch {
+                    // The mutation already displays the error toast.
+                  }
+                }}
+              >
+                Continue
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
           <div className="grid min-w-0 gap-6">
             <Card>
@@ -527,6 +555,29 @@ export function ApplicationForm({
                           placeholder="Generated after creation"
                         />
                         <InputGroupAddon align="inline-end">
+                          {application &&
+                            [
+                              "client_secret_basic",
+                              "client_secret_post",
+                            ].includes(application.tokenEndpointAuthMethod) &&
+                            !createdCredential && (
+                              <InputGroupButton
+                                type="button"
+                                size="icon-xs"
+                                aria-label={
+                                  application.tokenEndpointAuthMethod ===
+                                  "client_secret_post"
+                                    ? "Create Basic replacement"
+                                    : "Rotate client secret"
+                                }
+                                disabled={
+                                  saving || !application.centrallyManaged
+                                }
+                                onClick={() => setConfirmRotation(true)}
+                              >
+                                <RefreshCw data-icon="inline-start" />
+                              </InputGroupButton>
+                            )}
                           <InputGroupButton
                             size="icon-xs"
                             aria-label={
@@ -556,58 +607,6 @@ export function ApplicationForm({
                     </TextField>
                   </div>
                 </div>
-                <div className="grid items-start gap-4 md:col-span-2 md:grid-cols-4">
-                  <div className="min-w-0 md:col-span-3">
-                    <Field
-                      className="gap-1.5"
-                      data-disabled={form.environment === "local" || undefined}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Label htmlFor="backchannel-logout-uri">
-                          Backchannel logout URL
-                        </Label>
-                        <span
-                          id="backchannel-logout-hint"
-                          className="text-sm text-muted-foreground"
-                        >
-                          Leave blank for Local
-                        </span>
-                      </div>
-                      <Input
-                        id="backchannel-logout-uri"
-                        type="url"
-                        aria-describedby="backchannel-logout-hint"
-                        disabled={form.environment === "local"}
-                        value={
-                          form.environment === "local"
-                            ? ""
-                            : form.backchannelLogoutUri
-                        }
-                        onChange={(event) =>
-                          update("backchannelLogoutUri", event.target.value)
-                        }
-                      />
-                    </Field>
-                  </div>
-                  {application &&
-                    ["client_secret_basic", "client_secret_post"].includes(
-                      application.tokenEndpointAuthMethod,
-                    ) &&
-                    !createdCredential && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-auto min-h-9 w-full self-end whitespace-normal"
-                        disabled={saving || !application.centrallyManaged}
-                        onClick={() => setConfirmRotation(true)}
-                      >
-                        {application.tokenEndpointAuthMethod ===
-                        "client_secret_post"
-                          ? "Create Basic replacement"
-                          : "Generate / rotate secret"}
-                      </Button>
-                    )}
-                </div>
                 <TextField label="Homepage URL">
                   <Input
                     type="url"
@@ -624,6 +623,36 @@ export function ApplicationForm({
                     onChange={(event) => update("icon", event.target.value)}
                   />
                 </TextField>
+                <Field
+                  className="gap-1.5 md:col-span-2"
+                  data-disabled={form.environment === "local" || undefined}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label htmlFor="backchannel-logout-uri">
+                      Backchannel logout URL
+                    </Label>
+                    <span
+                      id="backchannel-logout-hint"
+                      className="text-sm text-muted-foreground"
+                    >
+                      Leave blank for Local
+                    </span>
+                  </div>
+                  <Input
+                    id="backchannel-logout-uri"
+                    type="url"
+                    aria-describedby="backchannel-logout-hint"
+                    disabled={form.environment === "local"}
+                    value={
+                      form.environment === "local"
+                        ? ""
+                        : form.backchannelLogoutUri
+                    }
+                    onChange={(event) =>
+                      update("backchannelLogoutUri", event.target.value)
+                    }
+                  />
+                </Field>
                 <div className="md:col-span-2">
                   <TextAreaField
                     label="Description"
@@ -661,7 +690,16 @@ export function ApplicationForm({
             />
           </div>
 
-          <Card className="xl:sticky xl:top-6">
+          <Card
+            className={cn(
+              "xl:sticky",
+              navbarBehavior === "scroll"
+                ? "xl:top-6"
+                : variant === "floating"
+                  ? "xl:top-24"
+                  : "xl:top-20",
+            )}
+          >
             <CardHeader>
               <CardTitle>OAuth configuration</CardTitle>
               <CardDescription>
@@ -683,15 +721,10 @@ export function ApplicationForm({
                 value={form.clientCredentialsScopes}
                 onChange={(value) => update("clientCredentialsScopes", value)}
               />
-              <p className="text-sm text-muted-foreground">
-                Use a separate client for each environment. Machine scopes
-                require a confidential client and master approval.
-              </p>
               <MultiSelectField
                 label="Grant types"
                 placeholder="Select grant types"
                 options={grantTypeOptions}
-                optionLabels={grantTypeLabels}
                 value={form.grantTypes}
                 onChange={(value) => update("grantTypes", value)}
               />
@@ -699,44 +732,95 @@ export function ApplicationForm({
                 label="Response types"
                 placeholder="Select response types"
                 options={responseTypeOptions}
-                optionLabels={responseTypeLabels}
                 value={form.responseTypes}
                 onChange={(value) => update("responseTypes", value)}
               />
-              <TextField label="Token endpoint auth method">
-                <Select
-                  items={tokenEndpointAuthMethodOptions}
-                  value={form.tokenEndpointAuthMethod}
-                  onValueChange={(value) => {
-                    if (value !== "none" && value !== "client_secret_basic")
-                      return;
-                    update("tokenEndpointAuthMethod", value);
-                    update("public", value === "none");
-                  }}
-                  disabled={Boolean(application)}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {tokenEndpointAuthMethodOptions
-                        .filter(
-                          ({ value }) =>
-                            value !== "client_secret_post" ||
-                            application?.tokenEndpointAuthMethod === value,
-                        )
-                        .map(({ value, label }) => (
-                          <SelectItem key={value} value={value}>
-                            {label}
-                          </SelectItem>
-                        ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </TextField>
+              <Field
+                className="gap-1.5"
+                data-disabled={Boolean(application) || undefined}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label htmlFor="oauth-token-auth-method">
+                    Token endpoint auth method
+                  </Label>
+                  <span className="text-sm leading-none text-muted-foreground">
+                    {
+                      tokenEndpointAuthMethodOptions.find(
+                        ({ value }) => value === form.tokenEndpointAuthMethod,
+                      )?.label
+                    }
+                  </span>
+                </div>
+                <Popover open={authMethodOpen} onOpenChange={setAuthMethodOpen}>
+                  <PopoverTrigger
+                    render={
+                      <Button
+                        id="oauth-token-auth-method"
+                        type="button"
+                        variant="outline"
+                        className="w-full justify-between"
+                        disabled={Boolean(application)}
+                      />
+                    }
+                  >
+                    <Badge variant="secondary">
+                      {form.tokenEndpointAuthMethod}
+                    </Badge>
+                    <ChevronDown data-icon="inline-end" />
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    className="w-(--anchor-width) p-0"
+                  >
+                    <Command className="p-0">
+                      <CommandInput placeholder="Search authentication methods..." />
+                      <CommandList>
+                        <CommandEmpty>No methods found.</CommandEmpty>
+                        <CommandGroup>
+                          {tokenEndpointAuthMethodOptions.map(
+                            ({ value, label }) => (
+                              <CommandItem
+                                key={value}
+                                value={value}
+                                keywords={[label]}
+                                disabled={value === "client_secret_post"}
+                                showCheck={false}
+                                onSelect={() => {
+                                  if (
+                                    application ||
+                                    value === "client_secret_post"
+                                  )
+                                    return;
+                                  update("tokenEndpointAuthMethod", value);
+                                  update("public", value === "none");
+                                  setAuthMethodOpen(false);
+                                }}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="flex size-4 shrink-0 items-center justify-center rounded-full border border-input"
+                                >
+                                  {form.tokenEndpointAuthMethod === value && (
+                                    <span className="size-2 rounded-full bg-primary" />
+                                  )}
+                                </span>
+                                {value}
+                                {form.tokenEndpointAuthMethod === value && (
+                                  <span className="sr-only">
+                                    Currently selected
+                                  </span>
+                                )}
+                              </CommandItem>
+                            ),
+                          )}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </Field>
 
-              <div className="grid gap-3 pt-1">
+              <FieldGroup className="gap-4 pt-1">
                 {(
                   [
                     [
@@ -760,31 +844,36 @@ export function ApplicationForm({
                       "Prevent this client from starting new OAuth flows.",
                     ],
                   ] as const
-                ).map(([key, label, description]) => (
-                  <Label
-                    key={key}
-                    className="flex items-start gap-3 rounded-lg border p-3 font-normal"
-                  >
-                    <Checkbox
-                      className="mt-0.5"
-                      checked={form[key]}
-                      onCheckedChange={(checked) =>
-                        update(key, Boolean(checked))
-                      }
-                      disabled={
-                        key === "public" ||
-                        (Boolean(application) && key === "requirePKCE")
-                      }
-                    />
-                    <span className="grid gap-1">
-                      <span className="font-medium">{label}</span>
-                      <span className="text-xs leading-relaxed text-muted-foreground">
-                        {description}
-                      </span>
-                    </span>
-                  </Label>
-                ))}
-              </div>
+                ).map(([key, label, description]) => {
+                  const id = `oauth-client-${key}`;
+                  const disabled =
+                    key === "public" ||
+                    (Boolean(application) && key === "requirePKCE");
+                  return (
+                    <FieldLabel key={key} htmlFor={id}>
+                      <Field
+                        orientation="horizontal"
+                        className="gap-4"
+                        data-disabled={disabled || undefined}
+                      >
+                        <Checkbox
+                          id={id}
+                          name={key}
+                          checked={form[key]}
+                          onCheckedChange={(checked) =>
+                            update(key, Boolean(checked))
+                          }
+                          disabled={disabled}
+                        />
+                        <FieldContent>
+                          <FieldTitle>{label}</FieldTitle>
+                          <FieldDescription>{description}</FieldDescription>
+                        </FieldContent>
+                      </Field>
+                    </FieldLabel>
+                  );
+                })}
+              </FieldGroup>
             </CardContent>
           </Card>
         </div>

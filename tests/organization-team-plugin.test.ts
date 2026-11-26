@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso-plugin.test",
 }))
-vi.mock("@/services/commerce-access", () => ({
+vi.mock("@/services/organization-access", () => ({
   rawGetCommerceRegistration: vi.fn(),
   rawUpdateCommerceTeamRole: update,
 }))
@@ -19,7 +19,7 @@ vi.mock("@/models/index", async () => {
       new HTTPException(status, { message }),
   }
 })
-import { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
+import { commerceTeamAccess } from "@/lib/auth/server/organization-access"
 const data: Record<string, unknown[]> = {
   user: [],
   session: [],

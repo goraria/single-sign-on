@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { DataTable } from "@gorth-com/primitive/custom/data-table";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import { Button } from "@gorth-com/primitive/custom/button";
@@ -18,6 +19,7 @@ import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@gorth-com/primitive/custom/dropdown";
@@ -29,6 +31,7 @@ import {
 import type { OAuthResource } from "@/utils/interface";
 import { isLoopbackUrl } from "@/utils/formatter";
 import { TextField } from "@/components/admin/oauth-fields";
+import { oauthAdminPaths } from "@/utils/constant";
 
 const commerceAccessOptions = [
   { value: "off", label: "Off" },
@@ -66,16 +69,25 @@ export function CommerceAccess({
   const linked = links.data?.some(
     (link) => link.resourceIdentifier === resource?.identifier,
   );
-  const ready = Boolean(resource && links.data && !links.error && !resources.error);
+  const ready = Boolean(
+    resource && links.data && !links.error && !resources.error,
+  );
 
   return (
     <TextField label="Commerce access" id="commerce-access">
       <Select
         items={commerceAccessOptions}
         value={ready ? (linked ? "on" : "off") : null}
-        disabled={!ready || result.isLoading || !!(resource?.disabled && !linked)}
+        disabled={
+          !ready || result.isLoading || !!(resource?.disabled && !linked)
+        }
         onValueChange={(value) => {
-          if (!ready || !resource || value === null || linked === (value === "on"))
+          if (
+            !ready ||
+            !resource ||
+            value === null ||
+            linked === (value === "on")
+          )
             return;
           void change({ id, resourceId: resource.id, linked: value === "on" })
             .unwrap()
@@ -87,7 +99,9 @@ export function CommerceAccess({
         <SelectTrigger id="commerce-access" className="w-full">
           <SelectValue
             placeholder={
-              resources.isLoading || links.isLoading ? "Loading…" : "Unavailable"
+              resources.isLoading || links.isLoading
+                ? "Loading…"
+                : "Unavailable"
             }
           />
         </SelectTrigger>
@@ -109,7 +123,7 @@ export function OAuthBindings({ id }: { id: string }) {
   const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 8,
   });
   const resources = useOAuthResourcesQuery({
     page: pagination.pageIndex + 1,
@@ -167,20 +181,36 @@ export function OAuthBindings({ id }: { id: string }) {
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                disabled={
-                  !links.data ||
-                  result.isLoading ||
-                  (!active && resource.disabled)
-                }
-                onClick={() => {
-                  void change({ id, resourceId: resource.id, linked: !active })
-                    .unwrap()
-                    .catch(() => undefined);
-                }}
-              >
-                {active ? "Unlink" : "Link"}
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href={`${oauthAdminPaths.resource}/edit/${resource.id}`}
+                    />
+                  }
+                >
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={
+                    !links.data ||
+                    result.isLoading ||
+                    (!active && resource.disabled)
+                  }
+                  onClick={() => {
+                    void change({
+                      id,
+                      resourceId: resource.id,
+                      linked: !active,
+                    })
+                      .unwrap()
+                      .catch(() => undefined);
+                  }}
+                >
+                  {active ? "Unlink" : "Link"}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -203,6 +233,7 @@ export function OAuthBindings({ id }: { id: string }) {
             "Link only the audiences this client needs. A link does not grant scopes.",
         }}
         pagination={pagination}
+        pageSizeOptions={[8, 10, 25, 50, 100]}
         onPaginationChange={setPagination}
         getRowId={(resource) => resource.id}
         search={{

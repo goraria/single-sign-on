@@ -87,9 +87,9 @@ GET        /internal/demo/param/:param
 GET        /internal/demo/query
 
 External — Commerce
-GET        /external/commerce/authorization
+GET        /external/organization/authorization
 GET        /external/commerce/notification-recipient
-GET, POST  /external/commerce/organization/:operation
+GET, POST  /external/organization/:operation
 
 Giá trị của :operation theo method
 GET        list, team, member, team-member, invitation, my-invitation
@@ -122,9 +122,9 @@ GET        /external/insight/health
 GET        /external/commerce/health
 
 URL công khai và URL tương thích — Route Handler trực tiếp trong app/(api)
-GET        /auth/commerce/authorization
+GET        /external/organization/authorization
 GET        /auth/commerce/notification-recipient
-GET, POST  /auth/commerce/organization/:operation
+GET, POST  /external/organization/:operation
 GET        /.well-known/gorth-application
            Query environment=local hoặc environment=production.
            Mỗi service có audience, clientBindings và machineClientIds.

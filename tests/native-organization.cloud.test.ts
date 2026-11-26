@@ -3,7 +3,7 @@ import nextEnv from "@next/env"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { organization } from "better-auth/plugins/organization"
-import type { commerceTeamAccess } from "@/lib/auth/server/commerce-access"
+import type { commerceTeamAccess } from "@/lib/auth/server/organization-access"
 vi.mock("server-only", () => ({}))
 let db: typeof import("@/database"),
   auth: ReturnType<typeof createFixture>,
@@ -50,7 +50,7 @@ beforeAll(async () => {
   nextEnv.loadEnvConfig(process.cwd())
   db = await import("@/database")
   const { commerceTeamAccess } =
-    await import("@/lib/auth/server/commerce-access")
+    await import("@/lib/auth/server/organization-access")
   const { betterAuthSchema } = await import("@/database/schema")
   auth = createFixture(db.database, betterAuthSchema, commerceTeamAccess())
   const people = []

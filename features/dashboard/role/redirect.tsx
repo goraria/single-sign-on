@@ -1,6 +1,6 @@
 import { rawGetSession } from "@/services/session"
 import { getDashboardPath } from "@/utils/formatter"
-import { DashboardNavigation } from "@/features/role-dashboard/navigation"
+import { DashboardNavigation } from "@/features/dashboard/role/navigation"
 
 export async function DashboardRedirect() {
   const session = await rawGetSession()

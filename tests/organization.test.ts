@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { organization } from "better-auth/plugins/organization";
-import { commerceOrganization } from "@/lib/auth/server/commerce-organization";
+import { commerceOrganization } from "@/lib/auth/server/organization";
 import { getOrganizationOperation } from "@/schemas/organization";
 
 const mocks = vi.hoisted(() => ({
@@ -13,10 +13,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/database", () => ({ database: { execute: mocks.execute } }));
 vi.mock("@/lib/auth/server", () => ({ get authServer() { return mocks.auth } }));
-vi.mock("@/lib/auth/server/commerce-access", () => ({
+vi.mock("@/lib/auth/server/organization-access", () => ({
   requireCommerceUser: mocks.verify,
 }));
-vi.mock("@/services/commerce-access", () => ({
+vi.mock("@/services/organization-access", () => ({
   rawUpdateCommerceTeamRole: vi.fn(),
   rawGetCommerceTeamUsers: async (ids: string[]) =>
     ids.map((id) => ({
@@ -26,7 +26,7 @@ vi.mock("@/services/commerce-access", () => ({
       image: null,
     })),
 }));
-import { rawExecuteCommerceOrganization } from "@/services/commerce-organization";
+import { rawExecuteCommerceOrganization } from "@/services/organization";
 
 const owner = "10000000-0000-4000-8000-000000000001",
   outsider = "10000000-0000-4000-8000-000000000002",
@@ -83,7 +83,7 @@ beforeEach(() => {
 });
 function request(method = "GET") {
   return new Request(
-    "https://sso.example.test/external/commerce/organization/list",
+    "https://sso.example.test/external/organization/list",
     { method, headers: { authorization: "Bearer verified-only-in-this-test" } },
   );
 }
