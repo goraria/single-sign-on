@@ -85,12 +85,14 @@ export function MultiSelectField({
   label,
   placeholder,
   options,
+  optionLabels,
   value,
   onChange,
 }: {
   label: string;
   placeholder: string;
   options: readonly string[];
+  optionLabels?: Readonly<Record<string, string>>;
   value: string[];
   onChange: (value: string[]) => void;
 }) {
@@ -124,11 +126,11 @@ export function MultiSelectField({
             {value.length ? (
               value.map((item) => (
                 <Badge key={item} variant="secondary" className="gap-1">
-                  {item}
+                  {optionLabels?.[item] ?? item}
                   <span
                     role="button"
                     tabIndex={0}
-                    aria-label={`Remove ${item}`}
+                    aria-label={`Remove ${optionLabels?.[item] ?? item}`}
                     className="cursor-pointer hover:text-destructive"
                     onClick={(event) => {
                       event.preventDefault();
@@ -164,7 +166,7 @@ export function MultiSelectField({
                   return (
                     <CommandItem
                       key={option}
-                      value={option}
+                      value={optionLabels?.[option] ?? option}
                       showCheck={false}
                       onSelect={() => toggle(option)}
                     >
@@ -177,7 +179,7 @@ export function MultiSelectField({
                       >
                         {selected ? <Check className="size-3" /> : null}
                       </span>
-                      {option}
+                      {optionLabels?.[option] ?? option}
                     </CommandItem>
                   );
                 })}

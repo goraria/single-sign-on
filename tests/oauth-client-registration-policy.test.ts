@@ -111,6 +111,22 @@ it("requires a real administrative session for a local registration, including n
   }
 })
 
+it("accepts the Video localhost callback without a backchannel logout URL", async () => {
+  const redirectUri = "http://localhost:3031/auth/callback/gorth"
+  const client = await auth.api.adminCreateOAuthClient({
+    headers: adminHeaders,
+    body: {
+      ...localRegistration,
+      redirect_uris: [redirectUri],
+      post_logout_redirect_uris: ["http://localhost:3031/"],
+      grant_types: ["authorization_code", "refresh_token", "client_credentials"],
+      response_types: ["code"],
+    },
+  })
+  expect(client.redirect_uris).toEqual([redirectUri])
+  expect(client.backchannel_logout_uri).toBeUndefined()
+})
+
 it.each([
   { metadata: { environment: "production" } },
   { metadata: {} },
@@ -120,6 +136,7 @@ it.each([
   { redirect_uris: ["http://localhost:62000/callback#"] },
   { redirect_uris: ["http://localhost:62000/*"] },
   { post_logout_redirect_uris: ["https://external.fixture.test/logout"] },
+  { backchannel_logout_uri: "http://localhost:3031/auth/sign-out/back-channel" },
   { backchannel_logout_uri: "http://external.fixture.test/logout" },
 ])(
   "rejects inconsistent environment or unsafe registration: %j",

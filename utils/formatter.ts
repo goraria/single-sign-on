@@ -558,7 +558,10 @@ export function toSsoApplicationPayload(
     icon: form.icon.trim() || null,
     redirectUris: cleanList(form.redirectUris),
     postLogoutRedirectUris: cleanList(form.postLogoutRedirectUris),
-    backchannelLogoutUri: form.backchannelLogoutUri.trim() || null,
+    backchannelLogoutUri:
+      form.environment === "local"
+        ? null
+        : form.backchannelLogoutUri.trim() || null,
     clientCredentialsScopes: cleanList(form.clientCredentialsScopes),
     scopes: cleanList(form.scopes),
     grantTypes: cleanList(form.grantTypes),

@@ -41,6 +41,70 @@ it("projects managed OAuth homepages and audiences without credentials, private 
   })
   expect(JSON.stringify(directory())).not.toContain("reader:write")
 })
+it("projects only enabled managed clients bound to the service for the selected environment", () => {
+  const payment = "https://payment.fixture.test"
+  const result = buildApplicationDirectory(
+    [
+      client(),
+      client({ clientId: "unbound" }),
+      client({ clientId: "disabled", disabled: true }),
+      client({ clientId: "local", metadata: { environment: "local" } }),
+      client({ clientId: "unmanaged", referenceId: null }),
+      client({
+        clientId: "machine",
+        uri: null,
+        clientCredentialsScopes: ["private:machine:scope"],
+      }),
+      client({
+        clientId: "disabled-machine",
+        disabled: true,
+        clientCredentialsScopes: ["private:machine:scope"],
+      }),
+    ],
+    [resource(), resource({
+      identifier: "https://billing.fixture.test",
+      metadata: { application: "shared-billing-subscription" },
+      disabled: true,
+    })],
+    "production",
+    "https://sso.fixture.test",
+    [
+      ...["reader-prod", "disabled", "local", "unmanaged", "machine", "disabled-machine"].map((clientId) => ({
+        clientId, resourceId: payment,
+      })),
+      { clientId: "unbound", resourceId: "https://billing.fixture.test" },
+      { clientId: "unbound", resourceId: "http://localhost:5055" },
+    ]
+  )
+  expect(result.services.payment?.clientBindings).toEqual({ "reader-prod": "reader" })
+  expect(result.services.payment?.machineClientIds).toEqual(["machine"])
+  expect(JSON.stringify(result)).not.toContain("private:machine:scope")
+  expect(result.services).not.toHaveProperty("billing")
+})
+it("restricts the SSO delegation identity to its registered Media binding", () => {
+  const media = "https://media.fixture.test"
+  const payment = "https://payment.fixture.test"
+  const identity = (clientId: string) => client({
+    clientId,
+    scopes: ["sso:read", "sso:write"],
+  })
+  const result = buildApplicationDirectory(
+    [identity("gorth-single-sign-on"), identity("unrelated-client")],
+    [resource(), resource({
+      identifier: media,
+      metadata: { application: "shared-media-storage" },
+    })],
+    "production",
+    "https://sso.fixture.test",
+    [
+      { clientId: "gorth-single-sign-on", resourceId: payment },
+      { clientId: "gorth-single-sign-on", resourceId: media },
+      { clientId: "unrelated-client", resourceId: media },
+    ]
+  )
+  expect(result.services.payment?.clientBindings).toEqual({})
+  expect(result.services.media?.clientBindings).toEqual({ "gorth-single-sign-on": "sso" })
+})
 it.each([
   { disabled: true },
   { referenceId: "unmanaged" },

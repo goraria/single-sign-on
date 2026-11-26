@@ -284,9 +284,8 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
       <p className="text-sm text-muted-foreground">
         Additions and deletions are saved only when you publish the next
         revision. Required OIDC scopes and scopes still referenced by clients,
-        resources or grants cannot be deleted. Publishing does not change the
-        running provider; deploy SSO with NEXT_OAUTH_SCOPE_REVISION set to the
-        new revision.
+        resources or grants cannot be deleted. SSO automatically uses the
+        latest published revision.
       </p>
       {(registry.error ?? result.error) ? (
         <p role="alert">

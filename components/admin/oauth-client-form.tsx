@@ -29,6 +29,7 @@ import {
 import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
 import { Label } from "@gorth-com/primitive/default/label";
+import { Field } from "@gorth-com/primitive/default/field";
 import {
   Select,
   SelectGroup,
@@ -56,7 +57,10 @@ import {
   useUpdateSsoApplicationMutation,
 } from "@/queries/admin";
 
-import { OAuthBindings } from "@/components/admin/oauth-binding";
+import {
+  CommerceAccess,
+  OAuthBindings,
+} from "@/components/admin/oauth-binding";
 import { oauthAdminPaths } from "@/utils/constant";
 import {
   TextField,
@@ -99,7 +103,24 @@ const grantTypeOptions = [
 
 const responseTypeOptions = ["code"] as const;
 
-const tokenEndpointAuthMethodOptions = ["none", "client_secret_basic"] as const;
+const environmentOptions = [
+  { value: "production", label: "Production" },
+  { value: "local", label: "Local" },
+] as const;
+
+const grantTypeLabels = {
+  authorization_code: "Authorization code",
+  refresh_token: "Refresh token",
+  client_credentials: "Client credentials",
+};
+
+const responseTypeLabels = { code: "Authorization code" };
+
+const tokenEndpointAuthMethodOptions = [
+  { value: "none", label: "None" },
+  { value: "client_secret_basic", label: "Client secret (Basic)" },
+  { value: "client_secret_post", label: "Client secret (POST, legacy)" },
+] as const;
 
 export function ApplicationEditor({ id }: { id: string }) {
   const applicationQuery = useSsoApplicationQuery(id);
@@ -182,11 +203,6 @@ export function ApplicationForm({
     updateResult.isLoading ||
     deleteResult.isLoading ||
     rotateResult.isLoading;
-  const error =
-    createResult.error ??
-    updateResult.error ??
-    deleteResult.error ??
-    rotateResult.error;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -217,7 +233,7 @@ export function ApplicationForm({
         });
       router.refresh();
     } catch {
-      // Caller exposes the normalized error through the mutation result.
+      // The mutation already displays the error toast.
     }
   }
 
@@ -238,7 +254,7 @@ export function ApplicationForm({
       router.replace(oauthAdminPaths.client);
       router.refresh();
     } catch {
-      // Caller exposes the normalized error through the mutation result.
+      // The mutation already displays the error toast.
     }
   }
 
@@ -297,22 +313,6 @@ export function ApplicationForm({
                 Delete
               </Button>
             ) : null}
-            {application &&
-              ["client_secret_basic", "client_secret_post"].includes(
-                application.tokenEndpointAuthMethod,
-              ) &&
-              !createdCredential && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saving || !application.centrallyManaged}
-                  onClick={() => setConfirmRotation(true)}
-                >
-                  {application.tokenEndpointAuthMethod === "client_secret_post"
-                    ? "Create Basic replacement"
-                    : "Generate / rotate secret"}
-                </Button>
-              )}
             <Button type="submit" disabled={saving || !changed}>
               {saving
                 ? "Saving..."
@@ -322,12 +322,6 @@ export function ApplicationForm({
             </Button>
           </div>
         </div>
-
-        {error ? (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {error.message}
-          </div>
-        ) : null}
 
         <Dialog
           open={confirmRotation}
@@ -374,7 +368,7 @@ export function ApplicationForm({
                     });
                   setConfirmRotation(false);
                 } catch {
-                  /* The caller exposes the normalized native error. */
+                  // The mutation already displays the error toast.
                 }
               }}
             >
@@ -417,8 +411,62 @@ export function ApplicationForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-2">
-                <div className="grid gap-4 md:col-span-2 md:grid-cols-5">
-                  <div className="md:col-span-2">
+                <div className="grid gap-4 md:col-span-2 md:grid-cols-4">
+                  <div className="min-w-0 md:col-span-2">
+                    <TextField label="Name" id="oauth-client-name">
+                      <Input
+                        id="oauth-client-name"
+                        value={form.name}
+                        onChange={(event) => update("name", event.target.value)}
+                        required
+                      />
+                    </TextField>
+                  </div>
+                  <TextField label="Environment" id="oauth-client-environment">
+                    <Select
+                      items={environmentOptions}
+                      value={form.environment}
+                      onValueChange={(value) =>
+                        update(
+                          "environment",
+                          value === "local" ? "local" : "production",
+                        )
+                      }
+                    >
+                      <SelectTrigger
+                        id="oauth-client-environment"
+                        className="w-full"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {environmentOptions.map(({ value, label }) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </TextField>
+                  {application ? (
+                    <CommerceAccess
+                      id={application.id}
+                      environment={application.environment ?? "production"}
+                    />
+                  ) : (
+                    <TextField label="Commerce access" id="commerce-access">
+                      <Input
+                        id="commerce-access"
+                        disabled
+                        placeholder="Available after creation"
+                      />
+                    </TextField>
+                  )}
+                </div>
+                <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
+                  <div className="min-w-0">
                     <TextField label="Client ID">
                       <InputGroup>
                         <InputGroupInput
@@ -463,7 +511,7 @@ export function ApplicationForm({
                       </InputGroup>
                     </TextField>
                   </div>
-                  <div className="md:col-span-2">
+                  <div className="min-w-0">
                     <TextField label="Client secret">
                       <InputGroup>
                         <InputGroupInput
@@ -472,7 +520,9 @@ export function ApplicationForm({
                           autoComplete="off"
                           value={
                             createdCredential?.secret ??
-                            (application && !application.public ? "*****" : "")
+                            (application && !application.public
+                              ? "****************"
+                              : "")
                           }
                           placeholder="Generated after creation"
                         />
@@ -505,76 +555,65 @@ export function ApplicationForm({
                       </InputGroup>
                     </TextField>
                   </div>
-                  <TextField label="Environment">
-                    <Select
-                      value={form.environment}
-                      onValueChange={(value) =>
-                        update(
-                          "environment",
-                          value === "local" ? "local" : "production",
-                        )
-                      }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectItem value="production">Production</SelectItem>
-                          <SelectItem value="local">Local</SelectItem>
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </TextField>
                 </div>
-                <TextField label="Name">
-                  <Input
-                    value={form.name}
-                    onChange={(event) => update("name", event.target.value)}
-                    required
-                  />
-                </TextField>
-                <TextField label="Commerce application">
-                  <Select
-                    value={form.commerceApplication ?? "auto"}
-                    onValueChange={(value) =>
-                      update(
-                        "commerceApplication",
-                        value === "marketplace" || value === "restaurant"
-                          ? value
-                          : null,
-                      )
-                    }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="auto">
-                          Auto from registered scopes
-                        </SelectItem>
-                        <SelectItem value="marketplace">Marketplace</SelectItem>
-                        <SelectItem value="restaurant">Restaurant</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </TextField>
+                <div className="grid items-start gap-4 md:col-span-2 md:grid-cols-4">
+                  <div className="min-w-0 md:col-span-3">
+                    <Field
+                      className="gap-1.5"
+                      data-disabled={form.environment === "local" || undefined}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Label htmlFor="backchannel-logout-uri">
+                          Backchannel logout URL
+                        </Label>
+                        <span
+                          id="backchannel-logout-hint"
+                          className="text-sm text-muted-foreground"
+                        >
+                          Leave blank for Local
+                        </span>
+                      </div>
+                      <Input
+                        id="backchannel-logout-uri"
+                        type="url"
+                        aria-describedby="backchannel-logout-hint"
+                        disabled={form.environment === "local"}
+                        value={
+                          form.environment === "local"
+                            ? ""
+                            : form.backchannelLogoutUri
+                        }
+                        onChange={(event) =>
+                          update("backchannelLogoutUri", event.target.value)
+                        }
+                      />
+                    </Field>
+                  </div>
+                  {application &&
+                    ["client_secret_basic", "client_secret_post"].includes(
+                      application.tokenEndpointAuthMethod,
+                    ) &&
+                    !createdCredential && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-auto min-h-9 w-full self-end whitespace-normal"
+                        disabled={saving || !application.centrallyManaged}
+                        onClick={() => setConfirmRotation(true)}
+                      >
+                        {application.tokenEndpointAuthMethod ===
+                        "client_secret_post"
+                          ? "Create Basic replacement"
+                          : "Generate / rotate secret"}
+                      </Button>
+                    )}
+                </div>
                 <TextField label="Homepage URL">
                   <Input
                     type="url"
                     value={form.homepageUrl}
                     onChange={(event) =>
                       update("homepageUrl", event.target.value)
-                    }
-                  />
-                </TextField>
-                <TextField label="Backchannel logout URL">
-                  <Input
-                    type="url"
-                    value={form.backchannelLogoutUri}
-                    onChange={(event) =>
-                      update("backchannelLogoutUri", event.target.value)
                     }
                   />
                 </TextField>
@@ -652,6 +691,7 @@ export function ApplicationForm({
                 label="Grant types"
                 placeholder="Select grant types"
                 options={grantTypeOptions}
+                optionLabels={grantTypeLabels}
                 value={form.grantTypes}
                 onChange={(value) => update("grantTypes", value)}
               />
@@ -659,17 +699,18 @@ export function ApplicationForm({
                 label="Response types"
                 placeholder="Select response types"
                 options={responseTypeOptions}
+                optionLabels={responseTypeLabels}
                 value={form.responseTypes}
                 onChange={(value) => update("responseTypes", value)}
               />
               <TextField label="Token endpoint auth method">
                 <Select
+                  items={tokenEndpointAuthMethodOptions}
                   value={form.tokenEndpointAuthMethod}
                   onValueChange={(value) => {
-                    update(
-                      "tokenEndpointAuthMethod",
-                      value ?? "client_secret_basic",
-                    );
+                    if (value !== "none" && value !== "client_secret_basic")
+                      return;
+                    update("tokenEndpointAuthMethod", value);
                     update("public", value === "none");
                   }}
                   disabled={Boolean(application)}
@@ -679,18 +720,17 @@ export function ApplicationForm({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {application?.tokenEndpointAuthMethod ===
-                        "client_secret_post" && (
-                        <SelectItem value="client_secret_post" disabled>
-                          client_secret_post (legacy; create a Basic
-                          replacement)
-                        </SelectItem>
-                      )}
-                      {tokenEndpointAuthMethodOptions.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option}
-                        </SelectItem>
-                      ))}
+                      {tokenEndpointAuthMethodOptions
+                        .filter(
+                          ({ value }) =>
+                            value !== "client_secret_post" ||
+                            application?.tokenEndpointAuthMethod === value,
+                        )
+                        .map(({ value, label }) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>

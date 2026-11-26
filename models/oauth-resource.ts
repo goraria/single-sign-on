@@ -8,6 +8,17 @@ import { authServer } from "@/lib/auth/server/index"
 import { APIError } from "better-auth/api"
 import { rawCreateServiceError, rawIsServiceError } from "@/models/index"
 
+export function rawListEnabledOAuthDirectoryResources() {
+  return database
+    .select({
+      identifier: oauthResource.identifier,
+      disabled: oauthResource.disabled,
+      metadata: oauthResource.metadata,
+    })
+    .from(oauthResource)
+    .where(eq(oauthResource.disabled, false))
+}
+
 export async function rawListOAuthResourcesManagement(options: AdminOAuthResourceListQuery) {
   try {
     const offset = (options.page - 1) * options.limit
@@ -23,7 +34,10 @@ export async function rawListOAuthResourcesManagement(options: AdminOAuthResourc
         : options.status === "enabled"
           ? eq(oauthResource.disabled, false)
           : undefined
-    const where = and(search, status)
+    const application = options.application
+      ? eq(adminOAuthResourceSelection.application, options.application)
+      : undefined
+    const where = and(search, status, application)
     const sortColumns = {
       name: oauthResource.name,
       identifier: oauthResource.identifier,

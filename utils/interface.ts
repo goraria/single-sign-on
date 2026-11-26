@@ -302,6 +302,7 @@ export interface DirectoryClient {
   disabled: boolean | null;
   referenceId: string | null;
   scopes: string[] | null;
+  clientCredentialsScopes?: string[];
   metadata: unknown;
 }
 
@@ -373,6 +374,7 @@ export interface OAuthResourceFormState extends Omit<
 export interface OAuthResourcesRequest extends SortedPageRequest<
   "name" | "identifier" | "accessTokenTtl" | "state" | "updatedAt"
 > {
+  application?: string;
   status?: "enabled" | "disabled";
 }
 

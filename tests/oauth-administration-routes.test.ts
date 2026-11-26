@@ -1,18 +1,27 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { APIError } from "better-auth/api";
 import { beforeEach, expect, it, vi } from "vitest";
 import z from "@gorth-com/structure/cores/zod";
 
 const state = vi.hoisted(() => ({
   role: "master",
   authenticated: true,
+  development: false,
   publish: vi.fn(),
+  create: vi.fn(),
   adopt: vi.fn(),
   link: vi.fn(),
   unlink: vi.fn(),
   audit: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/utils/environment", async (original) => ({
+  ...(await original<typeof import("@/utils/environment")>()),
+  get isDevelopment() {
+    return state.development;
+  },
+}));
 vi.mock("@/database", () => ({ database: {} }));
 vi.mock("@/services/session-management", () => ({
   rawRequireAdminSession: async () => {
@@ -30,6 +39,7 @@ vi.mock("@/models/oauth-scope-revision", () => ({
 }));
 vi.mock("@/models/oauth-client", async (original) => ({
   ...(await original<typeof import("@/models/oauth-client")>()),
+  rawCreateSsoApplicationManagement: state.create,
   rawAdoptOAuthClientManagement: state.adopt,
 }));
 vi.mock("@/models/oauth-binding", () => ({
@@ -61,11 +71,59 @@ const request = (path: string, method = "GET", body?: unknown) =>
 beforeEach(() => {
   state.role = "master";
   state.authenticated = true;
+  state.development = false;
   state.publish.mockReset().mockResolvedValue({ revision: 2 });
+  state.create.mockReset().mockResolvedValue({ id });
   state.adopt.mockReset().mockResolvedValue({ id });
   state.link.mockReset().mockResolvedValue({ linked: true });
   state.unlink.mockReset().mockResolvedValue({ unlinked: true });
   state.audit.mockReset().mockResolvedValue(undefined);
+});
+it.each(["master", "admin"])(
+  "allows %s to create a client and preserves native registration rejections",
+  async (role) => {
+    state.role = role;
+    const payload = {
+      name: "Fixture client",
+      redirectUris: ["https://app.fixture.test/auth/callback"],
+    };
+    const created = await request("oauth/client", "POST", payload);
+    expect(created.status).toBe(200);
+    expect(await created.json()).toMatchObject({ data: { id } });
+
+    state.create.mockRejectedValueOnce(
+      new APIError("BAD_REQUEST", {
+        error: "invalid_client_metadata",
+        error_description: "Native validation details",
+      }),
+    );
+    const rejected = await request("oauth/client", "POST", payload);
+    expect(rejected.status).toBe(400);
+    expect(await rejected.json()).toEqual({ error: "invalid_client_metadata" });
+
+    state.create.mockRejectedValueOnce(new Error("Storage unavailable"));
+    expect((await request("oauth/client", "POST", payload)).status).toBe(500);
+  },
+);
+it("includes the native metadata validation reason during local development", async () => {
+  state.development = true;
+  const description =
+    "client_credentials_scopes requires the client_credentials grant";
+  state.create.mockRejectedValueOnce(
+    new APIError("BAD_REQUEST", {
+      error: "invalid_client_metadata",
+      error_description: description,
+    }),
+  );
+  const rejected = await request("oauth/client", "POST", {
+    name: "Fixture client",
+    redirectUris: ["https://app.fixture.test/auth/callback"],
+  });
+  expect(rejected.status).toBe(400);
+  expect(await rejected.json()).toEqual({
+    error: "invalid_client_metadata",
+    error_description: description,
+  });
 });
 it("requires authentication and master approval for publication and ownership transfer", async () => {
   const payload = {

@@ -38,4 +38,8 @@ export function assertOAuthClientEnvironment(input: OAuthClientEnvironment) {
         message: "oauth_client_environment_mismatch",
       })
   }
+  if (environment === "local" && input.backchannelLogoutUri)
+    throw new HTTPException(400, {
+      message: "backchannel_logout_requires_public_https",
+    })
 }

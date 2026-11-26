@@ -1,6 +1,7 @@
 import "server-only"
-import { database } from "@/database"
-import { oauthClient, oauthResource } from "@/database/schema"
+import { rawListEnabledOAuthBindings } from "@/models/oauth-binding"
+import { rawListEnabledOAuthDirectoryClients } from "@/models/oauth-client"
+import { rawListEnabledOAuthDirectoryResources } from "@/models/oauth-resource"
 import { betterAuthUrl } from "@/utils/environment"
 import {
   buildApplicationDirectory,
@@ -15,29 +16,16 @@ export async function rawGetApplicationDirectory(
 ) {
   if (!betterAuthUrl)
     throw new HTTPException(503, { message: "directory_not_configured" })
-  const [clients, resources] = await Promise.all([
-    database
-      .select({
-        clientId: oauthClient.clientId,
-        uri: oauthClient.uri,
-        disabled: oauthClient.disabled,
-        referenceId: oauthClient.referenceId,
-        scopes: oauthClient.scopes,
-        metadata: oauthClient.metadata,
-      })
-      .from(oauthClient),
-    database
-      .select({
-        identifier: oauthResource.identifier,
-        disabled: oauthResource.disabled,
-        metadata: oauthResource.metadata,
-      })
-      .from(oauthResource),
+  const [clients, resources, bindings] = await Promise.all([
+    rawListEnabledOAuthDirectoryClients(),
+    rawListEnabledOAuthDirectoryResources(),
+    rawListEnabledOAuthBindings(),
   ])
   return buildApplicationDirectory(
     clients,
     resources,
     environment,
-    betterAuthUrl
+    betterAuthUrl,
+    bindings
   )
 }

@@ -39,14 +39,23 @@ it("initializes authServer lazily, retries a failed scope load, and shares the n
     expect(loadScopes).not.toHaveBeenCalled()
     loadScopes.mockRejectedValueOnce(new Error("registry unavailable"))
     await expect(authServer.$context).rejects.toThrow("registry unavailable")
-    loadScopes.mockResolvedValueOnce({
+    loadScopes.mockResolvedValue({
       revision: 1,
       scopes: ["openid", "profile", "email", "offline_access"],
     })
     const [one, two] = await Promise.all([authServer.$context, authServer.$context])
     expect(one).toBe(two)
-    expect(await authServer.api.getSession({ headers: new Headers() })).toBeNull()
     expect(loadScopes).toHaveBeenCalledTimes(2)
+    expect(await authServer.api.getSession({ headers: new Headers() })).toBeNull()
+    expect(await authServer.$context).toBe(one)
+    loadScopes.mockResolvedValueOnce({
+      revision: 6,
+      scopes: ["openid", "profile", "email", "offline_access", "video:insight:policy"],
+    })
+    const metadata = await authServer.openIdMetadata(
+      new Request("https://sso.example/.well-known/openid-configuration")
+    )
+    expect((await metadata.json()).scopes_supported).toContain("video:insight:policy")
   } finally {
     vi.unstubAllEnvs()
   }

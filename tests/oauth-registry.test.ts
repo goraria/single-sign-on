@@ -7,7 +7,6 @@ import { assertOAuthClientEnvironment } from "@/schemas/oauth-client-policy"
 const state = vi.hoisted(() => ({
   unbounded: false,
   scopeInUse: false,
-  revision: 1,
   rows: [
     {
       revision: 1,
@@ -24,11 +23,6 @@ const state = vi.hoisted(() => ({
   lock: vi.fn(),
 }))
 vi.mock("server-only", () => ({}))
-vi.mock("@/utils/environment", () => ({
-  get oauthScopeRevision() {
-    return state.revision
-  },
-}))
 vi.mock("@/database", () => {
   const tx = {
     execute: state.lock,
@@ -54,7 +48,7 @@ vi.mock("@/database", () => {
                   : []
                 : latest
                   ? state.rows.slice(-1)
-                  : state.rows.filter((row) => row.revision === state.revision)
+                  : state.rows
             ),
             {
               for: async () => state.rows.slice(-1),
@@ -88,7 +82,6 @@ import {
 
 beforeEach(() => {
   state.unbounded = false
-  state.revision = 1
   state.rows = [
     {
       revision: 1,
@@ -108,17 +101,19 @@ beforeEach(() => {
     .mockImplementation(() => ({ rows: [{ used: state.scopeInUse }] }))
 })
 
-it("checks administration scopes against the active catalog rather than a newer publication", async () => {
+it("checks administration scopes against the highest published revision even with gaps", async () => {
   await expect(
     rawAssertSupportedOAuthScopes(["openid", "profile"])
   ).resolves.toBeUndefined()
-  state.rows.push({
-    revision: 2,
-    scopes: [...state.rows[0].scopes, "unpublished:write"],
-  })
   await expect(
-    rawAssertSupportedOAuthScopes(["unpublished:write"])
+    rawAssertSupportedOAuthScopes(["new-app:write"])
   ).rejects.toThrow("oauth_scope_not_active")
+  state.rows.push({
+    revision: 6,
+    scopes: [...state.rows[0].scopes, "new-app:write"],
+  })
+  await expect(rawLoadOAuthScopeRevision()).resolves.toMatchObject({ revision: 6 })
+  await expect(rawAssertSupportedOAuthScopes(["new-app:write"])).resolves.toBeUndefined()
 })
 
 it("initializes once for concurrent requests and retries failed initialization", async () => {
@@ -133,7 +128,7 @@ it("initializes once for concurrent requests and retries failed initialization",
   expect(results[0]).toBe(results[2])
 })
 
-it("publishes an immutable next revision without activating it", async () => {
+it("uses the latest published revision and preserves history", async () => {
   const active = await rawLoadOAuthScopeRevision()
   const next = await rawPublishOAuthScopeRevisionManagement(
     { baseRevision: 1, scopes: [...active.scopes, "new-app:read"] },
@@ -141,8 +136,7 @@ it("publishes an immutable next revision without activating it", async () => {
   )
   expect(next.revision).toBe(2)
   expect(state.lock).toHaveBeenCalledOnce()
-  expect((await rawLoadOAuthScopeRevision()).scopes).not.toContain("new-app:read")
-  state.revision = 2
+  expect(state.rows[0].scopes).not.toContain("new-app:read")
   expect((await rawLoadOAuthScopeRevision()).scopes).toContain("new-app:read")
 })
 
@@ -157,12 +151,8 @@ it("rejects stale publication, required scope removal and missing revisions with
     rawPublishOAuthScopeRevisionManagement({ baseRevision: 1, scopes: ["openid"] }, "master")
   ).rejects.toThrow("oauth_scope_required")
   expect(state.insert).not.toHaveBeenCalled()
-  state.revision = 99
+  state.rows = []
   await expect(rawLoadOAuthScopeRevision()).rejects.toThrow("not_found")
-  state.revision = NaN
-  await expect(rawLoadOAuthScopeRevision()).rejects.toThrow(
-    "invalid_oauth_scope_revision"
-  )
 })
 
 it("removes an unused published scope in a new revision while preserving history", async () => {
@@ -216,6 +206,15 @@ describe("separate client environments", () => {
         redirectUris: ["http://localhost:5503/auth/callback/gorth"],
       })
     ).not.toThrow()
+  })
+  it("rejects a loopback backchannel logout even for a local client", () => {
+    expect(() =>
+      assertOAuthClientEnvironment({
+        environment: "local",
+        redirectUris: ["http://localhost:3031/auth/callback/gorth"],
+        backchannelLogoutUri: "http://localhost:3031/auth/sign-out/back-channel",
+      })
+    ).toThrow("backchannel_logout_requires_public_https")
   })
   it("rejects mixed environments and public clients with machine privileges", () => {
     expect(() =>

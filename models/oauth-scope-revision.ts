@@ -1,8 +1,7 @@
 import "server-only"
-import { desc, eq, isNull, sql } from "drizzle-orm"
+import { desc, isNull, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { oauthClient, oauthScopeRevision } from "@/database/schema"
-import { oauthScopeRevision as configuredRevision } from "@/utils/environment"
 import {
   oauthScopePublicationSchema,
   type OAuthScopePublication,
@@ -11,13 +10,15 @@ import { rawCreateServiceError } from "@/models/index"
 import { oidcScopes } from "@/utils/oauth"
 
 export async function rawLoadOAuthScopeRevision() {
-  if (!Number.isSafeInteger(configuredRevision) || configuredRevision < 1)
-    throw rawCreateServiceError("invalid_oauth_scope_revision", 503)
   const [row] = await database
     .select()
     .from(oauthScopeRevision)
-    .where(eq(oauthScopeRevision.revision, configuredRevision))
+    .orderBy(desc(oauthScopeRevision.revision))
     .limit(1)
+  return parseScopeRevision(row)
+}
+
+function parseScopeRevision(row: typeof oauthScopeRevision.$inferSelect | undefined) {
   if (!row) throw rawCreateServiceError("oauth_scope_revision_not_found", 503)
   const { scopes } = oauthScopePublicationSchema.parse({
     baseRevision: row.revision,
@@ -38,7 +39,7 @@ export async function rawListOAuthScopeRevisionsManagement() {
     .from(oauthScopeRevision)
     .orderBy(desc(oauthScopeRevision.revision))
     .limit(50)
-  return { active: await rawLoadOAuthScopeRevision(), revisions }
+  return { active: parseScopeRevision(revisions[0]), revisions }
 }
 
 export async function rawPublishOAuthScopeRevisionManagement(

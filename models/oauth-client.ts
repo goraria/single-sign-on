@@ -19,6 +19,21 @@ const originQueries = new WeakMap<Request, Promise<string[]>>()
 const enabledClient = () =>
   or(eq(oauthClient.disabled, false), isNull(oauthClient.disabled))
 
+export function rawListEnabledOAuthDirectoryClients() {
+  return database
+    .select({
+      clientId: oauthClient.clientId,
+      uri: oauthClient.uri,
+      disabled: oauthClient.disabled,
+      referenceId: oauthClient.referenceId,
+      scopes: oauthClient.scopes,
+      clientCredentialsScopes: oauthClient.clientCredentialsScopes,
+      metadata: oauthClient.metadata,
+    })
+    .from(oauthClient)
+    .where(enabledClient())
+}
+
 export async function rawAdoptOAuthClientManagement(id: string) {
   await rawRequireOAuthClientById(id)
   // Better Auth has no ownership-transfer endpoint. Only the audited, master-

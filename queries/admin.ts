@@ -274,6 +274,8 @@ export const useRevokeOAuthConsentMutation = createMutationService<
   invalidates: [oauthConsentsQueryKey, auditLogsQueryKey],
 });
 
+const oauthClientErrorToast = { error: "Something went wrong" };
+
 export const useCreateSsoApplicationMutation = createMutationService<
   SsoApplication,
   SsoApplicationPayload
@@ -283,6 +285,7 @@ export const useCreateSsoApplicationMutation = createMutationService<
     method: "POST",
     baseURL: null,
     credentials: "include",
+    toast: oauthClientErrorToast,
     body,
   }),
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
@@ -297,6 +300,7 @@ export const useUpdateSsoApplicationMutation = createMutationService<
     method: "PATCH",
     baseURL: null,
     credentials: "include",
+    toast: oauthClientErrorToast,
     body: payload,
   }),
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
@@ -311,6 +315,7 @@ export const useDeleteSsoApplicationMutation = createMutationService<
     method: "DELETE",
     baseURL: null,
     credentials: "include",
+    toast: oauthClientErrorToast,
   }),
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
 });
@@ -323,6 +328,7 @@ export const useRotateSsoApplicationCredentialMutation = createMutationService<
   query: ({ id }) => ({
     url: `/internal/admin/oauth/client/${encodeURIComponent(id)}/credential`,
     method: "POST",
+    toast: oauthClientErrorToast,
     body: {},
   }),
 });

@@ -57,7 +57,6 @@ import {
   oidcScopes,
 } from "@/utils/oauth"
 
-import { onceAsync } from "@/utils/once"
 
 import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
 
@@ -260,7 +259,7 @@ export function createAuth(scopes: string[]) {
         generateId: false,
       },
 
-      useSecureCookies: isProduction,
+      useSecureCookies: false,
       defaultCookieAttributes: {
         httpOnly: true,
         secure: isProduction,
@@ -327,15 +326,25 @@ export function createAuth(scopes: string[]) {
   return auth
 }
 
-// One immutable policy snapshot and one Better Auth instance per runtime.
-// Failed startup can retry; publishing never silently replaces a live instance.
-const initializeAuth = onceAsync(async () =>
-  createAuth((await rawLoadOAuthScopeRevision()).scopes)
-)
-
 type AuthInstance = ReturnType<typeof createAuth>
 
-// Load the database-backed policy on the first request and reuse the instance.
+let currentAuth: { revision: number; instance: AuthInstance } | undefined
+let pendingAuth: Promise<AuthInstance> | undefined
+
+function initializeAuth() {
+  return (pendingAuth ??= rawLoadOAuthScopeRevision()
+    .then(async ({ revision, scopes }) => {
+      if (currentAuth?.revision === revision) return currentAuth.instance
+      const instance = createAuth(scopes)
+      await instance.$context
+      currentAuth = { revision, instance }
+      return instance
+    })
+    .finally(() => {
+      pendingAuth = undefined
+    }))
+}
+
 export const authServer = {
   api: new Proxy({} as AuthInstance["api"], {
     get(_target, key: keyof AuthInstance["api"]) {

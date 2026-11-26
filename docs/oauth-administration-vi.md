@@ -26,9 +26,8 @@ client ID và port không mang ý nghĩa phân quyền hay môi trường.
    chỉ vì tên đó đã xuất hiện trong một policy DB.
    Chạy lại không thay đổi revision đã tồn tại.
 
-2. Đặt `NEXT_OAUTH_SCOPE_REVISION=1` trên tất cả instance SSO, rồi deploy.
-   Thiếu revision, cấu hình sai hoặc lỗi DB sẽ làm khởi tạo auth thất bại;
-   không tự quay về một catalog scope khác.
+2. Deploy SSO sau khi tạo catalog trong DB. SSO đọc revision có số lớn nhất.
+   Catalog trống hoặc lỗi DB làm request khởi tạo auth thất bại.
 3. Vào `/admin/oauth/client`, dùng tài khoản master để mở từng client cũ và
    bấm **Adopt for central management**. Thao tác chuyển ownership sang
    `sso-administration`, có audit; không đổi client ID, secret hoặc policy.
@@ -75,18 +74,11 @@ audience mới rồi thu hồi resource cũ theo kế hoạch.
    còn client có `scopes = NULL`, vì Better Auth hiểu đó là không giới hạn scope.
    Dùng form client để đặt danh sách quyền tường minh trước.
 2. Master vào `/admin/oauth/scope`, thêm tên scope, bấm Publish next revision.
-3. Ghi lại số revision mới. Xuất bản không kích hoạt provider đang chạy.
-4. Đặt `NEXT_OAUTH_SCOPE_REVISION` bằng số mới và deploy/restart đồng bộ tất cả
-   instance. Với rollout có nhiều phiên bản chạy đồng thời, chỉ cấu hình client
-   dùng scope mới sau khi rollout hoàn tất; không phân luồng auth giữa revision cũ/mới.
-5. Sau đó mới thêm scope vào policy client/resource và cấu hình consumer.
+3. Sau khi publish, thêm scope vào policy client/resource và cấu hình consumer.
 
-Mỗi runtime khởi tạo Better Auth một lần từ revision được ghim; các request
-đồng thời dùng chung promise. Không tạo instance mới cho từng request, không nạp
-“revision mới nhất” tự động. Lỗi khởi tạo có thể retry, lỗi một request không thay
-thế một instance đang hoạt động. Quay lại revision cũ phải đồng bộ cả các client
-đã dùng scope mới. Catalog chỉ hỗ trợ thêm scope; bỏ/đổi scope cần migration
-client, resource và grant riêng, không sửa lịch sử publication.
+Runtime kiểm tra revision trong DB, dùng lại Better Auth khi revision còn khớp
+và khởi tạo instance mới khi revision đổi. Các request đồng thời chia sẻ lần
+nạp đang chạy. Publish giữ lịch sử và chỉ cho xóa scope khi đã gỡ các tham chiếu.
 
 Scope máy–máy chỉ dành cho confidential client có grant `client_credentials`.
 Thay đổi ceiling cần master. Khai báo catalog, liên kết resource và user consent

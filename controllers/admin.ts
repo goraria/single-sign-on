@@ -1,4 +1,6 @@
 import type { Context } from "hono"
+import type { ContentfulStatusCode } from "hono/utils/http-status"
+import { isAPIError } from "better-auth/api"
 import { rawRotateSsoApplicationCredentialManagement } from "@/models/oauth-client"
 
 import {
@@ -40,6 +42,7 @@ import {
 import { rawListAuditLogsManagement } from "@/models/audit-log"
 import { rawListSessionsManagement, rawRevokeSessionManagement, rawRevokeUserSessionsManagement } from "@/models/session"
 import { rawListOAuthConsentsManagement, rawRevokeOAuthConsentManagement } from "@/models/oauth-consent"
+import { isDevelopment } from "@/utils/environment"
 
 export async function actListSsoApplications(context: Context) {
   const options = adminSsoApplicationListQuerySchema.parse(context.req.query())
@@ -53,10 +56,30 @@ export async function actGetSsoApplication(context: Context) {
 
 export async function actCreateSsoApplication(context: Context) {
   const input = adminSsoApplicationPayloadSchema.parse(await context.req.json())
-  return context.json({
-    data: await rawCreateSsoApplicationManagement(input, context.req.raw.headers),
-    message: "SSO application created",
-  })
+  try {
+    const data = await rawCreateSsoApplicationManagement(input, context.req.raw.headers)
+    return context.json({ data, message: "SSO application created" })
+  } catch (error) {
+    if (isAPIError(error) && error.statusCode >= 400 && error.statusCode < 500) {
+      const code = error.body?.error ?? error.body?.code
+      const description = error.body?.error_description
+      return context.json(
+        {
+          error: typeof code === "string" && /^[a-z0-9_]+$/i.test(code)
+            ? code
+            : "oauth_client_registration_rejected",
+          ...(isDevelopment &&
+          error.statusCode === 400 &&
+          code === "invalid_client_metadata" &&
+          typeof description === "string"
+            ? { error_description: description }
+            : {}),
+        },
+        error.statusCode as ContentfulStatusCode
+      )
+    }
+    throw error
+  }
 }
 
 export async function actUpdateSsoApplication(context: Context) {

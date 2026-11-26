@@ -126,6 +126,12 @@ GET        /auth/commerce/authorization
 GET        /auth/commerce/notification-recipient
 GET, POST  /auth/commerce/organization/:operation
 GET        /.well-known/gorth-application
+           Query environment=local hoặc environment=production.
+           Mỗi service có audience, clientBindings và machineClientIds.
+           Các service cache danh mục 30 giây. Khi cache hết hạn, chúng
+           cần một phản hồi hợp lệ từ SSO trước khi cho phép truy cập.
+           Triển khai SSO trước 8 service. Kiểm tra client và resource
+           đang bật, có binding đúng audience và scope đã đăng ký.
 GET        /.well-known/openid-configuration
 GET        /.well-known/oauth-authorization-server
 GET        /.well-known/oauth-authorization-server/auth
