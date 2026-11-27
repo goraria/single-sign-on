@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@/hooks/use-table";
 import { useRouter } from "next/navigation";
@@ -34,6 +35,8 @@ export function Applications() {
   const router = useRouter();
   const [selectedApplication, setSelectedApplication] =
     useState<SsoApplication | null>(null);
+  const [pendingDeletion, setPendingDeletion] =
+    useState<SsoApplication | null>(null);
   const createApplication = useCallback(() => {
     router.push(`${oauthAdminPaths.client}/create`);
   }, [router]);
@@ -58,18 +61,9 @@ export function Applications() {
   });
   const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation();
   const applications = applicationsQuery.data?.items ?? [];
-  const error = applicationsQuery.error ?? deleteResult.error;
 
   const remove = useCallback(
     async (application: SsoApplication) => {
-      if (
-        !window.confirm(
-          `Delete ${application.name}? Existing grants will be revoked.`,
-        )
-      ) {
-        return;
-      }
-
       try {
         await deleteApplication(application.id).unwrap();
       } catch {
@@ -191,7 +185,8 @@ export function Applications() {
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => void remove(row.original)}
+                disabled={deleteResult.isLoading}
+                onClick={() => setPendingDeletion(row.original)}
                 className="text-destructive"
               >
                 Delete
@@ -204,16 +199,24 @@ export function Applications() {
         size: 50, // 64
       },
     ],
-    [remove, router],
+    [router, deleteResult.isLoading],
   );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6">
-      {error ? (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error.message}
-        </div>
-      ) : null}
+      {pendingDeletion && (
+        <Modal
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingDeletion(null);
+          }}
+          title="Delete OAuth client?"
+          description={`Delete ${pendingDeletion.name}? Existing grants will be revoked.`}
+          variant="alert"
+          confirmLabel="Delete"
+          onConfirm={() => void remove(pendingDeletion)}
+        />
+      )}
       <DataTable
         columns={columns}
         data={applications}

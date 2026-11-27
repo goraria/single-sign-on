@@ -1,4 +1,5 @@
 "use client";
+import { Modal } from "@/components/element/modal";
 import { useState } from "react";
 import Link from "next/link";
 import { DataTable } from "@gorth-com/primitive/custom/data-table";
@@ -12,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
-import { toast } from "@gorth-com/primitive/custom/toast";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import type { PaginationState } from "@gorth-com/primitive/cores/tanstack/table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
@@ -91,9 +91,7 @@ export function CommerceAccess({
             return;
           void change({ id, resourceId: resource.id, linked: value === "on" })
             .unwrap()
-            .catch(() =>
-              toast.add({ type: "error", description: "Something went wrong" }),
-            );
+            .catch(() => undefined);
         }}
       >
         <SelectTrigger id="commerce-access" className="w-full">
@@ -120,6 +118,8 @@ export function CommerceAccess({
 }
 
 export function OAuthBindings({ id }: { id: string }) {
+  const [pendingUnlink, setPendingUnlink] =
+    useState<OAuthResource | null>(null);
   const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -199,10 +199,14 @@ export function OAuthBindings({ id }: { id: string }) {
                     (!active && resource.disabled)
                   }
                   onClick={() => {
+                    if (active) {
+                      setPendingUnlink(resource);
+                      return;
+                    }
                     void change({
                       id,
                       resourceId: resource.id,
-                      linked: !active,
+                      linked: true,
                     })
                       .unwrap()
                       .catch(() => undefined);
@@ -219,8 +223,22 @@ export function OAuthBindings({ id }: { id: string }) {
   ];
   return (
     <div className="space-y-3 [&_tr>th:first-child]:pl-6 [&_tr>td:first-child]:pl-6 [&_tr>th:last-child]:pr-6 [&_tr>td:last-child]:pr-6">
-      {(resources.error ?? links.error ?? result.error) && (
-        <p role="alert">Unable to load or change resource access.</p>
+      {pendingUnlink && (
+        <Modal
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingUnlink(null);
+          }}
+          title="Unlink protected resource?"
+          description={`Remove this OAuth client's link to ${pendingUnlink.name}.`}
+          variant="alert"
+          confirmLabel="Unlink"
+          onConfirm={() => {
+            void change({ id, resourceId: pendingUnlink.id, linked: false })
+              .unwrap()
+              .catch(() => undefined);
+          }}
+        />
       )}
       <DataTable
         columns={columns}

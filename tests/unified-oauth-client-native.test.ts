@@ -7,6 +7,25 @@ import { jwt } from "better-auth/plugins/jwt"
 import { oauthProvider } from "@better-auth/oauth-provider"
 import { allowLocalAppRedirect } from "@/utils/formatter"
 import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
+import { adminSsoApplicationPayloadSchema } from "@/schemas/admin"
+
+it("requires redirect URIs only for clients using authorization_code", () => {
+  const payload = { name: "Commerce worker", responseTypes: [] }
+  expect(
+    adminSsoApplicationPayloadSchema.parse({
+      ...payload,
+      grantTypes: ["client_credentials"],
+      redirectUris: [],
+    }).redirectUris
+  ).toEqual([])
+  expect(
+    adminSsoApplicationPayloadSchema.safeParse({
+      ...payload,
+      grantTypes: ["authorization_code"],
+      redirectUris: [],
+    }).success
+  ).toBe(false)
+})
 
 it.each([
   ["client_secret_basic", "https://unified-app.test/auth/callback/gorth"],
@@ -85,13 +104,34 @@ it.each([
       auth.api.adminCreateOAuthClient({
         headers,
         body: {
-          client_name: "Rejected Post client",
-          redirect_uris: [redirect],
+        client_name: "Post client",
+          redirect_uris: ["https://post-client.test/auth/callback/gorth"],
           token_endpoint_auth_method: "client_secret_post",
           scope: "openid",
         },
       })
-    ).rejects.toMatchObject({ statusCode: 400 })
+    ).resolves.toMatchObject({
+      token_endpoint_auth_method: "client_secret_post",
+      client_secret: expect.any(String),
+    })
+    await expect(
+      auth.api.adminCreateOAuthClient({
+        headers,
+        body: {
+          client_name: "Commerce worker",
+          token_endpoint_auth_method: "client_secret_basic",
+          grant_types: ["client_credentials"],
+          response_types: [],
+          require_pkce: false,
+          enable_end_session: true,
+          scope: "chat:notification:publish",
+          client_credentials_scopes: ["chat:notification:publish"],
+        },
+      })
+    ).resolves.toMatchObject({
+      grant_types: ["client_credentials"],
+      client_credentials_scopes: ["chat:notification:publish"],
+    })
     const registered = await auth.api.adminCreateOAuthClient({
       headers,
       body: {

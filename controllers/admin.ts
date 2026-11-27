@@ -70,7 +70,7 @@ export async function actCreateSsoApplication(context: Context) {
             : "oauth_client_registration_rejected",
           ...(isDevelopment &&
           error.statusCode === 400 &&
-          code === "invalid_client_metadata" &&
+          (code === "invalid_client_metadata" || code === "invalid_scope") &&
           typeof description === "string"
             ? { error_description: description }
             : {}),

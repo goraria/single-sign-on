@@ -1,7 +1,9 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "@gorth-com/primitive/custom/toast";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   InputGroup,
@@ -12,6 +14,7 @@ import {
 import {
   forgetOAuthCredential,
   handoffOAuthCredential,
+  oidcScopes,
   readOAuthCredential,
 } from "@/utils/oauth";
 import {
@@ -147,15 +150,9 @@ const tokenEndpointAuthMethodOptions = [
 export function ApplicationEditor({ id }: { id: string }) {
   const applicationQuery = useSsoApplicationQuery(id);
   const application = applicationQuery.data;
-  const error = applicationQuery.error?.message;
 
   if (applicationQuery.isLoading) return <LoadingScreen />;
-  if (error || !application)
-    return (
-      <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-        {error ?? "Application not found"}
-      </div>
-    );
+  if (!application) return <Link href={oauthAdminPaths.client}>Back to OAuth clients</Link>;
 
   return <ApplicationForm key={application.id} application={application} />;
 }
@@ -167,6 +164,9 @@ export function ApplicationForm({
 }) {
   const registry = useOAuthScopeRegistryQuery();
   const scopeOptions = registry.data?.active.scopes ?? [];
+  const machineScopeOptions = scopeOptions.filter(
+    (scope) => !oidcScopes.some((oidcScope) => oidcScope === scope),
+  );
   const router = useRouter();
   const { navbarBehavior, variant } = useLayout();
   const [form, setForm] = useState(() =>
@@ -221,40 +221,51 @@ export function ApplicationForm({
   const [confirmRotation, setConfirmRotation] = useState(false);
   const [authMethodOpen, setAuthMethodOpen] = useState(false);
   const [updateApplication, updateResult] = useUpdateSsoApplicationMutation();
-  const [deleteApplication, deleteResult] = useDeleteSsoApplicationMutation();
+  const [deleteApplication] = useDeleteSsoApplicationMutation();
+  const [deleting, setDeleting] = useState(false);
+  const [openingCreatedClient, setOpeningCreatedClient] = useState(false);
   const saving =
     createResult.isLoading ||
     updateResult.isLoading ||
-    deleteResult.isLoading ||
+    deleting ||
     rotateResult.isLoading;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving || !changed) return;
+    if (
+      form.clientCredentialsScopes.length &&
+      (!form.grantTypes.includes("client_credentials") || form.public)
+    ) {
+      toast.add({
+        type: "error",
+        description:
+          "Machine scopes require client_credentials and a confidential client.",
+      });
+      return;
+    }
     try {
       const payload = toSsoApplicationPayload(form);
       const saved = application
         ? await updateApplication({ id: application.id, payload }).unwrap()
         : await createApplication(payload).unwrap();
-      if (saved.clientSecret) {
-        handoffOAuthCredential({
-          id: saved.id,
-          clientId: saved.clientId,
-          secret: saved.clientSecret,
-        });
+      if (!application) {
+        if (saved.clientSecret) {
+          handoffOAuthCredential({
+            id: saved.id,
+            clientId: saved.clientId,
+            secret: saved.clientSecret,
+          });
+        }
+        setOpeningCreatedClient(true);
         router.replace(`${oauthAdminPaths.client}/edit/${saved.id}`);
         return;
       }
-      router.replace(
-        application
-          ? oauthAdminPaths.client
-          : `${oauthAdminPaths.client}/edit/${saved.id}`,
-      );
-      if (application)
-        toast.add({
-          type: "success",
-          description: "OAuth client updated successfully.",
-        });
+      router.replace(oauthAdminPaths.client);
+      toast.add({
+        type: "success",
+        description: "OAuth client updated successfully.",
+      });
       router.refresh();
     } catch {
       // The mutation already displays the error toast.
@@ -262,23 +273,13 @@ export function ApplicationForm({
   }
 
   async function remove() {
-    if (
-      !application ||
-      !window.confirm(
-        `Delete ${application.name}? Existing grants will be revoked.`,
-      )
-    )
-      return;
+    if (!application || deleting) return;
+    setDeleting(true);
     try {
       await deleteApplication(application.id).unwrap();
-      toast.add({
-        type: "success",
-        description: "OAuth client deleted successfully.",
-      });
       router.replace(oauthAdminPaths.client);
-      router.refresh();
     } catch {
-      // The mutation already displays the error toast.
+      setDeleting(false);
     }
   }
 
@@ -315,6 +316,9 @@ export function ApplicationForm({
     );
   }
 
+  if (deleting || createResult.isLoading || openingCreatedClient)
+    return <LoadingScreen />;
+
   return (
     <div className="flex w-full flex-col gap-6">
       <form onSubmit={submit} className="space-y-6">
@@ -328,14 +332,22 @@ export function ApplicationForm({
               Cancel
             </Button>
             {application ? (
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={saving}
-                onClick={() => void remove()}
-              >
-                Delete
-              </Button>
+              <Modal
+                title="Delete OAuth client?"
+                description={`Delete ${application.name}? Existing grants will be revoked.`}
+                variant="alert"
+                confirmLabel="Delete"
+                onConfirm={() => void remove()}
+                trigger={
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={saving}
+                  >
+                    Delete
+                  </Button>
+                }
+              />
             ) : null}
             <Button type="submit" disabled={saving || !changed}>
               {saving
@@ -668,7 +680,7 @@ export function ApplicationForm({
               title="Redirect URIs"
               description="Allowed callback destinations after authorization."
               values={form.redirectUris}
-              required
+              required={form.grantTypes.includes("authorization_code")}
               onAdd={() => appendListItem("redirectUris")}
               onChange={(index, value) =>
                 updateListItem("redirectUris", index, value)
@@ -717,7 +729,7 @@ export function ApplicationForm({
               <MultiSelectField
                 label="Machine scopes (master only)"
                 placeholder="No machine access"
-                options={scopeOptions}
+                options={machineScopeOptions}
                 value={form.clientCredentialsScopes}
                 onChange={(value) => update("clientCredentialsScopes", value)}
               />
@@ -726,7 +738,15 @@ export function ApplicationForm({
                 placeholder="Select grant types"
                 options={grantTypeOptions}
                 value={form.grantTypes}
-                onChange={(value) => update("grantTypes", value)}
+                onChange={(grantTypes) =>
+                  setForm((current) => ({
+                    ...current,
+                    grantTypes,
+                    responseTypes: grantTypes.includes("authorization_code")
+                      ? ["code"]
+                      : [],
+                  }))
+                }
               />
               <MultiSelectField
                 label="Response types"
@@ -783,14 +803,9 @@ export function ApplicationForm({
                                 key={value}
                                 value={value}
                                 keywords={[label]}
-                                disabled={value === "client_secret_post"}
                                 showCheck={false}
                                 onSelect={() => {
-                                  if (
-                                    application ||
-                                    value === "client_secret_post"
-                                  )
-                                    return;
+                                  if (application) return;
                                   update("tokenEndpointAuthMethod", value);
                                   update("public", value === "none");
                                   setAuthMethodOpen(false);

@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { useMemo } from "react";
 import { Button } from "@gorth-com/primitive/custom/button";
 import { Badge } from "@gorth-com/primitive/custom/badge";
@@ -231,43 +232,60 @@ export function UriTableField({
           <TableHeader>
             <TableRow>
               <TableHead className="h-14 pl-6">URL</TableHead>
-              <TableHead className="h-14 w-20 pr-6" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {values.length ? (
-              values.map((value, index) => (
-                <TableRow key={`${title}-${index}`} className="h-14">
-                  <TableCell className="py-2 pl-6">
-                    <Input
-                      type="url"
-                      value={value}
-                      placeholder="https://example.com/auth/callback/gorth"
-                      aria-label={`${title} row ${index + 1}`}
-                      required={required}
-                      onChange={(event) => onChange(index, event.target.value)}
-                    />
-                  </TableCell>
-                  <TableCell className="pr-6 text-right">
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon"
-                      disabled={required && values.length === 1}
-                      aria-label={`Remove ${title} row ${index + 1}`}
-                      onClick={() => onRemove(index)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
+              values.map((value, index) => {
+                const hasUri = Boolean(value.trim());
+                const remove = () => onRemove(index);
+                const trashButton = (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="shrink-0"
+                    disabled={hasUri && required && values.length === 1}
+                    aria-label={`Remove ${title} row ${index + 1}`}
+                    onClick={hasUri ? undefined : remove}
+                  >
+                    <Trash2 />
+                  </Button>
+                );
+                return (
+                  <TableRow key={`${title}-${index}`} className="h-14">
+                    <TableCell className="px-6 py-2">
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="url"
+                          value={value}
+                          placeholder="https://example.com/auth/callback/gorth"
+                          aria-label={`${title} row ${index + 1}`}
+                          required={required}
+                          onChange={(event) =>
+                            onChange(index, event.target.value)
+                          }
+                        />
+                        {hasUri ? (
+                          <Modal
+                            title="Delete URI?"
+                            description={`Remove ${value} from ${title}. Save the form to apply the change.`}
+                            variant="alert"
+                            confirmLabel="Delete"
+                            onConfirm={remove}
+                            trigger={trashButton}
+                          />
+                        ) : (
+                          trashButton
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={2}
-                  className="h-14 text-center text-muted-foreground"
-                >
+                <TableCell className="h-14 text-center text-muted-foreground">
                   No URLs added. Use Add row to create one.
                 </TableCell>
               </TableRow>
@@ -277,7 +295,7 @@ export function UriTableField({
       </CardContent>
       <Separator />
       <CardFooter className="justify-end py-4">
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+        <Button type="button" onClick={onAdd}>
           <Plus data-icon="inline-start" /> Add row
         </Button>
       </CardFooter>

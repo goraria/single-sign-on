@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { useState } from "react";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import { Button } from "@gorth-com/primitive/custom/button";
@@ -108,21 +109,29 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
   );
   const action = (scope: string) =>
     canPublish ? (
-      <Button
-        type="button"
-        variant="destructive"
-        size="icon"
-        aria-label={`Delete scope ${scope}`}
-        disabled={busy || oidcScopes.some((value) => value === scope)}
-        title={
-          oidcScopes.some((value) => value === scope)
-            ? "Required OIDC scope"
-            : "Remove from next revision"
+      <Modal
+        title="Delete scope?"
+        description={`Remove ${scope} from the draft. The change takes effect when you publish the next revision.`}
+        variant="alert"
+        confirmLabel="Delete"
+        onConfirm={() => removeScope(scope)}
+        trigger={
+          <Button
+            type="button"
+            variant="destructive"
+            size="icon"
+            aria-label={`Delete scope ${scope}`}
+            disabled={busy || oidcScopes.some((value) => value === scope)}
+            title={
+              oidcScopes.some((value) => value === scope)
+                ? "Required OIDC scope"
+                : "Remove from next revision"
+            }
+          >
+            <Trash2 />
+          </Button>
         }
-        onClick={() => removeScope(scope)}
-      >
-        <Trash2 />
-      </Button>
+      />
     ) : null;
   return (
     <div className="flex flex-col gap-4">
@@ -294,13 +303,6 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
         resources or grants cannot be deleted. SSO automatically uses the
         latest published revision.
       </p>
-      {(registry.error ?? result.error) ? (
-        <p role="alert">
-          Unable to load or publish the registry. A removed scope may still be
-          in use. Check your role, remove its references, and reload after
-          conflicting changes.
-        </p>
-      ) : null}
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>

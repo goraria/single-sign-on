@@ -1,6 +1,8 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import Link from "next/link";
+import { Modal } from "@/components/element/modal";
 import { useRouter } from "next/navigation";
 import { Button } from "@gorth-com/primitive/custom/button";
 import {
@@ -34,6 +36,7 @@ import {
   useOAuthResourceQuery,
   useCreateOAuthResourceMutation,
   useUpdateOAuthResourceMutation,
+  useDeleteOAuthResourceMutation,
 } from "@/queries/admin";
 
 import { oauthAdminPaths } from "@/utils/constant";
@@ -73,15 +76,7 @@ function ResourceHelp({
 export function OAuthResourceEditor({ id }: { id: string }) {
   const resourceQuery = useOAuthResourceQuery(id);
   if (resourceQuery.isLoading) return <LoadingScreen />;
-  if (resourceQuery.error || !resourceQuery.data)
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-      >
-        {resourceQuery.error?.message ?? "Resource not found"}
-      </div>
-    );
+  if (!resourceQuery.data) return <Link href={oauthAdminPaths.resource}>Back to OAuth resources</Link>;
   return (
     <OAuthResourceForm
       key={resourceQuery.data.id}
@@ -98,7 +93,19 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
   const [createResource, createResult] = useCreateOAuthResourceMutation();
   const [updateResource, updateResult] = useUpdateOAuthResourceMutation();
   const saving = createResult.isLoading || updateResult.isLoading;
-  const error = createResult.error ?? updateResult.error;
+  const [deleteResource] = useDeleteOAuthResourceMutation();
+  const [deleting, setDeleting] = useState(false);
+
+  async function remove() {
+    if (!resource || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteResource(resource.id).unwrap();
+      router.replace(oauthAdminPaths.resource);
+    } catch {
+      setDeleting(false);
+    }
+  }
 
   function update<Key extends keyof OAuthResourceFormState>(
     key: Key,
@@ -122,6 +129,8 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
     }
   }
 
+  if (deleting) return <LoadingScreen />;
+
   return (
     <form onSubmit={submit} className="grid gap-6">
       <div className="flex flex-wrap justify-end gap-2">
@@ -132,18 +141,20 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
         >
           Cancel
         </Button>
+        {resource && (
+          <Modal
+            title="Delete OAuth resource?"
+            description={`Delete ${resource.name} (${resource.identifier})? Client links will be removed. Existing JWTs may remain valid until expiry.`}
+            variant="alert"
+            confirmLabel="Delete"
+            onConfirm={() => void remove()}
+            trigger={<Button type="button" variant="destructive" disabled={saving}>Delete</Button>}
+          />
+        )}
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : resource ? "Save changes" : "Create resource"}
         </Button>
       </div>
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {error.message}
-        </div>
-      ) : null}
       <TooltipProvider>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Card>

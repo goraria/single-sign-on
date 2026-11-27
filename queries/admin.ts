@@ -3,7 +3,9 @@
 import {
   createMutationService,
   createQueryService,
+  type CallerError,
 } from "@gorth-com/primitive/utils/caller";
+import { toast } from "@gorth-com/primitive/custom/toast";
 import type {
   SsoApplication,
   SsoApplicationPayload,
@@ -31,16 +33,30 @@ export const oauthResourcesQueryKey = ["admin", "oauth-resource"] as const;
 export const oauthConsentsQueryKey = ["admin", "oauth-consent"] as const;
 export const auditLogsQueryKey = ["admin", "audit-log"] as const;
 
+const ssoApplicationListKey = [...ssoApplicationsQueryKey, "list"] as const;
+const oauthResourceListKey = [...oauthResourcesQueryKey, "list"] as const;
+
+function notifyOAuthQueryError(error: CallerError) {
+  if (
+    error.code === "ERR_CANCELED" ||
+    (error.cause instanceof Error && error.cause.name === "AbortError")
+  ) {
+    return;
+  }
+  toast.add({ type: "error", description: error.message });
+}
+
 export const useSsoApplicationsQuery = createQueryService<
   PageResult<SsoApplication>,
   SsoApplicationsRequest
 >({
-  queryKey: (request) => [...ssoApplicationsQueryKey, request] as const,
+  queryKey: (request) => [...ssoApplicationListKey, request] as const,
   query: (request) => ({
     url: "/internal/admin/oauth/client",
     method: "GET",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
     params: request,
   }),
   queryOptions: {
@@ -61,6 +77,7 @@ export const useSsoApplicationQuery = createQueryService<
     method: "GET",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
   }),
   queryOptions: (id) => ({ enabled: Boolean(id) }),
 });
@@ -142,12 +159,13 @@ export const useOAuthResourcesQuery = createQueryService<
   PageResult<OAuthResource>,
   OAuthResourcesRequest
 >({
-  queryKey: (request) => [...oauthResourcesQueryKey, request] as const,
+  queryKey: (request) => [...oauthResourceListKey, request] as const,
   query: (request) => ({
     url: "/internal/admin/oauth/resource",
     method: "GET",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
     params: request,
   }),
   queryOptions: {
@@ -165,6 +183,7 @@ export const useOAuthResourceQuery = createQueryService<OAuthResource, string>({
     method: "GET",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
   }),
   queryOptions: (id) => ({ enabled: Boolean(id) }),
 });
@@ -178,6 +197,7 @@ export const useCreateOAuthResourceMutation = createMutationService<
     method: "POST",
     baseURL: null,
     credentials: "include",
+    toast: true,
     body,
   }),
   invalidates: [oauthResourcesQueryKey, auditLogsQueryKey],
@@ -192,6 +212,7 @@ export const useUpdateOAuthResourceMutation = createMutationService<
     method: "PATCH",
     baseURL: null,
     credentials: "include",
+    toast: true,
     body: payload,
   }),
   invalidates: [oauthResourcesQueryKey, auditLogsQueryKey],
@@ -206,8 +227,12 @@ export const useDeleteOAuthResourceMutation = createMutationService<
     method: "DELETE",
     baseURL: null,
     credentials: "include",
+    toast: {
+      success: "OAuth resource deleted successfully.",
+      error: "Unable to delete OAuth resource.",
+    },
   }),
-  invalidates: [oauthResourcesQueryKey, auditLogsQueryKey],
+  invalidates: [oauthResourceListKey, auditLogsQueryKey],
 });
 
 export const useOAuthConsentsQuery = createQueryService<
@@ -220,6 +245,7 @@ export const useOAuthConsentsQuery = createQueryService<
     method: "GET",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
     params: request,
   }),
 });
@@ -270,6 +296,10 @@ export const useRevokeOAuthConsentMutation = createMutationService<
     method: "DELETE",
     baseURL: null,
     credentials: "include",
+    toast: {
+      success: "Consent and stored grants revoked. JWTs may remain valid until expiry.",
+      error: "Unable to revoke OAuth consent.",
+    },
   }),
   invalidates: [oauthConsentsQueryKey, auditLogsQueryKey],
 });
@@ -285,7 +315,7 @@ export const useCreateSsoApplicationMutation = createMutationService<
     method: "POST",
     baseURL: null,
     credentials: "include",
-    toast: oauthClientErrorToast,
+    toast: true,
     body,
   }),
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
@@ -315,9 +345,12 @@ export const useDeleteSsoApplicationMutation = createMutationService<
     method: "DELETE",
     baseURL: null,
     credentials: "include",
-    toast: oauthClientErrorToast,
+    toast: {
+      success: "OAuth client deleted successfully.",
+      error: "Unable to delete OAuth client.",
+    },
   }),
-  invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
+  invalidates: [ssoApplicationListKey, auditLogsQueryKey],
 });
 
 // Native Better Auth owns generation, hashing, authorization and rotation.
@@ -342,6 +375,7 @@ export const useOAuthScopeRegistryQuery = createQueryService<
     url: "/internal/admin/oauth/scope",
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
   }),
 });
 export const usePublishOAuthScopeMutation = createMutationService<
@@ -354,6 +388,7 @@ export const usePublishOAuthScopeMutation = createMutationService<
     body,
     baseURL: null,
     credentials: "include",
+    toast: { success: "OAuth scope revision published." },
   }),
   invalidates: [["admin", "oauth/scope"], auditLogsQueryKey],
 });
@@ -366,6 +401,7 @@ export const useOAuthBindingsQuery = createQueryService<
     url: `/internal/admin/oauth/client/${encodeURIComponent(id)}/resource`,
     baseURL: null,
     credentials: "include",
+    onError: notifyOAuthQueryError,
   }),
 });
 export const useChangeOAuthBindingMutation = createMutationService<
@@ -377,6 +413,9 @@ export const useChangeOAuthBindingMutation = createMutationService<
     method: linked ? "POST" : "DELETE",
     baseURL: null,
     credentials: "include",
+    toast: {
+      success: linked ? "Protected resource linked." : "Protected resource unlinked.",
+    },
   }),
   invalidates: [["admin", "client-resource"], auditLogsQueryKey],
 });

@@ -30,11 +30,12 @@ export function createOAuthClientRegistrationPolicy(options: {
     if (
       method !== undefined &&
       method !== "none" &&
-      method !== "client_secret_basic"
+      method !== "client_secret_basic" &&
+      method !== "client_secret_post"
     )
       throw new APIError("BAD_REQUEST", {
         error: "invalid_client_metadata",
-        error_description: "Confidential clients must use client_secret_basic",
+        error_description: "Unsupported token endpoint authentication method",
       });
 
     const current =

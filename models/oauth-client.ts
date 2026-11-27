@@ -242,7 +242,9 @@ export async function rawCreateSsoApplicationManagement(
     authServer.api.adminCreateOAuthClient({
       headers,
       body: {
-        redirect_uris: input.redirectUris,
+        ...(input.redirectUris.length
+          ? { redirect_uris: input.redirectUris }
+          : {}),
         ...(input.backchannelLogoutUri
           ? {
               backchannel_logout_uri: input.backchannelLogoutUri,

@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { TableLoading } from "@/features/shared/loading";
 
 import { useMemo, useState } from "react";
@@ -22,7 +23,6 @@ import {
   DialogDescription,
 } from "@gorth-com/primitive/default/dialog";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { toast } from "@gorth-com/primitive/custom/toast";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useTable } from "@/hooks/use-table";
 import { formatDateTime } from "@/utils/formatter";
@@ -38,6 +38,8 @@ export function OAuthConsents() {
     userId?: string;
     clientId?: string;
   }>({});
+  const [pendingRevocation, setPendingRevocation] =
+    useState<OAuthConsent | null>(null);
   const [selected, setSelected] = useState<OAuthConsent | null>(null);
   const query = useOAuthConsentsQuery({
     page: table.pagination.pageIndex + 1,
@@ -46,7 +48,6 @@ export function OAuthConsents() {
     ...filters,
   });
   const [revoke, mutation] = useRevokeOAuthConsentMutation();
-  const error = query.error ?? mutation.error;
   const columns = useMemo<DataTableProps<OAuthConsent>["columns"]>(
     () => [
       {
@@ -127,25 +128,7 @@ export function OAuthConsents() {
               <DropdownMenuItem
                 disabled={mutation.isLoading || !row.original.userId}
                 variant="destructive"
-                onClick={async () => {
-                  if (
-                    !window.confirm(
-                      `Revoke every consent and stored grant for ${row.original.userEmail ?? row.original.userId} and ${row.original.clientName ?? row.original.clientId}? Refresh and stored access tokens will be revoked. Self-contained JWTs may remain valid until expiry. Clients configured to skip consent may obtain new grants after authorization.`,
-                    )
-                  )
-                    return;
-                  try {
-                    await revoke(row.original.id).unwrap();
-                    setSelected(null);
-                    toast.add({
-                      type: "success",
-                      description:
-                        "Consent and stored grants revoked. JWTs may remain valid until expiry.",
-                    });
-                  } catch {
-                    /* Caller reports errors. */
-                  }
-                }}
+                onClick={() => setPendingRevocation(row.original)}
               >
                 Revoke consent and grant
               </DropdownMenuItem>
@@ -154,7 +137,7 @@ export function OAuthConsents() {
         ),
       },
     ],
-    [mutation.isLoading, revoke],
+    [mutation.isLoading],
   );
 
   const grantFilters = (
@@ -197,10 +180,25 @@ export function OAuthConsents() {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {error && (
-        <p role="alert" className="text-destructive">
-          {error.message}
-        </p>
+      {pendingRevocation && (
+        <Modal
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingRevocation(null);
+          }}
+          title="Revoke OAuth consent and grants?"
+          description={`Revoke consent and stored grants for ${pendingRevocation.userEmail ?? pendingRevocation.userId} and ${pendingRevocation.clientName ?? pendingRevocation.clientId}. Refresh and stored access tokens will be revoked. Self-contained JWTs may remain valid until expiry. Clients that skip consent may obtain new grants after authorization.`}
+          variant="alert"
+          confirmLabel="Revoke"
+          onConfirm={async () => {
+            try {
+              await revoke(pendingRevocation.id).unwrap();
+              setSelected(null);
+            } catch {
+              /* Caller reports errors. */
+            }
+          }}
+        />
       )}
       <DataTable
         render={grantFilters}

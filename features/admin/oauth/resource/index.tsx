@@ -1,5 +1,6 @@
 "use client";
 
+import { Modal } from "@/components/element/modal";
 import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@/hooks/use-table";
 import { useRouter } from "next/navigation";
@@ -40,15 +41,11 @@ export function OAuthResources() {
   const router = useRouter();
   const [selectedResource, setSelectedResource] =
     useState<OAuthResource | null>(null);
+  const [pendingDeletion, setPendingDeletion] =
+    useState<OAuthResource | null>(null);
   const [deleteResource, deleteResult] = useDeleteOAuthResourceMutation();
   const remove = useCallback(
     async (resource: OAuthResource) => {
-      if (
-        !window.confirm(
-          `Delete ${resource.name} (${resource.identifier})? Client links will be removed and new tokens cannot target this resource. Existing JWTs may remain valid until expiry.`,
-        )
-      )
-        return;
       try {
         await deleteResource(resource.id).unwrap();
         setSelectedResource(null);
@@ -82,7 +79,6 @@ export function OAuthResources() {
     sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
   });
   const resources = resourcesQuery.data?.items ?? [];
-  const error = resourcesQuery.error ?? deleteResult.error;
 
   const columns = useMemo<DataTableProps<OAuthResource>["columns"]>(
     () => [
@@ -225,7 +221,7 @@ export function OAuthResources() {
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={deleteResult.isLoading}
-                onClick={() => void remove(row.original)}
+                onClick={() => setPendingDeletion(row.original)}
                 className="text-destructive"
               >
                 Delete
@@ -238,16 +234,24 @@ export function OAuthResources() {
         size: 50,
       },
     ],
-    [router, remove, deleteResult.isLoading],
+    [router, deleteResult.isLoading],
   );
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 sm:gap-6">
-      {error ? (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error.message}
-        </div>
-      ) : null}
+      {pendingDeletion && (
+        <Modal
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingDeletion(null);
+          }}
+          title="Delete OAuth resource?"
+          description={`Delete ${pendingDeletion.name} (${pendingDeletion.identifier})? Client links will be removed and new tokens cannot target this resource. Existing JWTs may remain valid until expiry.`}
+          variant="alert"
+          confirmLabel="Delete"
+          onConfirm={() => void remove(pendingDeletion)}
+        />
+      )}
       <DataTable
         columns={columns}
         data={resources}

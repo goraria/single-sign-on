@@ -100,17 +100,6 @@ const adminHttpUrlSchema = z
     }
   }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards");
 
-export const adminUrlListSchema = z.preprocess(
-  splitStringList,
-  z
-    .array(z.string().trim())
-    .transform((values) => values.filter(Boolean))
-    .pipe(z.array(adminHttpUrlSchema).min(1))
-    .transform((values) =>
-      Array.from(new Set(values.map((value) => new URL(value).toString()))),
-    ),
-);
-
 export const adminOptionalUrlListSchema = z.preprocess(
   splitStringList,
   z
@@ -172,7 +161,7 @@ const adminSsoApplicationSchema = z.object({
   description: adminOptionalStringSchema.optional(),
   homepageUrl: adminOptionalUrlSchema.optional(),
   icon: adminOptionalStringSchema.optional(),
-  redirectUris: adminUrlListSchema,
+  redirectUris: adminOptionalUrlListSchema,
   postLogoutRedirectUris: adminOptionalUrlListSchema.optional(),
   backchannelLogoutUri: adminOptionalUrlSchema.optional(),
   clientCredentialsScopes: adminScopeListSchema.optional(),
@@ -190,6 +179,7 @@ export const adminSsoApplicationPayloadSchema = adminSsoApplicationSchema
   .omit({ clientId: true })
   .extend({
     clientId: adminSsoApplicationSchema.shape.clientId.optional(),
+    redirectUris: adminOptionalUrlListSchema.default([]),
     scopes: adminScopeListSchema.default([
       "openid",
       "profile",
@@ -208,7 +198,15 @@ export const adminSsoApplicationPayloadSchema = adminSsoApplicationSchema
     ),
     skipConsent: z.boolean().default(true),
     disabled: z.boolean().default(false),
-  });
+  })
+  .refine(
+    ({ grantTypes, redirectUris }) =>
+      !grantTypes.includes("authorization_code") || redirectUris.length > 0,
+    {
+      path: ["redirectUris"],
+      message: "Redirect URIs are required for authorization_code",
+    },
+  );
 
 export const adminSsoApplicationPatchSchema =
   adminSsoApplicationSchema.partial();
