@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { database } from "@/database";
-import { resolveCommerceClientApplication } from "@/utils/application-directory";
+import { resolveCommerceClientApplication } from "@/modules/structure/application-directory";
 import { rawCreateServiceError } from "@/models/index"
 import {
   teamBusinessActions,

@@ -27,6 +27,7 @@ export function rawListEnabledOAuthDirectoryClients() {
       disabled: oauthClient.disabled,
       referenceId: oauthClient.referenceId,
       scopes: oauthClient.scopes,
+      grantTypes: oauthClient.grantTypes,
       clientCredentialsScopes: oauthClient.clientCredentialsScopes,
       metadata: oauthClient.metadata,
     })

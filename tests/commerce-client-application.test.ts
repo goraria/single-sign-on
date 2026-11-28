@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { resolveCommerceClientApplication } from "@/utils/application-directory"
+import { resolveCommerceClientApplication } from "@/modules/structure/application-directory"
 const registry = {
   referenceId: "sso-administration",
   metadata: {},

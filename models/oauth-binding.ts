@@ -11,7 +11,6 @@ export function rawListEnabledOAuthBindings() {
     .select({
       clientId: oauthBinding.clientId,
       resourceId: oauthBinding.resourceId,
-      metadata: oauthBinding.metadata,
     })
     .from(oauthBinding)
     .innerJoin(oauthClient, eq(oauthClient.clientId, oauthBinding.clientId))

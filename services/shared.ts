@@ -3,14 +3,11 @@ import axios from "@gorth-com/structure/cores/axios";
 import { createFetcher } from "@gorth-com/structure/modules/http";
 import { HTTPException } from "hono/http-exception";
 import { rawGetApplicationDirectory } from "@/services/application-directory";
-import { isProduction } from "@/utils/environment";
 
 const fetcher = createFetcher(axios.create({ withCredentials: false }));
 
 export async function rawCheckHealth(service: string) {
-  const { services } = await rawGetApplicationDirectory(
-    !isProduction ? "production" : "local",
-  );
+  const { services } = await rawGetApplicationDirectory("production");
   const registration = services[service];
   if (!registration)
     throw new HTTPException(503, { message: "service_not_registered" });

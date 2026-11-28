@@ -6,7 +6,7 @@ import { betterAuthUrl } from "@/utils/environment"
 import {
   buildApplicationDirectory,
   type DirectoryEnvironment,
-} from "@/utils/application-directory"
+} from "@/modules/structure/application-directory"
 import { HTTPException } from "hono/http-exception"
 
 // Public projection of administrator-managed OAuth registrations. Never returns credentials,

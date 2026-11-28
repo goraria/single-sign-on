@@ -7,7 +7,6 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/utils/environment", () => ({ isProduction: true }));
 vi.mock("@/services/application-directory", () => ({
   rawGetApplicationDirectory: state.directory,
 }));

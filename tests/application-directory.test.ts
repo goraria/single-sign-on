@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { buildApplicationDirectory } from "@/utils/application-directory"
+import { buildApplicationDirectory } from "@/modules/structure/application-directory"
 const client = (changes: Record<string, unknown> = {}) => ({
   clientId: "reader-prod",
   uri: "https://reader.fixture.test",
@@ -49,15 +49,22 @@ it("projects only enabled managed clients bound to the service for the selected 
       client({ clientId: "unbound" }),
       client({ clientId: "disabled", disabled: true }),
       client({ clientId: "local", metadata: { environment: "local" } }),
+      client({
+        clientId: "code-only",
+        grantTypes: ["authorization_code"],
+        clientCredentialsScopes: ["stale:machine:scope"],
+      }),
       client({ clientId: "unmanaged", referenceId: null }),
       client({
         clientId: "machine",
         uri: null,
+        grantTypes: ["client_credentials"],
         clientCredentialsScopes: ["private:machine:scope"],
       }),
       client({
         clientId: "disabled-machine",
         disabled: true,
+        grantTypes: ["client_credentials"],
         clientCredentialsScopes: ["private:machine:scope"],
       }),
     ],
@@ -69,14 +76,18 @@ it("projects only enabled managed clients bound to the service for the selected 
     "production",
     "https://sso.fixture.test",
     [
-      ...["reader-prod", "disabled", "local", "unmanaged", "machine", "disabled-machine"].map((clientId) => ({
+      ...["reader-prod", "disabled", "local", "code-only", "unmanaged", "machine", "disabled-machine"].map((clientId) => ({
         clientId, resourceId: payment,
       })),
       { clientId: "unbound", resourceId: "https://billing.fixture.test" },
       { clientId: "unbound", resourceId: "http://localhost:5055" },
     ]
   )
-  expect(result.services.payment?.clientBindings).toEqual({ "reader-prod": "reader" })
+  expect(result.services.payment?.clientBindings).toEqual({
+    "reader-prod": "reader",
+    "code-only": "reader",
+    local: "reader",
+  })
   expect(result.services.payment?.machineClientIds).toEqual(["machine"])
   expect(JSON.stringify(result)).not.toContain("private:machine:scope")
   expect(result.services).not.toHaveProperty("billing")
@@ -105,7 +116,7 @@ it("restricts the SSO delegation identity to its registered Media binding", () =
   expect(result.services.payment?.clientBindings).toEqual({})
   expect(result.services.media?.clientBindings).toEqual({ "gorth-single-sign-on": "sso" })
 })
-it("projects a local Chat client only on the opted-in production Notify binding", () => {
+it("uses only exact audience bindings for local app sessions and machine grants", () => {
   const notify = "https://notify.fixture.test"
   const payment = "https://payment.fixture.test"
   const localChat = (clientId: string, changes: Record<string, unknown> = {}) =>
@@ -113,35 +124,47 @@ it("projects a local Chat client only on the opted-in production Notify binding"
       clientId,
       uri: null,
       scopes: ["openid", "chat:read", "chat:write"],
+      grantTypes: ["authorization_code", "client_credentials"],
+      clientCredentialsScopes: ["chat:insight:publish"],
       metadata: { environment: "local" },
       ...changes,
     })
-  const optedIn = { allowLocalChatNotify: true }
-  const result = buildApplicationDirectory(
-    [
-      localChat("opted-in"),
-      localChat("ordinary-chat"),
-      localChat("disabled-chat", { disabled: true }),
-      localChat("unmanaged-chat", { referenceId: null }),
-      localChat("other-app", { scopes: ["reader:read"] }),
-    ],
-    [resource(), resource({
-      identifier: notify,
+  const localNotify = "http://localhost:5052"
+  const resources = [
+    resource(),
+    ...[notify, localNotify].map((identifier) => resource({
+      identifier,
       metadata: { application: "shared-notification-center" },
-    })],
+    })),
+  ]
+  const bindings = [
+    { clientId: "bound", resourceId: notify },
+    { clientId: "bound", resourceId: localNotify },
+    { clientId: "disabled-chat", resourceId: notify },
+  ]
+  const clients = [
+    localChat("bound"),
+    localChat("unbound"),
+    localChat("disabled-chat", { disabled: true }),
+  ]
+  const result = buildApplicationDirectory(
+    clients,
+    resources,
     "production",
     "https://sso.fixture.test",
-    [
-      ...["opted-in", "disabled-chat", "unmanaged-chat", "other-app"].map(
-        (clientId) => ({ clientId, resourceId: notify, metadata: optedIn })
-      ),
-      { clientId: "ordinary-chat", resourceId: notify },
-      { clientId: "opted-in", resourceId: payment, metadata: optedIn },
-    ]
+    bindings,
   )
-  expect(result.services.notify?.clientBindings).toEqual({ "opted-in": "chat" })
+  expect(result.services.notify?.clientBindings).toEqual({ bound: "chat" })
+  expect(result.services.notify?.machineClientIds).toEqual(["bound"])
   expect(result.services.payment?.clientBindings).toEqual({})
+  expect(result.services.payment?.machineClientIds).toEqual([])
   expect(result.applications).not.toHaveProperty("chat")
+  const local = buildApplicationDirectory(clients, resources, "local", result.issuer, bindings)
+  expect(local.services.notify).toMatchObject({
+    audience: localNotify,
+    clientBindings: { bound: "chat" },
+    machineClientIds: ["bound"],
+  })
 })
 it.each([
   { disabled: true },
@@ -179,6 +202,9 @@ it("keeps disabled resources and wrong-environment service origins out of the di
   expect(directory([], [resource({ disabled: true })]).services).toEqual({})
   expect(
     directory([], [resource({ identifier: "http://localhost:5055" })]).services
+  ).toEqual({})
+  expect(
+    directory([], [resource({ identifier: "https://payment.fixture.test/" })]).services
   ).toEqual({})
 })
 it("uses the local client only when local is requested and merges identical-origin aliases", () => {

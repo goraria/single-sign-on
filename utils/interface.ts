@@ -302,6 +302,7 @@ export interface DirectoryClient {
   disabled: boolean | null;
   referenceId: string | null;
   scopes: string[] | null;
+  grantTypes?: string[] | null;
   clientCredentialsScopes?: string[];
   metadata: unknown;
 }
