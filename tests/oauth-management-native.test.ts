@@ -20,7 +20,7 @@ vi.mock("@/utils/environment", () => ({
 vi.mock("@/database", () => ({ database: {} }))
 vi.mock("@/models/user", async (original) => ({
   ...(await original<typeof import("@/models/user")>()),
-  rawGetOAuthAdministratorRoleManagement: async () => "master",
+  rawGetOAuthAdministratorRoleManagement: async () => "admin",
 }))
 vi.mock("@/models/oauth-client", () => ({
   rawGetOAuthClientOrigins: async () => ["https://sso.example"],
@@ -139,6 +139,17 @@ it("uses DB-supplied scopes and native shared ownership, exact redirects and per
   const chosen = await createChosen()
   expect(chosen.client_id).toBe("admin-selected-fixture")
   expect(chosen.client_secret).toMatch(/^[A-Za-z0-9]{32}$/)
+  const updated = await auth.api.adminUpdateOAuthClient({
+    headers,
+    body: {
+      client_id: chosen.client_id,
+      update: {
+        grant_types: ["authorization_code", "refresh_token", "client_credentials"],
+        client_credentials_scopes: ["new-app:read"],
+      },
+    },
+  })
+  expect(updated.client_credentials_scopes).toEqual(["new-app:read"])
   const rotated = await auth.api.rotateClientSecret({
     headers,
     body: { client_id: chosen.client_id },

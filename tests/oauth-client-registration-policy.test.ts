@@ -42,7 +42,7 @@ const auth = betterAuth({
     oauthProvider({
       loginPage: "/sign-in",
       consentPage: "/consent",
-      scopes: ["openid"],
+      scopes: ["openid", "chat:dispatch"],
       allowInsecureRedirectUri: allowLocalAppRedirect,
       // Intentionally permissive here: prove the registration policy itself blocks non-admin local access.
       clientPrivileges: async () => true,
@@ -125,6 +125,27 @@ it("accepts the Video localhost callback without a backchannel logout URL", asyn
   })
   expect(client.redirect_uris).toEqual([redirectUri])
   expect(client.backchannel_logout_uri).toBeUndefined()
+})
+
+it("updates machine scopes for a loopback client with no backchannel URL", async () => {
+  const client = await auth.api.adminCreateOAuthClient({
+    headers: adminHeaders,
+    body: {
+      ...localRegistration,
+      grant_types: ["authorization_code", "refresh_token", "client_credentials"],
+      response_types: ["code"],
+    },
+  })
+  const updated = await auth.api.adminUpdateOAuthClient({
+    headers: adminHeaders,
+    body: {
+      client_id: client.client_id,
+      update: { client_credentials_scopes: ["chat:dispatch"] },
+    },
+  })
+  expect(updated.client_credentials_scopes).toEqual(["chat:dispatch"])
+  expect(updated.redirect_uris).toEqual(localRegistration.redirect_uris)
+  expect(updated.backchannel_logout_uri).toBeUndefined()
 })
 
 it.each([

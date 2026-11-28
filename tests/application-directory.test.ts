@@ -105,6 +105,44 @@ it("restricts the SSO delegation identity to its registered Media binding", () =
   expect(result.services.payment?.clientBindings).toEqual({})
   expect(result.services.media?.clientBindings).toEqual({ "gorth-single-sign-on": "sso" })
 })
+it("projects a local Chat client only on the opted-in production Notify binding", () => {
+  const notify = "https://notify.fixture.test"
+  const payment = "https://payment.fixture.test"
+  const localChat = (clientId: string, changes: Record<string, unknown> = {}) =>
+    client({
+      clientId,
+      uri: null,
+      scopes: ["openid", "chat:read", "chat:write"],
+      metadata: { environment: "local" },
+      ...changes,
+    })
+  const optedIn = { allowLocalChatNotify: true }
+  const result = buildApplicationDirectory(
+    [
+      localChat("opted-in"),
+      localChat("ordinary-chat"),
+      localChat("disabled-chat", { disabled: true }),
+      localChat("unmanaged-chat", { referenceId: null }),
+      localChat("other-app", { scopes: ["reader:read"] }),
+    ],
+    [resource(), resource({
+      identifier: notify,
+      metadata: { application: "shared-notification-center" },
+    })],
+    "production",
+    "https://sso.fixture.test",
+    [
+      ...["opted-in", "disabled-chat", "unmanaged-chat", "other-app"].map(
+        (clientId) => ({ clientId, resourceId: notify, metadata: optedIn })
+      ),
+      { clientId: "ordinary-chat", resourceId: notify },
+      { clientId: "opted-in", resourceId: payment, metadata: optedIn },
+    ]
+  )
+  expect(result.services.notify?.clientBindings).toEqual({ "opted-in": "chat" })
+  expect(result.services.payment?.clientBindings).toEqual({})
+  expect(result.applications).not.toHaveProperty("chat")
+})
 it.each([
   { disabled: true },
   { referenceId: "unmanaged" },

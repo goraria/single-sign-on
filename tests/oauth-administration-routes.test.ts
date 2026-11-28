@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({
   development: false,
   publish: vi.fn(),
   create: vi.fn(),
+  update: vi.fn(),
   adopt: vi.fn(),
   link: vi.fn(),
   unlink: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock("@/models/oauth-scope-revision", () => ({
 vi.mock("@/models/oauth-client", async (original) => ({
   ...(await original<typeof import("@/models/oauth-client")>()),
   rawCreateSsoApplicationManagement: state.create,
+  rawUpdateSsoApplicationManagement: state.update,
   rawAdoptOAuthClientManagement: state.adopt,
 }));
 vi.mock("@/models/oauth-binding", () => ({
@@ -74,6 +76,7 @@ beforeEach(() => {
   state.development = false;
   state.publish.mockReset().mockResolvedValue({ revision: 2 });
   state.create.mockReset().mockResolvedValue({ id });
+  state.update.mockReset().mockResolvedValue({ id });
   state.adopt.mockReset().mockResolvedValue({ id });
   state.link.mockReset().mockResolvedValue({ linked: true });
   state.unlink.mockReset().mockResolvedValue({ unlinked: true });
@@ -125,29 +128,46 @@ it("includes the native metadata validation reason during local development", as
     error_description: description,
   });
 });
-it("requires authentication and master approval for publication and ownership transfer", async () => {
+it("returns the native backchannel validation error as a 400 on client update", async () => {
+  state.role = "admin";
+  state.update.mockRejectedValueOnce(
+    new APIError("BAD_REQUEST", {
+      error: "invalid_client_metadata",
+      error_description: "backchannel_logout_requires_public_https",
+    }),
+  );
+  const response = await request(`oauth/client/${id}`, "PATCH", {
+    clientCredentialsScopes: ["chat:dispatch"],
+  });
+  expect(response.status).toBe(400);
+  expect(await response.json()).toEqual({
+    error: "backchannel_logout_requires_public_https",
+  });
+});
+
+it("allows admin and master to publish scopes and adopt clients", async () => {
   const payload = {
     baseRevision: 1,
     scopes: ["openid", "profile", "email", "offline_access", "new:read"],
   };
   state.authenticated = false;
   expect((await request("oauth/scope")).status).toBe(401);
+  expect((await request("oauth/scope", "POST", payload)).status).toBe(401);
   state.authenticated = true;
-  state.role = "user";
-  expect((await request("oauth/scope")).status).toBe(403);
-  state.role = "admin";
-  expect((await request("oauth/scope")).status).toBe(200);
-  expect((await request("oauth/scope", "POST", payload)).status).toBe(403);
-  expect((await request(`oauth/client/${id}/management`, "POST")).status).toBe(
-    403,
-  );
+  for (const role of ["user", "vice"]) {
+    state.role = role;
+    expect((await request("oauth/scope")).status).toBe(403);
+    expect((await request("oauth/scope", "POST", payload)).status).toBe(403);
+    expect((await request(`oauth/client/${id}/management`, "POST")).status).toBe(403);
+  }
   expect(state.publish).not.toHaveBeenCalled();
   expect(state.adopt).not.toHaveBeenCalled();
-  state.role = "master";
-  expect((await request("oauth/scope", "POST", payload)).status).toBe(201);
-  expect((await request(`oauth/client/${id}/management`, "POST")).status).toBe(
-    200,
-  );
+  for (const role of ["admin", "master"]) {
+    state.role = role;
+    expect((await request("oauth/scope")).status).toBe(200);
+    expect((await request("oauth/scope", "POST", payload)).status).toBe(201);
+    expect((await request(`oauth/client/${id}/management`, "POST")).status).toBe(200);
+  }
 });
 it("validates publication and links, and fails closed when audit intent cannot be stored", async () => {
   expect(

@@ -9,7 +9,7 @@ const fetcher = createFetcher(axios.create({ withCredentials: false }));
 
 export async function rawCheckHealth(service: string) {
   const { services } = await rawGetApplicationDirectory(
-    isProduction ? "production" : "local",
+    !isProduction ? "production" : "local",
   );
   const registration = services[service];
   if (!registration)

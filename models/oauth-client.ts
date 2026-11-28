@@ -337,8 +337,8 @@ export async function rawUpdateSsoApplicationManagement(
       input.environment ??
       (metadata.environment === "local" ? "local" : "production"),
   })
-  // Sending an unchanged machine ceiling must not require master privileges
-  // merely to edit a client's homepage. Changes still go through native checks.
+  // Send machine scopes only when they change so ordinary edits keep the
+  // existing ceiling. Changes still go through native validation.
   const machineScopesChanged =
     input.clientCredentialsScopes !== undefined &&
     JSON.stringify([...input.clientCredentialsScopes].sort()) !==
@@ -359,7 +359,7 @@ export async function rawUpdateSsoApplicationManagement(
           ? { client_credentials_scopes: input.clientCredentialsScopes }
           : {}),
         ...(input.disabled !== undefined ? { disabled: input.disabled } : {}),
-        ...(input.redirectUris ? { redirect_uris: input.redirectUris } : {}),
+        ...(input.redirectUris?.length ? { redirect_uris: input.redirectUris } : {}),
         ...(input.scopes ? { scope: input.scopes.join(" ") } : {}),
         ...(input.name ? { client_name: input.name } : {}),
         ...(input.homepageUrl ? { client_uri: input.homepageUrl } : {}),

@@ -56,7 +56,11 @@ export function buildApplicationDirectory(
   resources: DirectoryResource[],
   environment: DirectoryEnvironment,
   authority: string,
-  bindings: ReadonlyArray<{ clientId: string; resourceId: string }> = []
+  bindings: ReadonlyArray<{
+    clientId: string
+    resourceId: string
+    metadata?: unknown
+  }> = []
 ) {
   const applications: Record<string, { origin: string; clientIds: string[] }> =
     {}
@@ -151,6 +155,16 @@ export function buildApplicationDirectory(
     clients.filter((client) => !client.disabled && client.clientCredentialsScopes?.length)
       .map((client) => client.clientId)
   )
+  const localChatClients = new Set(
+    clients
+      .filter((client) =>
+        !client.disabled &&
+        client.referenceId === oauthManagementReference &&
+        getOAuthMetadata(client.metadata).environment === "local" &&
+        client.scopes?.includes("chat:read")
+      )
+      .map((client) => client.clientId)
+  )
   for (const binding of bindings) {
     const key = serviceResources.get(binding.resourceId)
     const service = key ? services[key] : undefined
@@ -160,6 +174,13 @@ export function buildApplicationDirectory(
       : clientApplications.get(binding.clientId)
     if (app && (key !== "commerce" || app === "marketplace" || app === "restaurant"))
       service.clientBindings[binding.clientId] = app
+    if (
+      environment === "production" &&
+      key === "notify" &&
+      getOAuthMetadata(binding.metadata).allowLocalChatNotify === true &&
+      localChatClients.has(binding.clientId)
+    )
+      service.clientBindings[binding.clientId] = "chat"
     if (machineClients.has(binding.clientId))
       service.machineClientIds.push(binding.clientId)
   }

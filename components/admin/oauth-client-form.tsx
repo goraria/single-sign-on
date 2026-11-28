@@ -435,13 +435,12 @@ export function ApplicationForm({
                         .catch(() => undefined);
                     }}
                   >
-                    Adopt for central management (master)
+                    Adopt for central management
                   </Button>
                 ) : null}
                 {adoption.error ? (
                   <p role="alert">
-                    Unable to transfer client ownership. Master access is
-                    required.
+                    Unable to transfer client ownership.
                   </p>
                 ) : null}
                 <CardDescription>
@@ -727,7 +726,7 @@ export function ApplicationForm({
                 onChange={(value) => update("scopes", value)}
               />
               <MultiSelectField
-                label="Machine scopes (master only)"
+                label="Machine scopes"
                 placeholder="No machine access"
                 options={machineScopeOptions}
                 value={form.clientCredentialsScopes}

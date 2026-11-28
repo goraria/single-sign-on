@@ -76,7 +76,8 @@ beforeEach(() => {
     client_secret: "native-client-secret",
   })
 })
-it("provisions only a machine client and exact resource through native Better Auth APIs", async () => {
+it.each(["admin", "master"])("lets %s provision the Media client through Better Auth", async (role) => {
+  state.getSession.mockResolvedValue({ user: { id: role, role } })
   const response = await POST(request())
   expect(response.status).toBe(201)
   expect(response.headers.get("cache-control")).toContain("no-store")
@@ -108,9 +109,9 @@ it("provisions only a machine client and exact resource through native Better Au
     })
   )
 })
-it("denies CSRF, guests and all roles other than master before provisioning", async () => {
+it("denies CSRF, guests and non-administrators before provisioning", async () => {
   expect((await POST(request("https://attacker.example"))).status).toBe(403)
-  for (const role of ["user", "vice", "admin"]) {
+  for (const role of ["user", "vice"]) {
     state.getSession.mockResolvedValueOnce({ user: { id: "user", role } })
     expect((await POST(request())).status).toBe(403)
   }

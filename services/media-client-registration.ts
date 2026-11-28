@@ -5,6 +5,7 @@ import { storageCredentialAudience } from "@/lib/auth/server/storage-access"
 import { database } from "@/database"
 import { oauthClient, oauthResource } from "@/database/schema"
 import { rawCreateServiceError } from "@/models/index"
+import { isAdminRole } from "@/utils/formatter"
 
 // Operator-only provisioning. Better Auth creates/hashes the secret; never hand-roll it.
 export async function rawRegisterMediaStorageClient(headers: Headers) {
@@ -13,7 +14,7 @@ export async function rawRegisterMediaStorageClient(headers: Headers) {
     query: { disableCookieCache: true },
   })
   if (!session?.user) throw rawCreateServiceError("unauthorized", 401)
-  if (session.user.role !== "master") throw rawCreateServiceError("forbidden", 403)
+  if (!isAdminRole(session.user.role)) throw rawCreateServiceError("forbidden", 403)
   const existing = await database
     .select({ id: oauthClient.clientId })
     .from(oauthClient)
@@ -82,7 +83,7 @@ export async function rawRegisterMediaStorageClient(headers: Headers) {
     }
     throw rawCreateServiceError("media_client_registration_failed", 503)
   }
-  // Returned once to the master operator, not to an upload/browser session.
+  // Return the new secret only to the authorized provisioning caller.
   return {
     clientId: client.client_id,
     clientSecret: client.client_secret,

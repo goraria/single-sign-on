@@ -60,39 +60,50 @@ export async function actCreateSsoApplication(context: Context) {
     const data = await rawCreateSsoApplicationManagement(input, context.req.raw.headers)
     return context.json({ data, message: "SSO application created" })
   } catch (error) {
-    if (isAPIError(error) && error.statusCode >= 400 && error.statusCode < 500) {
-      const code = error.body?.error ?? error.body?.code
-      const description = error.body?.error_description
-      return context.json(
-        {
-          error: typeof code === "string" && /^[a-z0-9_]+$/i.test(code)
-            ? code
-            : "oauth_client_registration_rejected",
-          ...(isDevelopment &&
-          error.statusCode === 400 &&
-          (code === "invalid_client_metadata" || code === "invalid_scope") &&
-          typeof description === "string"
-            ? { error_description: description }
-            : {}),
-        },
-        error.statusCode as ContentfulStatusCode
-      )
-    }
-    throw error
+    return oauthClientErrorResponse(context, error, "oauth_client_registration_rejected")
   }
+}
+
+function oauthClientErrorResponse(context: Context, error: unknown, fallback: string) {
+  if (!isAPIError(error) || error.statusCode < 400 || error.statusCode >= 500)
+    throw error
+
+  const code = error.body?.error ?? error.body?.code
+  const description = error.body?.error_description
+  const backchannelRejected =
+    code === "invalid_client_metadata" &&
+    description === "backchannel_logout_requires_public_https"
+  return context.json(
+    {
+      error: backchannelRejected
+        ? description
+        : typeof code === "string" && /^[a-z0-9_]+$/i.test(code)
+          ? code
+          : fallback,
+      ...(isDevelopment &&
+      error.statusCode === 400 &&
+      (code === "invalid_client_metadata" || code === "invalid_scope") &&
+      typeof description === "string"
+        ? { error_description: description }
+        : {}),
+    },
+    error.statusCode as ContentfulStatusCode
+  )
 }
 
 export async function actUpdateSsoApplication(context: Context) {
   const { id } = adminIdParamsSchema.parse(context.req.param())
   const input = adminSsoApplicationPatchSchema.parse(await context.req.json())
-  return context.json({
-    data: await rawUpdateSsoApplicationManagement(
+  try {
+    const data = await rawUpdateSsoApplicationManagement(
       id,
       input,
       context.req.raw.headers
-    ),
-    message: "SSO application updated",
-  })
+    )
+    return context.json({ data, message: "SSO application updated" })
+  } catch (error) {
+    return oauthClientErrorResponse(context, error, "oauth_client_update_rejected")
+  }
 }
 
 export async function actDeleteSsoApplication(context: Context) {

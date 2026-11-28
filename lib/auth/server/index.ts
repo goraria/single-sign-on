@@ -133,12 +133,8 @@ export function createAuth(scopes: string[]) {
           (await rawGetOAuthAdministratorRoleManagement(user?.id))
             ? oauthManagementReference
             : undefined,
-        clientPrivileges: async ({ action, user }) => {
-          const role = await rawGetOAuthAdministratorRoleManagement(user?.id)
-          return action === "configure-client-credentials-scopes"
-            ? role === "master"
-            : Boolean(role)
-        },
+        clientPrivileges: async ({ user }) =>
+          Boolean(await rawGetOAuthAdministratorRoleManagement(user?.id)),
 
         allowPublicClientPrelogin: true,
         accessTokenExpiresIn,
