@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { OAuthResourceEditor } from "@/components/admin/oauth-resource-form"
+import { OAuthResourceEditor } from "@/components/form/oauth-resource"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = { title: "Edit OAuth resource" }

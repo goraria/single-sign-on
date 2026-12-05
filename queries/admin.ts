@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  createMutationService,
-  createQueryService,
-  type CallerError,
-} from "@gorth-com/primitive/utils/caller";
+  createMutation,
+  createQuery,
+  type FetcherError,
+} from "@gorth-com/primitive/utils/fetcher";
 import { toast } from "@gorth-com/primitive/custom/toast";
 import type {
   SsoApplication,
@@ -36,7 +36,7 @@ export const auditLogsQueryKey = ["admin", "audit-log"] as const;
 const ssoApplicationListKey = [...ssoApplicationsQueryKey, "list"] as const;
 const oauthResourceListKey = [...oauthResourcesQueryKey, "list"] as const;
 
-function notifyOAuthQueryError(error: CallerError) {
+function notifyOAuthQueryError(error: FetcherError) {
   if (
     error.code === "ERR_CANCELED" ||
     (error.cause instanceof Error && error.cause.name === "AbortError")
@@ -46,7 +46,7 @@ function notifyOAuthQueryError(error: CallerError) {
   toast.add({ type: "error", description: error.message });
 }
 
-export const useSsoApplicationsQuery = createQueryService<
+export const useSsoApplicationsQuery = createQuery<
   PageResult<SsoApplication>,
   SsoApplicationsRequest
 >({
@@ -57,7 +57,7 @@ export const useSsoApplicationsQuery = createQueryService<
     baseURL: null,
     credentials: "include",
     onError: notifyOAuthQueryError,
-    params: request,
+    query: request,
   }),
   queryOptions: {
     staleTime: 60_000,
@@ -67,7 +67,7 @@ export const useSsoApplicationsQuery = createQueryService<
   },
 });
 
-export const useSsoApplicationQuery = createQueryService<
+export const useSsoApplicationQuery = createQuery<
   SsoApplication,
   string
 >({
@@ -82,7 +82,7 @@ export const useSsoApplicationQuery = createQueryService<
   queryOptions: (id) => ({ enabled: Boolean(id) }),
 });
 
-export const useUsersQuery = createQueryService<
+export const useUsersQuery = createQuery<
   PageResult<AdminUser>,
   AdminUsersRequest
 >({
@@ -92,7 +92,7 @@ export const useUsersQuery = createQueryService<
     method: "GET",
     baseURL: null,
     credentials: "include",
-    params: request,
+    query: request,
   }),
   queryOptions: {
     staleTime: 60_000,
@@ -102,7 +102,7 @@ export const useUsersQuery = createQueryService<
   },
 });
 
-export const useUserQuery = createQueryService<AdminUser, string>({
+export const useUserQuery = createQuery<AdminUser, string>({
   queryKey: (id) => [...usersQueryKey, id] as const,
   query: (id) => ({
     url: `/internal/admin/user/${encodeURIComponent(id)}`,
@@ -113,7 +113,7 @@ export const useUserQuery = createQueryService<AdminUser, string>({
   queryOptions: (id) => ({ enabled: Boolean(id) }),
 });
 
-export const useCreateUserMutation = createMutationService<
+export const useCreateUserMutation = createMutation<
   AdminUser,
   AdminUserPayload
 >({
@@ -127,7 +127,7 @@ export const useCreateUserMutation = createMutationService<
   invalidates: [usersQueryKey, auditLogsQueryKey],
 });
 
-export const useUpdateUserMutation = createMutationService<
+export const useUpdateUserMutation = createMutation<
   AdminUser,
   UpdateRequest<AdminUserPatch>
 >({
@@ -141,7 +141,7 @@ export const useUpdateUserMutation = createMutationService<
   invalidates: [usersQueryKey, auditLogsQueryKey],
 });
 
-export const useAdminSessionsQuery = createQueryService<
+export const useAdminSessionsQuery = createQuery<
   PageResult<AdminSession>,
   AdminSecurityRequest
 >({
@@ -151,11 +151,11 @@ export const useAdminSessionsQuery = createQueryService<
     method: "GET",
     baseURL: null,
     credentials: "include",
-    params: request,
+    query: request,
   }),
 });
 
-export const useOAuthResourcesQuery = createQueryService<
+export const useOAuthResourcesQuery = createQuery<
   PageResult<OAuthResource>,
   OAuthResourcesRequest
 >({
@@ -166,7 +166,7 @@ export const useOAuthResourcesQuery = createQueryService<
     baseURL: null,
     credentials: "include",
     onError: notifyOAuthQueryError,
-    params: request,
+    query: request,
   }),
   queryOptions: {
     staleTime: 60_000,
@@ -176,7 +176,7 @@ export const useOAuthResourcesQuery = createQueryService<
   },
 });
 
-export const useOAuthResourceQuery = createQueryService<OAuthResource, string>({
+export const useOAuthResourceQuery = createQuery<OAuthResource, string>({
   queryKey: (id) => [...oauthResourcesQueryKey, id] as const,
   query: (id) => ({
     url: `/internal/admin/oauth/resource/${encodeURIComponent(id)}`,
@@ -188,7 +188,7 @@ export const useOAuthResourceQuery = createQueryService<OAuthResource, string>({
   queryOptions: (id) => ({ enabled: Boolean(id) }),
 });
 
-export const useCreateOAuthResourceMutation = createMutationService<
+export const useCreateOAuthResourceMutation = createMutation<
   OAuthResource,
   OAuthResourcePayload
 >({
@@ -203,7 +203,7 @@ export const useCreateOAuthResourceMutation = createMutationService<
   invalidates: [oauthResourcesQueryKey, auditLogsQueryKey],
 });
 
-export const useUpdateOAuthResourceMutation = createMutationService<
+export const useUpdateOAuthResourceMutation = createMutation<
   OAuthResource,
   UpdateRequest<OAuthResourcePayload>
 >({
@@ -218,7 +218,7 @@ export const useUpdateOAuthResourceMutation = createMutationService<
   invalidates: [oauthResourcesQueryKey, auditLogsQueryKey],
 });
 
-export const useDeleteOAuthResourceMutation = createMutationService<
+export const useDeleteOAuthResourceMutation = createMutation<
   { id: string },
   string
 >({
@@ -235,7 +235,7 @@ export const useDeleteOAuthResourceMutation = createMutationService<
   invalidates: [oauthResourceListKey, auditLogsQueryKey],
 });
 
-export const useOAuthConsentsQuery = createQueryService<
+export const useOAuthConsentsQuery = createQuery<
   PageResult<OAuthConsent>,
   AdminSecurityRequest
 >({
@@ -246,11 +246,11 @@ export const useOAuthConsentsQuery = createQueryService<
     baseURL: null,
     credentials: "include",
     onError: notifyOAuthQueryError,
-    params: request,
+    query: request,
   }),
 });
 
-export const useAuditLogsQuery = createQueryService<
+export const useAuditLogsQuery = createQuery<
   PageResult<AdminAuditLog>,
   AdminSecurityRequest
 >({
@@ -260,10 +260,10 @@ export const useAuditLogsQuery = createQueryService<
     method: "GET",
     baseURL: null,
     credentials: "include",
-    params: request,
+    query: request,
   }),
 });
-export const useRevokeAdminSessionMutation = createMutationService<
+export const useRevokeAdminSessionMutation = createMutation<
   { id: string },
   string
 >({
@@ -275,7 +275,7 @@ export const useRevokeAdminSessionMutation = createMutationService<
   }),
   invalidates: [sessionsQueryKey, auditLogsQueryKey],
 });
-export const useRevokeAdminUserSessionsMutation = createMutationService<
+export const useRevokeAdminUserSessionsMutation = createMutation<
   { userId: string },
   string
 >({
@@ -287,7 +287,7 @@ export const useRevokeAdminUserSessionsMutation = createMutationService<
   }),
   invalidates: [sessionsQueryKey, auditLogsQueryKey],
 });
-export const useRevokeOAuthConsentMutation = createMutationService<
+export const useRevokeOAuthConsentMutation = createMutation<
   { id: string },
   string
 >({
@@ -306,7 +306,7 @@ export const useRevokeOAuthConsentMutation = createMutationService<
 
 const oauthClientErrorToast = { error: "Something went wrong" };
 
-export const useCreateSsoApplicationMutation = createMutationService<
+export const useCreateSsoApplicationMutation = createMutation<
   SsoApplication,
   SsoApplicationPayload
 >({
@@ -321,7 +321,7 @@ export const useCreateSsoApplicationMutation = createMutationService<
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
 });
 
-export const useUpdateSsoApplicationMutation = createMutationService<
+export const useUpdateSsoApplicationMutation = createMutation<
   SsoApplication,
   UpdateRequest<SsoApplicationPayload>
 >({
@@ -336,7 +336,7 @@ export const useUpdateSsoApplicationMutation = createMutationService<
   invalidates: [ssoApplicationsQueryKey, auditLogsQueryKey],
 });
 
-export const useDeleteSsoApplicationMutation = createMutationService<
+export const useDeleteSsoApplicationMutation = createMutation<
   { id: string },
   string
 >({
@@ -354,7 +354,7 @@ export const useDeleteSsoApplicationMutation = createMutationService<
 });
 
 // Native Better Auth owns generation, hashing, authorization and rotation.
-export const useRotateSsoApplicationCredentialMutation = createMutationService<
+export const useRotateSsoApplicationCredentialMutation = createMutation<
   { id: string; clientId: string; clientSecret: string },
   { id: string }
 >({
@@ -366,7 +366,7 @@ export const useRotateSsoApplicationCredentialMutation = createMutationService<
   }),
 });
 
-export const useOAuthScopeRegistryQuery = createQueryService<
+export const useOAuthScopeRegistryQuery = createQuery<
   OAuthScopeRegistry,
   void
 >({
@@ -378,7 +378,7 @@ export const useOAuthScopeRegistryQuery = createQueryService<
     onError: notifyOAuthQueryError,
   }),
 });
-export const usePublishOAuthScopeMutation = createMutationService<
+export const usePublishOAuthScopeMutation = createMutation<
   unknown,
   { baseRevision: number; scopes: string[] }
 >({
@@ -392,7 +392,7 @@ export const usePublishOAuthScopeMutation = createMutationService<
   }),
   invalidates: [["admin", "oauth/scope"], auditLogsQueryKey],
 });
-export const useOAuthBindingsQuery = createQueryService<
+export const useOAuthBindingsQuery = createQuery<
   { resourceIdentifier: string }[],
   string
 >({
@@ -404,7 +404,7 @@ export const useOAuthBindingsQuery = createQueryService<
     onError: notifyOAuthQueryError,
   }),
 });
-export const useChangeOAuthBindingMutation = createMutationService<
+export const useChangeOAuthBindingMutation = createMutation<
   unknown,
   { id: string; resourceId: string; linked: boolean }
 >({
@@ -420,7 +420,7 @@ export const useChangeOAuthBindingMutation = createMutationService<
   invalidates: [["admin", "client-resource"], auditLogsQueryKey],
 });
 
-export const useAdoptOAuthClientMutation = createMutationService<
+export const useAdoptOAuthClientMutation = createMutation<
   { id: string },
   string
 >({

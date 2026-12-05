@@ -21,14 +21,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+import { trafficConfig } from "@/utils/renderer";
+
 
 const trafficIntervalMinutes = 15;
 
@@ -143,16 +138,6 @@ function getTrafficData() {
   }));
 }
 
-const trafficConfig = {
-  visitors: {
-    label: "Visitors",
-    color: "var(--chart-3)",
-  },
-  anomalies: {
-    label: "Anomalies",
-    color: "var(--destructive)",
-  },
-} satisfies ChartConfig;
 
 function formatTrafficTooltipLabel(value: string) {
   return format(new Date(value), "h:mm a, do MMMM yyyy");

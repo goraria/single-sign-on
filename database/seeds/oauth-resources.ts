@@ -10,6 +10,7 @@ export const readerResourceUrl = "http://localhost:3032"
 export const socialResourceUrl = "http://localhost:3033"
 export const taskResourceUrl = "http://localhost:3034"
 export const marketplaceResourceUrl = "http://localhost:3035"
+export const hospitalityResourceUrl = "http://localhost:3037"
 export const resourceInteractionResourceUrl = "http://localhost:5053"
 export const notificationCenterResourceUrl = "http://localhost:5052"
 export const mediaStorageResourceUrl = "http://localhost:5057"
@@ -20,6 +21,7 @@ export const insightGovernanceResourceUrl = "http://localhost:5058"
 
 const accessTokenTtl = 60 * 10
 const oidcScopes = ["openid", "profile", "email", "offline_access"]
+const hospitalityScopes = ["hospitality:read", "hospitality:write"]
 
 export const oauthResourceSeeds = [
   {
@@ -83,6 +85,17 @@ export const oauthResourceSeeds = [
     },
   },
   {
+    identifier: hospitalityResourceUrl,
+    name: "Gorth Hospitality API",
+    accessTokenTtl,
+    allowedScopes: [...oidcScopes, ...hospitalityScopes],
+    metadata: {
+      application: "hospitality",
+      environment: "local",
+      managedBy: "database-seed",
+    },
+  },
+  {
     identifier: resourceInteractionResourceUrl,
     name: "Gorth Resource Interaction API",
     accessTokenTtl,
@@ -100,9 +113,12 @@ export const oauthResourceSeeds = [
       "task:write",
       "marketplace:read",
       "marketplace:write",
+      ...hospitalityScopes,
     ],
     metadata: {
       application: "shared-resource-interaction",
+      serviceKey: "resource",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -125,9 +141,12 @@ export const oauthResourceSeeds = [
       "task:write",
       "marketplace:read",
       "marketplace:write",
+      ...hospitalityScopes,
     ],
     metadata: {
       application: "shared-notification-center",
+      serviceKey: "notify",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -145,9 +164,12 @@ export const oauthResourceSeeds = [
       "social:write",
       "marketplace:read",
       "marketplace:write",
+      ...hospitalityScopes,
     ],
     metadata: {
       application: "shared-media-storage",
+      serviceKey: "media",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -155,9 +177,11 @@ export const oauthResourceSeeds = [
     identifier: paymentGatewayResourceUrl,
     name: "Gorth Payment Gateway API",
     accessTokenTtl,
-    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write"],
+    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
     metadata: {
       application: "shared-payment-gateway",
+      serviceKey: "payment",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -165,9 +189,11 @@ export const oauthResourceSeeds = [
     identifier: billingSubscriptionResourceUrl,
     name: "Gorth Billing Subscription API",
     accessTokenTtl,
-    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write"],
+    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
     metadata: {
       application: "shared-billing-subscription",
+      serviceKey: "billing",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -190,9 +216,12 @@ export const oauthResourceSeeds = [
       "task:write",
       "marketplace:read",
       "marketplace:write",
+      ...hospitalityScopes,
     ],
     metadata: {
       application: "shared-discovery-engine",
+      serviceKey: "discovery",
+      environment: "local",
       managedBy: "database-seed",
     },
   },
@@ -214,9 +243,12 @@ export const oauthResourceSeeds = [
       "task:write",
       "marketplace:read",
       "marketplace:write",
+      ...hospitalityScopes,
     ],
     metadata: {
       application: "shared-insight-governance",
+      serviceKey: "insight",
+      environment: "local",
       managedBy: "database-seed",
     },
   },

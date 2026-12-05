@@ -6,22 +6,22 @@ const ticket = {
   uploadUrl: "https://neon.example/file?signature=capability",
   contentType: "image/png",
 };
-vi.mock("@gorth-com/primitive/utils/caller", () => ({
-  caller: state.caller,
+vi.mock("@gorth-com/primitive/utils/fetcher", () => ({
+  fetcher: state.caller,
   useMutation: (definition: unknown) => definition,
-  createMutationService:
+  createMutation:
     (definition: {
       query: (file: File) => {
         url: string;
         body: FormData;
-        responseHandler: (response: { data: unknown }) => Promise<unknown>;
+        responseHandler: (response: Response) => Promise<unknown>;
       };
     }) =>
     async (file: File) => {
       const request = definition.query(file);
       expect(request.url).toBe("/external/storage/avatar");
       expect(request.body.get("file")).toBe(file);
-      return request.responseHandler({ data: ticket });
+      return request.responseHandler(Response.json(ticket));
     },
 }));
 import { useUploadProfileImageMutation } from "@/queries/media";

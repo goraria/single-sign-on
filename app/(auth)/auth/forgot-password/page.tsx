@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 
 import { AuthLayout } from "@/layouts/auth"
-import { ForgotPasswordForm } from "@/components/auth/forgot-password-form"
+import { ForgotPasswordForm } from "@/components/form/forgot-password-form"
 
 export const metadata: Metadata = {
   title: "Forgot Password",

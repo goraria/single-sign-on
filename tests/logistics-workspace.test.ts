@@ -38,12 +38,9 @@ it("projects both airport markers inside the map and labels the matching route",
   }
 })
 
-it("confines logistics scrolling to the shipment list, leaving other dashboards unchanged", () => {
+it("confines logistics scrolling to the shipment list", () => {
   const source = (path: string) =>
     readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
-  const shell = source("layouts/dashboard-shell.tsx")
-  expect(shell).toContain('usePathname() === "/admin/logistics"')
-  expect(shell).toContain('"min-h-0 min-w-0 overflow-hidden"')
   const logistics = source(
     "features/dashboard/admin/logistics/_components/logistics.tsx"
   )

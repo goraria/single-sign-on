@@ -1,5 +1,6 @@
 import type { Context } from "hono"
-import { rawCheckHealth } from "@/services/shared"
+import { rawCheckHealth, rawListHealthServices } from "@/services/shared"
+import { oauthDirectoryKeyPattern } from "@/utils/oauth"
 
 export function actHealth(context: Context) {
   return context.json({
@@ -16,21 +17,25 @@ export function actQuery(context: Context) {
   return context.json({ query: context.req.query("q") })
 }
 
-export function actCheckHealth(service: string) {
-  return async () => {
-    const { data, status, headers } = await rawCheckHealth(service)
-    const contentType = String(headers["content-type"] ?? "").split(";")[0]
+export async function actListHealthServices(context: Context) {
+  return context.json(await rawListHealthServices(), 200, { "Cache-Control": "no-store" })
+}
 
-    return new Response([204, 205, 304].includes(status) ? null : data, {
-      status,
-      headers: {
-        "Cache-Control": "no-store",
-        "Content-Type":
-          contentType === "application/json"
-            ? "application/json"
-            : "text/plain; charset=utf-8",
-        "X-Content-Type-Options": "nosniff",
-      },
-    })
-  }
+export async function actCheckHealth(context: Context) {
+  const service = context.req.param("service")
+  if (!service || !oauthDirectoryKeyPattern.test(service)) return context.notFound()
+  const { body, status, headers } = await rawCheckHealth(service)
+  const contentType = String(headers.get("content-type") ?? "").split(";")[0]
+
+  return new Response([204, 205, 304].includes(status) ? null : body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Type":
+        contentType === "application/json"
+          ? "application/json"
+          : "text/plain; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    },
+  })
 }

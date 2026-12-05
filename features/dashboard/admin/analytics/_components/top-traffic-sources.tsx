@@ -18,25 +18,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@gorth-com/primitive/custom/tabs";
+import { analyticsTrafficSourcesChartConfig as chartConfig } from "@/utils/renderer";
 
-const chartConfig = {
-  visitors: {
-    color: "var(--chart-1)",
-    label: "Visitors",
-  },
-} satisfies ChartConfig;
+
 
 type TrafficSourceDatum = {
   label: string;

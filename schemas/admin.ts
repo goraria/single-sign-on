@@ -1,6 +1,7 @@
 import { validate } from "@gorth-com/structure/cores/uuid";
 import z from "@gorth-com/structure/cores/zod";
 import { isSafeOAuthHttpUrl } from "@/utils/formatter";
+import { oauthDirectoryKeyPattern } from "@/utils/oauth";
 import { createInsertSchema, createUpdateSchema } from "drizzle-orm/zod";
 import { sql } from "drizzle-orm";
 
@@ -73,8 +74,17 @@ export const adminOAuthResourceSelection = {
   createdAt: oauthResource.createdAt,
   updatedAt: oauthResource.updatedAt,
   policyVersion: oauthResource.policyVersion,
-  // Only expose a service identifier, never arbitrary private registry metadata.
+  // Project only the metadata fields used in the admin UI.
   application: sql<string | null>`${oauthResource.metadata}->>'application'`,
+  serviceKey: sql<string | null>`${oauthResource.metadata}->>'serviceKey'`,
+  environment: sql<"local" | "production" | null>`
+    case when ${oauthResource.metadata}->>'environment' in ('local', 'production')
+      then ${oauthResource.metadata}->>'environment' end
+  `,
+  description: sql<string | null>`
+    case when jsonb_typeof(${oauthResource.metadata}->'description') = 'string'
+      then ${oauthResource.metadata}->>'description' end
+  `,
 };
 
 function splitStringList(value: unknown) {
@@ -147,7 +157,9 @@ export const adminOptionalUrlSchema = z.preprocess(
 
 const adminSsoApplicationSchema = z.object({
   commerceApplication: z
-    .enum(["marketplace", "restaurant"])
+    .string()
+    .trim()
+    .regex(oauthDirectoryKeyPattern)
     .nullable()
     .optional(),
   clientId: z
@@ -322,42 +334,6 @@ export const adminOAuthResourceListQuerySchema = z.object({
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
 
-export const adminOAuthResourcePayloadSchema = z.object({
-  application: z
-    .string()
-    .trim()
-    .min(1)
-    .max(64)
-    .regex(/^[a-z][a-z0-9-]*$/)
-    .nullable()
-    .optional(),
-  identifier: z
-    .string()
-    .trim()
-    .max(2048)
-    .url()
-    .refine((value) => {
-      try {
-        return isSafeOAuthHttpUrl(new URL(value));
-      } catch {
-        return false;
-      }
-    }, "Use HTTPS or a loopback development URL without credentials, fragments or wildcards"),
-  name: z.string().trim().min(1).max(255),
-  accessTokenTtl: z.number().int().positive().max(2147483647).nullable(),
-  refreshTokenTtl: z.number().int().positive().max(2147483647).nullable(),
-  signingAlgorithm: z
-    .enum(["RS256", "PS256", "ES256", "ES512", "EdDSA"])
-    .nullable(),
-  signingKeyId: z.string().trim().min(1).max(255).nullable(),
-  allowedScopes: z.array(oauthScopeSchema).max(256).nullable(),
-  dpopBoundAccessTokensRequired: z.boolean(),
-  disabled: z.boolean(),
-});
-
-export type AdminOAuthResourcePayload = z.infer<
-  typeof adminOAuthResourcePayloadSchema
->;
 
 export const adminIdParamsSchema = z.object({
   id: z.string().refine(validate, "Invalid UUID"),

@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 
 import { LegalNotice } from "@/components/auth/legal-notice"
 import { AuthLayout } from "@/layouts/auth"
-import { SignUpForm } from "@/components/auth/sign-up-form"
+import { SignUpForm } from "@/components/form/sign-up-form"
 import { LoadingScreen } from "@/features/shared/loading"
 
 export const metadata: Metadata = {

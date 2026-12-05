@@ -17,10 +17,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/default/chart";
+import { academyPerformanceChartConfig as chartConfig } from "@/utils/renderer";
+
 
 const performanceHighlights = [
   {
@@ -57,12 +56,6 @@ const performanceHighlights = [
   },
 ];
 
-const chartConfig = {
-  duration: {
-    label: "Score",
-    color: "var(--chart-3)",
-  },
-} satisfies ChartConfig;
 
 type PerformanceHighlight = (typeof performanceHighlights)[number];
 

@@ -8,7 +8,6 @@ import {
 import { signJWT, type JwtOptions } from "better-auth/plugins/jwt"
 import { rawGetSsoMediaRegistration } from "@/services/media-registration"
 import { rawGetUserProfileClaims } from "@/models/user"
-import { ssoMediaClientId } from "@/utils/oauth"
 
 // No HTTP endpoint: only the SSO server may delegate its verified session.
 // Uses Better Auth's persisted, encrypted JWKS and current key rotation policy.
@@ -42,8 +41,8 @@ export function mediaAccess(jwtOptions: JwtOptions) {
               aud: [policy.identifier, `${issuer}/oauth2/userinfo`],
               sub: session.user.id,
               sid: session.session.id,
-              client_id: ssoMediaClientId,
-              azp: ssoMediaClientId,
+              client_id: policy.clientId,
+              azp: policy.clientId,
               scope: "openid profile email sso:read sso:write",
               status: "active",
               iat: now,

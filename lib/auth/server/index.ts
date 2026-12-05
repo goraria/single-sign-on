@@ -19,7 +19,7 @@ import {
 import {
   generateOAuthClientId,
   generateOAuthClientSecret,
-} from "@/lib/auth/server/client-credentials"
+} from "@/modules/structure/client-credentials"
 import { sso } from "@better-auth/sso"
 import { dash } from "@better-auth/infra"
 import { appUrl,
@@ -28,6 +28,7 @@ import { appUrl,
   googleClientId,
   googleClientSecret,
   isProduction,
+  oauthClientId,
 } from "@/utils/environment"
 import {
   synchronizeUserProfile,
@@ -59,6 +60,7 @@ import {
 
 
 import { createOAuthClientRegistrationPolicy } from "@/lib/auth/server/client-registration"
+import { createPlatformApplicationClaimExtension } from "@/lib/auth/server/platform-application-claims"
 
 const accessTokenExpiresIn = 60 * 10
 const refreshTokenExpiresIn = 60 * 60 * 24 * 30
@@ -101,6 +103,7 @@ export function createAuth(scopes: string[]) {
       mediaAccess(jwtOptions),
       adminAudit(),
       oauthProvider({
+        extensions: [createPlatformApplicationClaimExtension(oauthClientId)],
         generateClientId: generateOAuthClientId,
         generateClientSecret: generateOAuthClientSecret,
         allowInsecureRedirectUri: allowLocalAppRedirect,

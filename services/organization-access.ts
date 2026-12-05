@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { database } from "@/database";
 import { resolveCommerceClientApplication } from "@/modules/structure/application-directory";
 import { rawCreateServiceError } from "@/models/index"
+import { rawGetCommerceOAuthBinding } from "@/models/oauth-binding";
 import {
   teamBusinessActions,
   type teamMemberRoleInput,
@@ -27,16 +28,10 @@ export async function rawGetCommerceRegistration(
   resource: string,
   clientId: string,
 ) {
-  const r = await database.execute(
-    sql`SELECT r.identifier,c.metadata,c.scopes,c.reference_id AS "referenceId" FROM oauth_resource r JOIN oauth_binding cr ON cr.resource_id=r.identifier JOIN oauth_client c ON c.client_id=cr.client_id WHERE r.identifier=${resource} AND r.metadata->>'application'='commerce' AND NOT r.disabled AND c.client_id=${clientId} AND NOT c.disabled`,
-  );
-  if (r.rows.length !== 1)
+  const registration = await rawGetCommerceOAuthBinding(clientId, resource);
+  if (!registration)
     throw rawCreateServiceError("commerce_registration_required", 403);
-  const application = resolveCommerceClientApplication(
-    r.rows[0] as unknown as Parameters<
-      typeof resolveCommerceClientApplication
-    >[0],
-  );
+  const application = resolveCommerceClientApplication(registration);
   if (!application)
     throw rawCreateServiceError("commerce_client_required", 403);
   return application;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { cn } from "@gorth-com/primitive/cores/cn";
 import {
   SidebarInset,
   SidebarProvider,
@@ -16,6 +17,7 @@ import { useUser } from "@/hooks/use-user";
 import { useBrowserAccounts } from "@/hooks/use-browser-accounts";
 import {
   adminSidebar,
+  adminPlaceholderNavigation,
   mainFooter,
   settingsSidebar,
   roleSidebars,
@@ -23,7 +25,11 @@ import {
 import type { DashboardShellProps } from "@/utils/interface";
 
 export function DashboardShell({ children, section }: DashboardShellProps) {
-  const isLogistics = usePathname() === "/admin/logistics";
+  const pathname = usePathname();
+  const isPlaceholder = Object.values(adminPlaceholderNavigation).some(
+    ({ url }) => pathname === url,
+  );
+  const fitViewport = pathname === "/admin/logistics" || isPlaceholder;
   const auth = useAuth();
   const user = useUser();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -85,30 +91,26 @@ export function DashboardShell({ children, section }: DashboardShellProps) {
           addAccountHref: "/auth/add-account",
         }}
       />
-      <SidebarInset
-        className={
-          isLogistics
-            ? "min-h-0 min-w-0 overflow-hidden"
-            : "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto"
-        }
-      >
+      <SidebarInset className={cn(
+        "min-h-0 min-w-0",
+        fitViewport ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
+      )}>
         <Dashbar auth={auth} />
-        <main
-          className={
-            isLogistics
-              ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
-              : "flex min-w-0 flex-1 shrink-0 flex-col"
-          }
-        >
+        <main className={cn(
+          "flex min-w-0 flex-1 flex-col",
+          fitViewport ? "min-h-0 overflow-hidden" : "shrink-0",
+        )}>
           <div className="container mx-auto flex min-h-0 w-full flex-1 flex-col p-6">
             {children}
           </div>
         </main>
-        <Footer
-          mode="dashboard"
-          nav={{ main: mainFooter.navDropdown, secondary: [] }}
-          bottom={<Copyright />}
-        />
+        {!isPlaceholder && (
+          <Footer
+            mode="dashboard"
+            nav={{ main: mainFooter.navDropdown, secondary: [] }}
+            bottom={<Copyright />}
+          />
+        )}
       </SidebarInset>
     </SidebarProvider>
   );

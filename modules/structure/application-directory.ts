@@ -1,10 +1,10 @@
 import { HTTPException } from "hono/http-exception";
-import { parseDirectoryOrigin } from "@/modules/principle/directory-origin";
+import { parseDirectoryOrigin } from "@gorth-com/principle/modules/http/directory-origin";
 import { isLoopbackUrl } from "@/utils/formatter";
 import {
   oauthManagementReference,
   getOAuthMetadata,
-  ssoMediaClientId,
+  oauthDirectoryKeyPattern,
 } from "@/utils/oauth";
 import type { DirectoryClient, DirectoryResource } from "@/utils/interface";
 export type DirectoryEnvironment = "local" | "production";
@@ -15,27 +15,19 @@ export function resolveCommerceClientApplication(
 ) {
   if (client.referenceId !== oauthManagementReference) return null;
   const metadata = getOAuthMetadata(client.metadata);
-  const candidates = (["marketplace", "restaurant"] as const).filter((app) =>
-    client.scopes?.some(
-      (scope) => scope === `${app}:read` || scope === `${app}:write`,
-    ),
-  );
-  const explicit = metadata.commerceApplication ?? metadata.application;
-  if (explicit !== undefined && explicit !== null)
-    return candidates.find((app) => app === explicit) ?? null;
-  return candidates.length === 1 ? candidates[0]! : null;
+  const namespace = clientNamespace(client.scopes, metadata.commerceApplication ?? metadata.application);
+  return namespace && namespace !== "sso" ? namespace : null;
 }
 
-const serviceKeys: Record<string, string> = {
-  "shared-notification-center": "notify",
-  "shared-resource-interaction": "resource",
-  "shared-discovery-engine": "discovery",
-  "shared-payment-gateway": "payment",
-  "shared-billing-subscription": "billing",
-  "shared-media-storage": "media",
-  "shared-insight-governance": "insight",
-  commerce: "commerce",
-};
+function clientNamespace(scopes: string[] | null | undefined, configured: unknown) {
+  const namespaces = new Set(
+    (scopes ?? []).flatMap((scope) =>
+      /^([a-z][a-z0-9-]{0,63}):(?:read|write)$/.exec(scope)?.[1] ?? []
+    ),
+  );
+  if (typeof configured === "string" && namespaces.has(configured)) return configured;
+  if (configured == null && namespaces.size === 1) return [...namespaces][0];
+}
 function origin(value: string, environment: DirectoryEnvironment) {
   return parseDirectoryOrigin(value, {
     isLoopback: isLoopbackUrl,
@@ -52,6 +44,7 @@ export function buildApplicationDirectory(
     clientId: string;
     resourceId: string;
   }> = [],
+  ssoClientId?: string,
 ) {
   const applications: Record<string, { origin: string; clientIds: string[] }> =
     {};
@@ -63,8 +56,9 @@ export function buildApplicationDirectory(
       clientBindings: Record<string, string>;
       machineClientIds: string[];
     }
-  > = {};
+  > = Object.create(null);
   const clientApplications = new Map<string, string>();
+  const commerceClientApplications = new Map<string, string>();
   const serviceResources = new Map<string, string>();
   const insert = (
     target: Record<string, { origin: string }>,
@@ -88,25 +82,15 @@ export function buildApplicationDirectory(
       continue;
     // Only native app read/write scopes establish an existing application's namespace.
     // Multi-namespace clients need an explicit administrative application label.
-    const namespaces = [
-      ...new Set(
-        (client.scopes ?? []).flatMap(
-          (scope) =>
-            /^([a-z][a-z0-9-]*):(?:read|write)$/.exec(scope)?.[1] ?? [],
-        ),
-      ),
-    ];
-    const key =
-      typeof meta.application === "string" &&
-      namespaces.includes(meta.application)
-        ? meta.application
-        : namespaces.length === 1
-          ? namespaces[0]
-          : undefined;
-    if (!key || key === "sso" || !/^[a-z][a-z0-9-]{0,63}$/.test(key)) continue;
+    const key = clientNamespace(client.scopes, meta.application)
+      ?? clientNamespace(client.scopes, undefined);
+    if (!key || key === "sso") continue;
     // App discovery is environment-specific. A service trusts the explicit
     // client-to-audience binding, including for a client in another environment.
     clientApplications.set(client.clientId, key);
+    const commerceApplication = resolveCommerceClientApplication(client);
+    if (commerceApplication)
+      commerceClientApplications.set(client.clientId, commerceApplication);
     if (meta.environment !== environment || !client.uri) continue;
     let registered: string;
     try {
@@ -125,11 +109,9 @@ export function buildApplicationDirectory(
   }
   for (const resource of resources) {
     if (resource.disabled) continue;
-    const application = String(getOAuthMetadata(resource.metadata).application);
-    const key = Object.hasOwn(serviceKeys, application)
-      ? serviceKeys[application]
-      : undefined;
-    if (!key) continue;
+    const { serviceKey: key, environment: registeredEnvironment } = getOAuthMetadata(resource.metadata);
+    if (typeof key !== "string" || !oauthDirectoryKeyPattern.test(key) ||
+        registeredEnvironment !== environment) continue;
     let registered: string;
     try {
       registered = origin(resource.identifier, environment);
@@ -137,7 +119,8 @@ export function buildApplicationDirectory(
       continue;
     }
     if (resource.identifier !== registered) continue;
-    insert(services, key, { origin: registered });
+    if (Object.hasOwn(services, key))
+      throw new HTTPException(503, { message: "ambiguous_directory_registration" });
     services[key] = {
       origin: registered,
       audience: registered,
@@ -148,7 +131,7 @@ export function buildApplicationDirectory(
   }
   const mediaDelegation = clients.some(
     (client) =>
-      client.clientId === ssoMediaClientId &&
+      client.clientId === ssoClientId &&
       !client.disabled &&
       ["sso:read", "sso:write"].every((scope) =>
         client.scopes?.includes(scope),
@@ -169,15 +152,14 @@ export function buildApplicationDirectory(
     const service = key ? services[key] : undefined;
     if (!service) continue;
     const app =
-      binding.clientId === ssoMediaClientId
+      binding.clientId === ssoClientId
         ? key === "media" && mediaDelegation
           ? "sso"
           : undefined
-        : clientApplications.get(binding.clientId);
-    if (
-      app &&
-      (key !== "commerce" || app === "marketplace" || app === "restaurant")
-    )
+        : key === "commerce"
+          ? commerceClientApplications.get(binding.clientId)
+          : clientApplications.get(binding.clientId);
+    if (app)
       service.clientBindings[binding.clientId] = app;
     if (machineClients.has(binding.clientId))
       service.machineClientIds.push(binding.clientId);

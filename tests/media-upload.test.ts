@@ -18,7 +18,7 @@ vi.mock("@/utils/environment", () => ({
 }));
 vi.mock("@gorth-com/structure/modules/http", async (original) => ({
   ...(await original<object>()),
-  createFetcher: () => state.fetcher,
+  createCaller: () => ({ caller: state.fetcher }),
 }));
 vi.mock("@/services/media-registration", () => ({
   rawGetSsoMediaRegistration: state.registration,
@@ -54,17 +54,15 @@ beforeEach(() => {
   });
   state.fetcher
     .mockResolvedValueOnce({
-      data: {
-        asset: { id, objectKey: "avatar/sso/object.png" },
-        upload: {
-          id: uploadId,
-          method: "PUT",
-          url: "https://neon.example/avatar/file?signature=private",
-        },
+      asset: { id, objectKey: "avatar/sso/object.png" },
+      upload: {
+        id: uploadId,
+        method: "PUT",
+        url: "https://neon.example/avatar/file?signature=private",
       },
     })
     .mockResolvedValueOnce({ status: 200 })
-    .mockResolvedValueOnce({ data: { id, status: "ready" } });
+    .mockResolvedValueOnce({ id, status: "ready" });
 });
 it("creates a browser PUT ticket without exposing an OAuth token or a storage key", async () => {
   const result = await rawUploadAvatar(
@@ -81,7 +79,7 @@ it("creates a browser PUT ticket without exposing an OAuth token or a storage ke
   const requests = state.fetcher.mock.calls.map(([request]) => request);
   expect(requests.map((request) => request.method)).toEqual(["POST"]);
   expect(requests[0].body.resourceId).toBe("user-one");
-  expect(requests[0].url.href).toBe("https://media.example/media/upload");
+  expect(requests[0].url).toBe("https://media.example/media/upload");
   expect(requests[0].headers).toEqual({
     Authorization: "Bearer server-only-token",
   });
@@ -94,7 +92,7 @@ it("uses the delegated registry destination for the entire upload, without an en
   });
   await rawUploadAvatar(file(), "user-one", new Headers());
   const requests = state.fetcher.mock.calls.map(([request]) => request);
-  expect(requests[0].url.origin).toBe("https://new-media.example");
+  expect(new URL(requests[0].url).origin).toBe("https://new-media.example");
   expect(state.registration).not.toHaveBeenCalled();
 });
 it("redacts transport errors when creating an upload", async () => {
@@ -111,13 +109,11 @@ it("refuses a signed PUT pointing outside the configured Neon origin", async () 
   state.fetcher.mockReset();
   state.fetcher
     .mockResolvedValueOnce({
-      data: {
-        asset: { id, objectKey: "key" },
-        upload: {
-          id: uploadId,
-          method: "PUT",
-          url: "https://attacker.example/file",
-        },
+      asset: { id, objectKey: "key" },
+      upload: {
+        id: uploadId,
+        method: "PUT",
+        url: "https://attacker.example/file",
       },
     })
     .mockResolvedValueOnce({ status: 204 });
@@ -165,17 +161,15 @@ it("finishes only an owned avatar upload and returns a stable URL", async () => 
   state.fetcher.mockReset();
   state.fetcher
     .mockResolvedValueOnce({
-      data: {
-        asset: {
-          id,
-          objectKey: "avatar/key",
-          bucketId: "avatar-bucket",
-          resourceType: "avatar",
-          resourceId: "user-one",
-        },
+      asset: {
+        id,
+        objectKey: "avatar/key",
+        bucketId: "avatar-bucket",
+        resourceType: "avatar",
+        resourceId: "user-one",
       },
     })
-    .mockResolvedValueOnce({ data: { id, status: "ready" } });
+    .mockResolvedValueOnce({ id, status: "ready" });
   expect(
     await rawFinishAvatarUpload(uploadId, "user-one", new Headers()),
   ).toEqual({
@@ -196,15 +190,13 @@ it("does not complete another user's upload or a non-avatar asset", async () => 
   ]) {
     state.fetcher.mockReset();
     state.fetcher.mockResolvedValueOnce({
-      data: {
-        asset: {
-          id,
-          objectKey: "key",
-          bucketId: "avatar-bucket",
-          resourceType: "avatar",
-          resourceId: "user-one",
-          ...override,
-        },
+      asset: {
+        id,
+        objectKey: "key",
+        bucketId: "avatar-bucket",
+        resourceType: "avatar",
+        resourceId: "user-one",
+        ...override,
       },
     });
     await expect(

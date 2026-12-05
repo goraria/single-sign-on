@@ -1,14 +1,5 @@
-import {
-  Banknote,
-  ChevronRight,
-  Droplet,
-  History,
-  Lightbulb,
-  MoreHorizontal,
-  QrCode,
-  SendHorizontal,
-  Smartphone,
-} from "@gorth-com/primitive/cores/lucide";
+import { ChevronRight } from "@gorth-com/primitive/cores/lucide";
+import { financeShortcutItems } from "@/utils/renderer";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import { Button } from "@gorth-com/primitive/custom/button";
@@ -32,17 +23,6 @@ const contacts = [
   { id: 2, initials: "SC" },
   { id: 3, initials: "MJ" },
   { id: 4, initials: "ED" },
-];
-
-const shortcuts = [
-  { id: 1, label: "Scan QR", icon: QrCode },
-  { id: 2, label: "Transfer", icon: SendHorizontal },
-  { id: 3, label: "Pay Bills", icon: Banknote },
-  { id: 4, label: "History", icon: History },
-  { id: 5, label: "Mobile", icon: Smartphone },
-  { id: 6, label: "Electricity", icon: Lightbulb },
-  { id: 7, label: "Water", icon: Droplet },
-  { id: 8, label: "More", icon: MoreHorizontal },
 ];
 
 export function QuickActions() {
@@ -88,7 +68,7 @@ export function QuickActions() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-4 gap-4">
-            {shortcuts.map((shortcut) => {
+            {financeShortcutItems.map((shortcut) => {
               const Icon = shortcut.icon;
               return (
                 <div

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { exportJWK, generateKeyPair, SignJWT } from "@gorth-com/structure/cores/jose"
 import { Browser, createFixture, fixtureOrigin } from "./fixtures/multi-session"
 
 const state = vi.hoisted(() => ({
   auth: null as ReturnType<typeof createFixture> | null,
   timeout: vi.fn(),
   redirectPolicy: vi.fn(),
+  redirectBinding: vi.fn(),
   databaseQuery: vi.fn(() => {
     throw new Error("Unexpected application DB access")
   }),
@@ -13,7 +15,7 @@ const state = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}))
 vi.mock("@/utils/environment", () => ({
   appUrl: "http://localhost:3300",
-  authSecret: "fixture-sso-client-secret",
+  betterAuthUrl: "http://localhost:3300",
   isDevelopment: false,
   isProduction: true,
 }))
@@ -49,7 +51,11 @@ vi.mock("@/services/oauth-timeout", () => ({
 vi.mock("@/services/sso", () => ({
   rawGetOAuthClientRedirectPolicy: state.redirectPolicy,
 }))
-vi.mock("@/lib/rate-limit/database-store", () => ({
+vi.mock("@/models/oauth-binding", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/models/oauth-binding")>(),
+  hasOAuthBindingByClientIdAndResourceId: state.redirectBinding,
+}))
+vi.mock("@/models/rate-limit", () => ({
   DatabaseRateLimitStore: class {
     readonly localKeys = false
     init() {}
@@ -112,33 +118,88 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe("Next fullstack Hono boundary", () => {
+  it("keeps OAuth preflight headers available without advertising the legacy SSO header", async () => {
+    const response = await authApi.OPTIONS(
+      new Request(`${fixtureOrigin}/auth/oauth2/token`, {
+        method: "OPTIONS",
+        headers: {
+          Origin: fixtureOrigin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type, authorization, dpop",
+        },
+      })
+    )
+    expect(response.status).toBe(204)
+    const allowed = response.headers.get("Access-Control-Allow-Headers")
+      ?.toLowerCase().split(",").map((header) => header.trim())
+    expect(allowed).toEqual(expect.arrayContaining(["content-type", "authorization", "dpop"]))
+    expect(allowed).not.toContain("x-gorth-legacy-sso")
+  })
+
   it.each(["/external", "/internal"])(
     "keeps the SSO redirect policy protected at %s",
     async (prefix) => {
       const post = prefix === "/internal" ? redirectPolicyApi.POST : discoveryApi.POST
       const input = { url: "https://app.example.test", purpose: "origin" }
-      const request = (secret: string) =>
+      const request = (authorization?: string, headers?: Record<string, string>) =>
         new Request(`${fixtureOrigin}${prefix}/oauth-client/redirect-policy`, {
           method: "POST",
           headers: {
-            Origin: fixtureOrigin,
             "Content-Type": "application/json",
-            "X-Gorth-Client-Secret": secret,
+            ...(authorization && { Authorization: authorization }),
+            ...headers,
           },
           body: JSON.stringify(input),
         })
 
       state.redirectPolicy.mockClear().mockResolvedValue(true)
-      const forbidden = await post(request("invalid"))
-      expect(forbidden.status).toBe(403)
+      state.redirectBinding.mockReset().mockResolvedValue(true)
+      const unauthorized = await post(request())
+      expect(unauthorized.status).toBe(401)
+      const challenge = unauthorized.headers.get("WWW-Authenticate")
+      expect(challenge).toMatch(/^Bearer/)
+      expect(challenge).toContain(`${fixtureOrigin}/.well-known/oauth-protected-resource`)
+      expect((await post(request(undefined, { "X-Gorth-Client-Secret": "fixture-secret" }))).status).toBe(401)
+      const { privateKey, publicKey } = await generateKeyPair("ES256")
+      const kid = "redirect-policy-" + prefix.slice(1)
+      const jwk = { ...await exportJWK(publicKey), alg: "ES256", kid }
+      vi.mocked(fetch).mockResolvedValue(Response.json({ keys: [jwk] }))
+      async function bearer(claims: Record<string, unknown> = {}) {
+        const now = Math.floor(Date.now() / 1000)
+        const token = await new SignJWT({
+          iss: `${fixtureOrigin}/auth`, aud: fixtureOrigin,
+          sub: "redirect-reader", azp: "redirect-reader",
+          scope: "sso:redirect-policy:read", iat: now, exp: now + 120,
+          ...claims,
+        }).setProtectedHeader({ alg: "ES256", typ: "at+jwt", kid }).sign(privateKey)
+        return `Bearer ${token}`
+      }
+      expect((await post(request(await bearer({ scope: "openid" })))).status).toBe(403)
+      expect((await post(request(await bearer({ sub: "user", sid: "session" })))).status).toBe(403)
       expect(state.redirectPolicy).not.toHaveBeenCalled()
 
-      const allowed = await post(request("fixture-sso-client-secret"))
+      const allowed = await post(request(await bearer()))
       expect(allowed.status).toBe(200)
       expect(await allowed.json()).toEqual({ allowed: true })
       expect(state.redirectPolicy).toHaveBeenCalledWith(input)
+      expect(state.redirectBinding).toHaveBeenCalledWith("redirect-reader", fixtureOrigin)
+      state.redirectBinding.mockResolvedValue(false)
+      expect((await post(request(await bearer()))).status).toBe(403)
     }
   )
+
+  it("publishes redirect-policy resource metadata for the native OAuth challenge", async () => {
+    const response = await wellKnownApi.GET(
+      new Request(`${fixtureOrigin}/.well-known/oauth-protected-resource`)
+    )
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      resource: fixtureOrigin,
+      authorization_servers: [`${fixtureOrigin}/auth`],
+      bearer_methods_supported: ["header"],
+      scopes_supported: ["sso:redirect-policy:read"],
+    })
+  })
 
   it("keeps the dedicated native auth entry and all session cookies", async () => {
     const response = await authApi.POST(

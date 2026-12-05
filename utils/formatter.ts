@@ -2,7 +2,7 @@
 
 import { type AdminSsoApplicationRecord } from "@/schemas/admin";
 import { oauthClientMetadataSchema } from "@/schemas/sso";
-import { oauthManagementReference, oidcScopes, oauthSigningAlgorithms } from "@/utils/oauth";
+import { oauthDirectoryKeyPattern, oauthManagementReference, oidcScopes, oauthSigningAlgorithms } from "@/utils/oauth";
 import type {
   AccountProfileDefaults,
   AuthUser,
@@ -88,13 +88,6 @@ export function parseSpaceSeparatedValues(value: string) {
     .map((item) => item.trim())
     .filter(Boolean);
 }
-export function resolveInternalPath(value: unknown, fallback = "/") {
-  return typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//")
-    ? value
-    : fallback;
-}
 export function getFormErrorMessage(error: unknown): string | null {
   if (typeof error === "string") return error;
   if (!error || typeof error !== "object") return null;
@@ -176,18 +169,6 @@ export function getForwardedOrigin(request: Request, fallback: string) {
   const protocol = request.headers.get("x-forwarded-proto") ?? "https";
   return (
     parseHttpUrl(`${protocol}://${host}`)?.origin ?? new URL(fallback).origin
-  );
-}
-export function isRouteMatch(pathname: string, route: string) {
-  return pathname === route || pathname.startsWith(`${route}/`);
-}
-export function isPublicRoute(
-  pathname: string,
-  publicPrefixes: readonly string[],
-) {
-  return (
-    pathname === "/" ||
-    publicPrefixes.some((prefix) => isRouteMatch(pathname, prefix))
   );
 }
 export function hasSearchParameters(
@@ -387,21 +368,6 @@ export function getCorsOrigins(value: string | null | undefined): string[] {
   const origin = normalizeOrigin(value);
   return origin ? [origin] : [];
 }
-export function getStringClaim(value: unknown) {
-  return typeof value === "string" && value ? value : null;
-}
-export function getAudienceClaim(value: unknown) {
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) {
-    return (
-      value.find(
-        (audience): audience is string => typeof audience === "string",
-      ) ?? null
-    );
-  }
-
-  return null;
-}
 function getOAuthClientMetadata(metadata: unknown) {
   const parsed = oauthClientMetadataSchema.safeParse(metadata);
   return parsed.success ? parsed.data : {};
@@ -411,11 +377,8 @@ export function formatSsoApplication(application: AdminSsoApplicationRecord) {
   const commerceApplication = metadata.commerceApplication;
   return {
     id: application.id,
-    commerceApplication:
-      commerceApplication === "marketplace" ||
-      commerceApplication === "restaurant"
-        ? commerceApplication
-        : null,
+    commerceApplication: typeof commerceApplication === "string" &&
+      oauthDirectoryKeyPattern.test(commerceApplication) ? commerceApplication : null,
     clientId: application.clientId,
     name: application.name ?? application.clientId,
     centrallyManaged: application.referenceId === oauthManagementReference,
@@ -574,11 +537,23 @@ export function toSsoApplicationPayload(
   };
 }
 
+export function getOAuthResourceEnvironment(
+  resource: Pick<OAuthResource, "environment" | "identifier">,
+) {
+  if (resource.environment) return resource.environment;
+  return URL.canParse(resource.identifier) && isLoopbackUrl(new URL(resource.identifier))
+    ? "local"
+    : "production";
+}
+
 export function toOAuthResourceFormState(
   resource?: OAuthResource,
 ): OAuthResourceFormState {
   return {
     application: resource?.application ?? "",
+    serviceKey: resource?.serviceKey ?? "",
+    environment: resource ? getOAuthResourceEnvironment(resource) : "production",
+    description: resource?.description ?? "",
     identifier: resource?.identifier ?? "",
     name: resource?.name ?? "",
     accessTokenTtl: resource?.accessTokenTtl?.toString() ?? "",
@@ -600,6 +575,9 @@ export function toOAuthResourcePayload(
 ): OAuthResourcePayload {
   return {
     application: form.application.trim() || null,
+    serviceKey: form.serviceKey.trim() || null,
+    environment: form.environment,
+    description: form.description.trim() || null,
     identifier: form.identifier.trim(),
     name: form.name.trim(),
     accessTokenTtl: form.accessTokenTtl.trim()

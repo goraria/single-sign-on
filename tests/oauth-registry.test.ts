@@ -26,11 +26,12 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/database", () => {
   const tx = {
     execute: state.lock,
-    select: () => {
+    select: (fields?: { used?: unknown }) => {
       let latest = false
       let client = false
       const query = {
         from: (table: unknown) => {
+          if (fields?.used) return Promise.resolve([{ used: state.scopeInUse }])
           client = table === oauthClient
           return query
         },

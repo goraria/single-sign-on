@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { UserForm } from "@/components/admin/user-form"
+import { UserForm } from "@/components/form/user"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = {

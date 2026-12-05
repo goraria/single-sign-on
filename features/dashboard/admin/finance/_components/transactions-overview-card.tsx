@@ -15,12 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -30,6 +25,8 @@ import {
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
 import { formatCurrency } from "@/utils/formatter";
+import { financeTransactionsChartConfig as chartConfig } from "@/utils/renderer";
+
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const weekStart = Date.UTC(2026, 0, 5);
@@ -89,16 +86,6 @@ const chartDomain = [weekStart, weekStart + 7 * DAY_MS];
 const formatTooltipCurrency = (value: number | string) =>
   formatCurrency(Number(value), { noDecimals: true });
 
-const chartConfig = {
-  expense: {
-    color: "var(--chart-4)",
-    label: "Expense",
-  },
-  income: {
-    color: "var(--chart-2)",
-    label: "Income",
-  },
-} satisfies ChartConfig;
 
 export function TransactionsOverviewCard() {
   return (

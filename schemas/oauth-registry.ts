@@ -20,3 +20,12 @@ export const oauthScopePublicationSchema = z.object({
     ),
 });
 export type OAuthScopePublication = z.infer<typeof oauthScopePublicationSchema>;
+
+export function oauthScopeFormSchema(scopes: readonly string[]) {
+  return z.object({
+    name: z.string().trim().pipe(oauthScopeNameSchema).refine(
+      (name) => !scopes.includes(name),
+      "This scope already exists.",
+    ).refine(() => scopes.length < 512, "The registry supports at most 512 scopes."),
+  });
+}

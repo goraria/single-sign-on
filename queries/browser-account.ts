@@ -1,12 +1,12 @@
 "use client";
 
 import { authClient } from "@/lib/auth/client";
-import { caller } from "@gorth-com/primitive/utils/caller";
+import { fetcher } from "@gorth-com/primitive/utils/fetcher";
 import { isLoopbackUrl, parseHttpUrl } from "@/utils/formatter";
 import type { BrowserAccount, OAuthTimeout } from "@/utils/interface";
 
 export function prepareOAuthTimeout(oauthQuery: string, signal: AbortSignal) {
-  return caller<OAuthTimeout>({
+  return fetcher<OAuthTimeout>({
     url: "/auth/oauth-timeout",
     method: "POST",
     baseURL: null,
@@ -21,7 +21,7 @@ export function prepareOAuthTimeout(oauthQuery: string, signal: AbortSignal) {
 }
 
 export function listBrowserAccounts(signal?: AbortSignal) {
-  return caller<{ accounts: BrowserAccount[] }>({
+  return fetcher<{ accounts: BrowserAccount[] }>({
     url: "/auth/browser-account",
     method: "GET",
     baseURL: null,
@@ -37,7 +37,7 @@ export function changeBrowserAccount(
   operation: "switch" | "revoke",
   sessionId: string,
 ) {
-  return caller<{ ok: boolean }>({
+  return fetcher<{ ok: boolean }>({
     url: "/auth/browser-account",
     method: "POST",
     baseURL: null,

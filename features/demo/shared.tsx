@@ -3,18 +3,7 @@
 import { useRef, useState } from "react";
 import { Badge } from "@gorth-com/primitive/default/badge";
 import { Button } from "@gorth-com/primitive/default/button";
-import { useServiceHealth } from "@/queries/demo";
-
-const healthPaths = [
-  "/external/notify/health",
-  "/external/resource/health",
-  "/external/discovery/health",
-  "/external/payment/health",
-  "/external/billing/health",
-  "/external/media/health",
-  "/external/insight/health",
-  "/external/commerce/health",
-] as const;
+import { useHealthServicesQuery, useServiceHealth } from "@/queries/demo";
 
 interface HealthResult {
   status?: number;
@@ -23,22 +12,29 @@ interface HealthResult {
 }
 
 export function ServiceHealth() {
-  const [, { mutateAsync }] = useServiceHealth();
+  const { mutateAsync } = useServiceHealth();
+  const { refetch, isError } = useHealthServicesQuery(undefined);
   const running = useRef(false);
   const [pending, setPending] = useState(false);
+  const [healthPaths, setHealthPaths] = useState<`/external/${string}/health`[] | null>(null);
   const [results, setResults] = useState<
-    Partial<Record<(typeof healthPaths)[number], HealthResult>>
+    Partial<Record<`/external/${string}/health`, HealthResult>>
   >({});
 
   async function fetchHealth() {
     if (running.current) return;
     running.current = true;
     setPending(true);
+    setHealthPaths(null);
     setResults({});
 
     try {
+      const { data: services, isError: failed } = await refetch();
+      if (failed || !services) return;
+      const paths = services.map((service) => `/external/${encodeURIComponent(service)}/health` as const);
+      setHealthPaths(paths);
       await Promise.all(
-        healthPaths.map(async (path) => {
+        paths.map(async (path) => {
           const started = performance.now();
           const result = await mutateAsync(path).catch((error: unknown) => ({
             status: undefined,
@@ -78,8 +74,14 @@ export function ServiceHealth() {
           {pending ? "Fetching…" : "Fetch"}
         </Button>
       </div>
+      {isError && (
+        <p role="alert" className="text-sm text-destructive">Could not load services.</p>
+      )}
+      {healthPaths?.length === 0 && (
+        <p className="text-sm text-muted-foreground">No services registered.</p>
+      )}
       <ul className="space-y-3" aria-busy={pending}>
-        {healthPaths.map((path) => {
+        {healthPaths?.map((path) => {
           const result = results[path];
           const status = result?.status;
           const ok = status !== undefined && status >= 200 && status < 300;

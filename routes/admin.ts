@@ -26,6 +26,7 @@ import {
 import { requireAdmin } from "@/middlewares/admin";
 import { auditAdminMutation } from "@/middlewares/admin-audit";
 import { actRegisterMediaClient } from "@/controllers/media-client";
+import { actListPlatformApplications, actUpdatePlatformApplications } from "@/controllers/platform-application";
 
 import {
   actAdoptOAuthClient,
@@ -102,6 +103,17 @@ route.delete(
 route.get("/audit-log", requireAdmin(), actListAuditLogs);
 route.get("/oauth/resource", requireAdmin(), actListOAuthResources);
 route.get("/oauth/resource/:id", requireAdmin(), actGetOAuthResource);
+route.get(
+  "/oauth/resource/:id/platform-application",
+  requireAdmin(),
+  actListPlatformApplications,
+);
+route.patch(
+  "/oauth/resource/:id/platform-application",
+  requireAdmin(),
+  auditAdminMutation("oauth-resource", "platform-application.update"),
+  actUpdatePlatformApplications,
+);
 route.post(
   "/oauth/resource",
   requireAdmin(),

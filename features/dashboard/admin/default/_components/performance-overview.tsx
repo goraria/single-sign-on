@@ -18,14 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -35,6 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
+import { defaultPerformanceChartConfig as chartConfig, performancePeriodItems, performanceSegmentItems } from "@/utils/renderer";
+
 
 const chartValues = [
   { newCustomers: 23840, activeAccounts: 6630, returningUsers: 4880 },
@@ -227,30 +222,8 @@ const chartData = chartValues.map((point, index) => ({
   ...point,
 }));
 
-const chartConfig = {
-  newCustomers: {
-    label: "New Customers",
-    color: "var(--chart-1)",
-  },
-  activeAccounts: {
-    label: "Active Accounts",
-    color: "var(--chart-2)",
-  },
-  returningUsers: {
-    label: "Returning Users",
-    color: "var(--chart-3)",
-  },
-} satisfies ChartConfig;
 
-const performancePeriodItems = [
-  { value: "quarter", label: "3 months" },
-] as const;
 
-const performanceSegmentItems = [
-  { value: "all", label: "All segments" },
-  { value: "paid", label: "Paid" },
-  { value: "organic", label: "Organic" },
-] as const;
 
 export function PerformanceOverview() {
   return (

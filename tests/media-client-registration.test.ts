@@ -27,7 +27,7 @@ vi.mock("@/utils/environment", () => ({
 vi.mock("@/models/oauth-client", () => ({
   rawGetOAuthClientOrigins: async () => [],
 }))
-vi.mock("@/lib/rate-limit/database-store", () => ({
+vi.mock("@/models/rate-limit", () => ({
   DatabaseRateLimitStore: class {
     init() {}
     async increment() {

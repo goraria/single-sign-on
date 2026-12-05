@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  PackageCheck,
-  PackageX,
-  TriangleAlert,
-} from "@gorth-com/primitive/cores/lucide";
+import { ArrowUpRight } from "@gorth-com/primitive/cores/lucide";
 import { Label, Pie, PieChart } from "@gorth-com/primitive/cores/recharts";
 
 import {
@@ -16,11 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/default/chart";
 import { Separator } from "@gorth-com/primitive/default/separator";
+import {
+  ecommerceInventoryChartConfig as chartConfig,
+  inventorySummaryItems,
+} from "@/utils/renderer";
+
 
 const chartData = [
   { month: "current", "in-stock": 760, "low-stock": 320, "out-of-stock": 160 },
@@ -62,38 +59,11 @@ const gaugeSegments = Array.from({ length: gaugeSegmentCount }, (_, index) => {
   };
 });
 
-const inventorySummary = [
-  {
-    icon: PackageCheck,
-    label: "In stock",
-    value: chartData[0]["in-stock"],
-  },
-  {
-    icon: TriangleAlert,
-    label: "Low stock",
-    value: chartData[0]["low-stock"],
-  },
-  {
-    icon: PackageX,
-    label: "Out",
-    value: chartData[0]["out-of-stock"],
-  },
-] as const;
+const inventorySummary = inventorySummaryItems.map(({ value, ...item }) => ({
+  ...item,
+  value: chartData[0][value],
+}));
 
-const chartConfig = {
-  "in-stock": {
-    label: "In stock",
-    color: "var(--chart-2)",
-  },
-  "low-stock": {
-    label: "Low stock",
-    color: "var(--chart-1)",
-  },
-  "out-of-stock": {
-    label: "Out of stock",
-    color: "var(--destructive)",
-  },
-} satisfies ChartConfig;
 
 export function Inventory() {
   return (

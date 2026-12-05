@@ -1,7 +1,7 @@
 import "server-only"
-import { desc, isNull, sql } from "drizzle-orm"
+import { arrayOverlaps, desc, exists, isNull, or, sql } from "drizzle-orm"
 import { database } from "@/database"
-import { oauthClient, oauthScopeRevision } from "@/database/schema"
+import { oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken, oauthResource, oauthScopeRevision } from "@/database/schema"
 import {
   oauthScopePublicationSchema,
   type OAuthScopePublication,
@@ -75,25 +75,17 @@ export async function rawPublishOAuthScopeRevisionManagement(
       await tx.execute(sql`LOCK TABLE oauth_client, oauth_resource,
         oauth_access_token, oauth_refresh_token, oauth_consent
         IN SHARE ROW EXCLUSIVE MODE`)
-      const removedScopes = sql`ARRAY[${sql.join(
-        removed.map((scope) => sql`${scope}`),
-        sql`, `
-      )}]::text[]`
-      const references = await tx.execute<{ used: boolean }>(sql`
-        SELECT EXISTS (
-          SELECT 1 FROM oauth_client
-          WHERE scopes && ${removedScopes} OR client_credentials_scopes && ${removedScopes}
-          UNION ALL
-          SELECT 1 FROM oauth_resource WHERE allowed_scopes && ${removedScopes}
-          UNION ALL
-          SELECT 1 FROM oauth_access_token WHERE scopes && ${removedScopes}
-          UNION ALL
-          SELECT 1 FROM oauth_refresh_token WHERE scopes && ${removedScopes}
-          UNION ALL
-          SELECT 1 FROM oauth_consent WHERE scopes && ${removedScopes}
-        ) AS used
-      `)
-      if (!references.rows[0] || references.rows[0].used)
+      const [references] = await tx.select({ used: or(
+        exists(tx.select({ id: oauthClient.id }).from(oauthClient).where(or(
+          arrayOverlaps(oauthClient.scopes, removed),
+          arrayOverlaps(oauthClient.clientCredentialsScopes, removed),
+        ))),
+        exists(tx.select({ id: oauthResource.id }).from(oauthResource).where(arrayOverlaps(oauthResource.allowedScopes, removed))),
+        exists(tx.select({ id: oauthAccessToken.id }).from(oauthAccessToken).where(arrayOverlaps(oauthAccessToken.scopes, removed))),
+        exists(tx.select({ id: oauthRefreshToken.id }).from(oauthRefreshToken).where(arrayOverlaps(oauthRefreshToken.scopes, removed))),
+        exists(tx.select({ id: oauthConsent.id }).from(oauthConsent).where(arrayOverlaps(oauthConsent.scopes, removed))),
+      )! }).from(sql`(values (1)) as scope_check(value)`)
+      if (!references || references.used)
         throw rawCreateServiceError("oauth_scope_in_use", 409)
     }
     const [revision] = await tx

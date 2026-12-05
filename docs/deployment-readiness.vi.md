@@ -1,6 +1,6 @@
 # Đánh giá khả năng deploy SSO
 
-Ngày kiểm tra: 13/11/2026. Phạm vi: source hiện tại của `single-sign-on`, Next.js 16.4.6, Better Auth và OAuth Provider 1.7.21, Bun 1.4.4. Không deploy, không sửa auth, không đọc nội dung `.env.local`, không chạy migration hoặc ghi registry cloud trong lượt đánh giá này.
+Ngày kiểm tra: 13/11/2026. Phạm vi: source hiện tại của `single-sign-on`, Next.js 16.4.6, Better Auth và OAuth Provider 1.7.21, Bun 1.4.5. Không deploy, không sửa auth, không đọc nội dung `.env.local`, không chạy migration hoặc ghi registry cloud trong lượt đánh giá này.
 
 **Kết luận: kiến trúc phù hợp Vercel, nhưng chưa đủ bằng chứng để chốt source hiện tại sẵn sàng production.** Build mặc định chưa hoàn thành trong môi trường kiểm tra; lint chưa đạt; cấu hình production và hành trình đăng nhập thật cần được xác minh trên deployment.
 

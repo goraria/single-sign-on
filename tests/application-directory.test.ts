@@ -12,7 +12,7 @@ const client = (changes: Record<string, unknown> = {}) => ({
 const resource = (changes: Record<string, unknown> = {}) => ({
   identifier: "https://payment.fixture.test",
   disabled: false,
-  metadata: { application: "shared-payment-gateway" },
+  metadata: { serviceKey: "payment", environment: "production" },
   ...changes,
 })
 const directory = (clients = [client()], resources = [resource()]) =>
@@ -70,7 +70,7 @@ it("projects only enabled managed clients bound to the service for the selected 
     ],
     [resource(), resource({
       identifier: "https://billing.fixture.test",
-      metadata: { application: "shared-billing-subscription" },
+      metadata: { serviceKey: "billing", environment: "production" },
       disabled: true,
     })],
     "production",
@@ -92,6 +92,38 @@ it("projects only enabled managed clients bound to the service for the selected 
   expect(JSON.stringify(result)).not.toContain("private:machine:scope")
   expect(result.services).not.toHaveProperty("billing")
 })
+it("projects enabled Hospitality clients only on explicitly bound service audiences", () => {
+  const commerce = "https://commerce.fixture.test"
+  const payment = "https://payment.fixture.test"
+  const hospitality = (clientId: string, changes: Record<string, unknown> = {}) => client({
+    clientId,
+    uri: "http://localhost:3037",
+    scopes: ["hospitality:read", "hospitality:write"],
+    metadata: { environment: "local", commerceApplication: "hospitality" },
+    ...changes,
+  })
+  const result = buildApplicationDirectory(
+    [
+      hospitality("hotel-allowed"),
+      hospitality("hotel-unbound"),
+      hospitality("hotel-disabled", { disabled: true }),
+      hospitality("hotel-wrong-scope", { scopes: ["reader:read"] }),
+    ],
+    [resource(), resource({ identifier: commerce, metadata: { serviceKey: "commerce", environment: "production" } })],
+    "production",
+    "https://sso.fixture.test",
+    [
+      { clientId: "hotel-allowed", resourceId: commerce },
+      { clientId: "hotel-disabled", resourceId: commerce },
+      { clientId: "hotel-wrong-scope", resourceId: commerce },
+      { clientId: "hotel-unbound", resourceId: payment },
+    ],
+  )
+  expect(result.services.commerce?.clientBindings).toEqual({ "hotel-allowed": "hospitality" })
+  expect(result.services.payment?.clientBindings).toEqual({ "hotel-unbound": "hospitality" })
+  expect(result.applications).not.toHaveProperty("hospitality")
+})
+
 it("restricts the SSO delegation identity to its registered Media binding", () => {
   const media = "https://media.fixture.test"
   const payment = "https://payment.fixture.test"
@@ -100,21 +132,22 @@ it("restricts the SSO delegation identity to its registered Media binding", () =
     scopes: ["sso:read", "sso:write"],
   })
   const result = buildApplicationDirectory(
-    [identity("gorth-single-sign-on"), identity("unrelated-client")],
+    [identity("configured-sso"), identity("gorth-single-sign-on")],
     [resource(), resource({
       identifier: media,
-      metadata: { application: "shared-media-storage" },
+      metadata: { serviceKey: "media", environment: "production" },
     })],
     "production",
     "https://sso.fixture.test",
     [
-      { clientId: "gorth-single-sign-on", resourceId: payment },
+      { clientId: "configured-sso", resourceId: payment },
+      { clientId: "configured-sso", resourceId: media },
       { clientId: "gorth-single-sign-on", resourceId: media },
-      { clientId: "unrelated-client", resourceId: media },
-    ]
+    ],
+    "configured-sso",
   )
   expect(result.services.payment?.clientBindings).toEqual({})
-  expect(result.services.media?.clientBindings).toEqual({ "gorth-single-sign-on": "sso" })
+  expect(result.services.media?.clientBindings).toEqual({ "configured-sso": "sso" })
 })
 it("uses only exact audience bindings for local app sessions and machine grants", () => {
   const notify = "https://notify.fixture.test"
@@ -134,7 +167,7 @@ it("uses only exact audience bindings for local app sessions and machine grants"
     resource(),
     ...[notify, localNotify].map((identifier) => resource({
       identifier,
-      metadata: { application: "shared-notification-center" },
+      metadata: { serviceKey: "notify", environment: identifier === localNotify ? "local" : "production" },
     })),
   ]
   const bindings = [
@@ -217,7 +250,7 @@ it("uses the local client only when local is requested and merges identical-orig
         metadata: { environment: "local" },
       }),
     ],
-    [resource({ identifier: "http://localhost:5055" })],
+    [resource({ identifier: "http://localhost:5055", metadata: { serviceKey: "payment", environment: "local" } })],
     "local",
     "https://sso.fixture.test"
   )
@@ -230,4 +263,48 @@ it("uses the local client only when local is requested and merges identical-orig
     directory([client(), client({ clientId: "reader-alias" })]).applications
       .reader?.clientIds
   ).toEqual(["reader-alias", "reader-prod"])
+})
+
+it("publishes a new service key without a built-in application mapping", () => {
+  const result = directory([], [
+    resource({ identifier: "https://inventory.fixture.test", metadata: {
+      serviceKey: "inventory",
+      environment: "production",
+      privateField: "not public",
+    } }),
+    resource({ identifier: "https://unpublished.fixture.test", metadata: {
+      application: "shared-notification-center",
+      environment: "production",
+    } }),
+    resource({ identifier: "https://wrong-environment.fixture.test", metadata: {
+      serviceKey: "wrong-environment",
+      environment: "local",
+    } }),
+  ])
+  expect(Object.keys(result.services)).toEqual(["inventory"])
+  expect(result.services.inventory?.audience).toBe("https://inventory.fixture.test")
+  expect(JSON.stringify(result.services)).not.toContain("privateField")
+})
+
+it("publishes a new Commerce namespace only for its exact resource binding", () => {
+  const commerce = "https://commerce.fixture.test"
+  const result = buildApplicationDirectory(
+    [
+      client({ clientId: "partner-live", scopes: ["partner:read"] }),
+      client({ clientId: "partner-unbound", scopes: ["partner:read"] }),
+      client({
+        clientId: "partner-mismatch",
+        scopes: ["partner:read"],
+        metadata: { environment: "production", commerceApplication: "other" },
+      }),
+    ],
+    [resource({ identifier: commerce, metadata: { serviceKey: "commerce", environment: "production" } })],
+    "production",
+    "https://sso.fixture.test",
+    [
+      { clientId: "partner-live", resourceId: commerce },
+      { clientId: "partner-mismatch", resourceId: commerce },
+    ],
+  )
+  expect(result.services.commerce?.clientBindings).toEqual({ "partner-live": "partner" })
 })

@@ -79,7 +79,7 @@ try {
     )
         throw Object.assign(Error(), { code: "restaurant_client_requires_review" })
     await client.query(
-        `INSERT INTO oauth_resource(identifier,name,access_token_ttl,allowed_scopes,metadata) VALUES($1,'Gorth Commerce Business API',600,$2,'{"application":"commerce"}'::jsonb)
+        `INSERT INTO oauth_resource(identifier,name,access_token_ttl,allowed_scopes,metadata) VALUES($1,'Gorth Commerce Business API',600,$2,'{"application":"commerce","serviceKey":"commerce","environment":"local"}'::jsonb)
  ON CONFLICT(identifier) DO UPDATE SET allowed_scopes=(SELECT array_agg(DISTINCT s ORDER BY s) FROM unnest(coalesce(oauth_resource.allowed_scopes,ARRAY[]::text[])||EXCLUDED.allowed_scopes) s),metadata=coalesce(oauth_resource.metadata,'{}'::jsonb)||EXCLUDED.metadata,updated_at=now(),policy_version=oauth_resource.policy_version+1`,
         [commerce, [...scopes, "marketplace:read", "marketplace:write"]]
     )

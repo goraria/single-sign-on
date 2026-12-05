@@ -28,13 +28,13 @@ it("accepts an explicit administrative label only with matching registered scope
     })
   ).toBeNull()
 })
-it("rejects unmanaged, unbound and ambiguous registrations", () => {
+it("accepts a new namespace from scopes and rejects unmanaged or ambiguous registrations", () => {
   expect(
     resolveCommerceClientApplication({ ...registry, referenceId: "someone" })
   ).toBeNull()
   expect(
-    resolveCommerceClientApplication({ ...registry, scopes: ["chat:read"] })
-  ).toBeNull()
+    resolveCommerceClientApplication({ ...registry, scopes: ["partner-app:read"] })
+  ).toBe("partner-app")
   expect(
     resolveCommerceClientApplication({
       ...registry,

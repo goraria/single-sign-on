@@ -16,12 +16,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+import { analyticsTrafficQualityChartConfig as chartConfig } from "@/utils/renderer";
+
 
 const qualitySeries = [
   {
@@ -394,16 +391,6 @@ const qualitySeries = [
   },
 ];
 
-const chartConfig = {
-  actualQuality: {
-    color: "var(--chart-3)",
-    label: "Actual quality",
-  },
-  baselineQuality: {
-    color: "var(--muted-foreground)",
-    label: "Baseline quality",
-  },
-} satisfies ChartConfig;
 
 const chartData = qualitySeries.map((item, index) => ({
   ...item,

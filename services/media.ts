@@ -6,8 +6,7 @@ import {
   mediaAvatarBucketId,
   awsEndpointUrlS3,
 } from "@/utils/environment";
-import axios from "@gorth-com/structure/cores/axios";
-import { createFetcher } from "@gorth-com/structure/modules/http";
+import { CallerError, createCaller } from "@gorth-com/structure/modules/http";
 
 import {
   mediaReadyAssetSchema,
@@ -17,7 +16,9 @@ import {
 import { rawCreateServiceError } from "@/models/index"
 import { HTTPException } from "hono/http-exception";
 
-const fetcher = createFetcher(axios.create({ withCredentials: false }));
+const { caller } = createCaller({
+  defaults: { credentials: "omit", redirect: "error" },
+});
 
 function configuration() {
   if (!mediaAvatarBucketId || !awsEndpointUrlS3 || !appUrl)
@@ -61,12 +62,12 @@ export async function rawUploadAvatar(
   };
   let uploadId: string | undefined;
   try {
-    const created = await fetcher({
-      url: new URL("/media/upload", server),
+    const created = await caller({
+      url: new URL("/media/upload", server).href,
       method: "POST",
       headers: authorization,
       timeout: 15_000,
-      maxRedirects: 0,
+      unwrapData: false,
       body: {
         bucket: config.bucket,
         filename: `avatar-${randomUUID()}.${extensions[file.type]}`,
@@ -80,7 +81,7 @@ export async function rawUploadAvatar(
         metadata: {},
       },
     });
-    const { asset, upload } = mediaUploadSchema.parse(created.data);
+    const { asset, upload } = mediaUploadSchema.parse(created);
     uploadId = upload.id;
     const destination = new URL(upload.url);
     if (
@@ -98,22 +99,20 @@ export async function rawUploadAvatar(
       contentType: file.type,
     };
   } catch (error) {
-    // Axios errors contain Authorization and signed URLs. Never expose their text.
-    const upstreamStatus = axios.isAxiosError(error)
-      ? error.response?.status
-      : undefined;
+    // Expose only the status of an upstream failure.
+    const upstreamStatus = error instanceof CallerError ? error.status : undefined;
     console.error("[avatar-upload-failed]", {
       phase: "create",
       upstreamStatus,
     });
     if (uploadId) {
       try {
-        await fetcher({
-          url: new URL(`/media/upload/${uploadId}`, server),
+        await caller({
+          url: new URL(`/media/upload/${uploadId}`, server).href,
           method: "DELETE",
           headers: authorization,
           timeout: 10_000,
-          maxRedirects: 0,
+          unwrapData: false,
         });
       } catch {
         console.error("[avatar-upload-cleanup]", { code: "cleanup_failed" });
@@ -139,35 +138,35 @@ export async function rawFinishAvatarUpload(
   const base = new URL(resourceIdentifier);
   const authorization = { Authorization: `Bearer ${token}` };
   try {
-    const current = await fetcher({
-      url: new URL(`/media/upload/${uploadId}`, base),
+    const current = await caller({
+      url: new URL(`/media/upload/${uploadId}`, base).href,
       method: "GET",
       headers: authorization,
       timeout: 15_000,
-      maxRedirects: 0,
+      unwrapData: false,
     });
-    const { asset } = mediaAvatarUploadStateSchema.parse(current.data);
+    const { asset } = mediaAvatarUploadStateSchema.parse(current);
     if (asset.resourceId !== subject || asset.bucketId !== config.bucket)
       throw rawCreateServiceError("forbidden_avatar_upload", 403);
     if (abort) {
-      await fetcher({
-        url: new URL(`/media/upload/${uploadId}`, base),
+      await caller({
+        url: new URL(`/media/upload/${uploadId}`, base).href,
         method: "DELETE",
         headers: authorization,
         timeout: 15_000,
-        maxRedirects: 0,
+        unwrapData: false,
       });
       return null;
     }
-    const response = await fetcher({
-      url: new URL(`/media/upload/${uploadId}/complete`, base),
+    const response = await caller({
+      url: new URL(`/media/upload/${uploadId}/complete`, base).href,
       method: "POST",
       body: {},
       headers: authorization,
       timeout: 15_000,
-      maxRedirects: 0,
+      unwrapData: false,
     });
-    const ready = mediaReadyAssetSchema.parse(response.data);
+    const ready = mediaReadyAssetSchema.parse(response);
     if (ready.id !== asset.id)
       throw rawCreateServiceError("media_asset_mismatch", 502);
     return {

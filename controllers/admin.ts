@@ -6,7 +6,6 @@ import { rawRotateSsoApplicationCredentialManagement } from "@/models/oauth-clie
 import {
   adminIdParamsSchema,
   adminOAuthResourceListQuerySchema,
-  adminOAuthResourcePayloadSchema,
   adminSsoApplicationListQuerySchema,
   adminSsoApplicationPatchSchema,
   adminSsoApplicationPayloadSchema,
@@ -14,6 +13,7 @@ import {
   adminUserPatchSchema,
   adminUserPayloadSchema,
 } from "@/schemas/admin"
+import { adminOAuthResourcePayloadSchema } from "@/schemas/oauth-resource"
 import {
   rawCreateSsoApplicationManagement,
   rawDeleteSsoApplicationManagement,

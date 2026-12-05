@@ -6,7 +6,9 @@ import type { Credential, OAuthResource } from "@/utils/interface"
 // OAuth Constants and Metadata
 // ======
 export const oauthManagementReference = "sso-administration";
-export const ssoMediaClientId = "gorth-single-sign-on";
+export const redirectPolicyScope = "sso:redirect-policy:read";
+export const commerceApplications = ["marketplace", "restaurant", "hospitality"] as const;
+export const oauthDirectoryKeyPattern = /^[a-z][a-z0-9-]{0,63}$/;
 export const oidcScopes = [
   "openid",
   "profile",

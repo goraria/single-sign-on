@@ -29,15 +29,21 @@ import {
   LibraryBig,
   Store,
   Video,
+  Bitcoin,
+  Stethoscope,
+  ScanBarcode,
+  UtensilsCrossed,
+  Hotel,
   Banknote,
-  ChartBar,
   Gauge,
   ShoppingBag,
   GraduationCap,
   Forklift,
-  Server,
   FolderOpen,
   HeartPulse,
+  ContactRound,
+  ChartBar,
+  Server,
   Search,
   CreditCard,
   Receipt,
@@ -339,6 +345,18 @@ export const septenary = [];
 export const octonary = [];
 export const nonary = [];
 export const denary = [];
+export const signal = [
+  {
+    title: "Sign In",
+    url: "/auth/sign-in",
+    icon: LogIn,
+  },
+  {
+    title: "Sign Up",
+    url: "/auth/sign-up",
+    icon: KeySquare,
+  },
+];
 
 export const oauthAdminPaths = {
   scope: "/admin/oauth/scope",
@@ -399,6 +417,13 @@ export const adminServices = [
   },
 ] as const;
 
+export const adminPlaceholderNavigation = {
+  healthcare: { title: "Healthcare", url: "/admin/healthcare", icon: Stethoscope },
+  pos: { title: "POS", url: "/admin/pos", icon: ScanBarcode },
+  restaurant: { title: "Restaurant", url: "/admin/restaurant", icon: UtensilsCrossed },
+  hotel: { title: "Hotel", url: "/admin/hotel", icon: Hotel },
+};
+
 export const adminSidebar = {
   user: visitor,
   route: "/",
@@ -409,11 +434,12 @@ export const adminSidebar = {
   },
   navMain: [
     {
-      title: "Default",
+      title: "Dashboard",
       url: "/admin",
       icon: LayoutDashboard,
       isActive: true,
     },
+    { title: "Default", url: "/admin/default", icon: LayoutDashboard },
     { title: "CRM", url: "/admin/crm", icon: ChartBar },
     { title: "Finance", url: "/admin/finance", icon: Banknote },
     { title: "Analytics", url: "/admin/analytics", icon: Gauge },
@@ -423,12 +449,14 @@ export const adminSidebar = {
     { title: "Logistics", url: "/admin/logistics", icon: Forklift },
     { title: "Infrastructure", url: "/admin/infrastructure", icon: Server },
     { title: "File Manager", url: "/admin/file-manager", icon: FolderOpen },
-    {
-      title: "Patient Monitoring",
-      url: "/admin/patient-monitoring",
-      icon: HeartPulse,
-    },
-    { title: "Role", url: "/admin/role", icon: ShieldCheck },
+    { title: "Patient Monitoring", url: "/admin/patient-monitoring", icon: HeartPulse },
+    { title: "Crypto", url: "/admin/crypto", icon: Bitcoin },
+    adminPlaceholderNavigation.healthcare,
+    adminPlaceholderNavigation.pos,
+    { title: "HR", url: "/admin/hr", icon: ContactRound },
+    adminPlaceholderNavigation.restaurant,
+    adminPlaceholderNavigation.hotel,
+    { title: "Roles", url: "/admin/roles", icon: ShieldCheck },
     {
       title: "OAuth",
       url: "#",
@@ -462,18 +490,7 @@ export const adminSidebar = {
   navSecondary: secondary,
   projects: [],
   navDropdown: tertiary,
-  navSignal: [
-    {
-      title: "Sign In",
-      url: "/auth/sign-in",
-      icon: LogIn,
-    },
-    {
-      title: "Sign Up",
-      url: "/auth/sign-up",
-      icon: KeySquare,
-    },
-  ],
+  navSignal: signal,
 };
 
 export const settingsSidebar = {
@@ -553,14 +570,14 @@ export const settingsSidebar = {
   navSecondary: secondary,
   projects: [],
   navDropdown: tertiary,
-  navSignal: adminSidebar.navSignal,
+  navSignal: signal,
 };
 
 export const roleSidebars = {
   user: {
     ...settingsSidebar,
     navMain: [
-      { title: "User dashboard", url: "/user", icon: LayoutDashboard },
+      { title: "Dashboard", url: "/user", icon: LayoutDashboard },
       { title: "Role", url: "/user/role", icon: ShieldCheck },
     ],
     projects: [],
@@ -568,7 +585,7 @@ export const roleSidebars = {
   vice: {
     ...settingsSidebar,
     navMain: [
-      { title: "Vice dashboard", url: "/vice", icon: LayoutDashboard },
+      { title: "Dashboard", url: "/vice", icon: LayoutDashboard },
       { title: "Role", url: "/vice/role", icon: ShieldCheck },
     ],
     projects: [],
@@ -605,18 +622,7 @@ export const mainHeader = {
   ],
   navSecondary: secondary,
   navDropdown: tertiary,
-  navSignal: [
-    {
-      title: "Sign In",
-      url: "/auth/sign-in",
-      icon: LogIn,
-    },
-    {
-      title: "Sign Up",
-      url: "/auth/sign-up",
-      icon: KeySquare,
-    },
-  ],
+  navSignal: signal,
 };
 
 export const mainFooter = {

@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import z from "@gorth-com/structure/cores/zod";
 import { appUrl, isDevelopment, isProduction } from "@/utils/environment";
 import { getCorsOrigins } from "@/utils/formatter";
-import { DatabaseRateLimitStore } from "@/lib/rate-limit/database-store";
+import { DatabaseRateLimitStore } from "@/models/rate-limit";
 import { rawGetOAuthClientOrigins } from "@/models/oauth-client";
 import { isServiceHealthPath } from "@/routes/shared";
 
@@ -32,8 +32,6 @@ configureHono(policies, {
     allowHeaders: [
       "Content-Type",
       "Authorization",
-      "X-Gorth-Client-Secret",
-      "X-Gorth-Legacy-Sso",
       "X-Request-Id",
       "DPoP",
     ],

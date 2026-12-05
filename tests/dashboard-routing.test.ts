@@ -7,13 +7,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   adminServices,
   adminSidebar,
-  settingsSidebar,
   oauthAdminPaths,
 } from "@/utils/constant";
 import { canAccessDashboard, getDashboardPath } from "@/utils/formatter";
 import { NavDropdownItem } from "@gorth-com/primitive/dashboard/nav-user";
 import { DropdownMenu } from "@gorth-com/primitive/custom/dropdown";
 import { LayoutDashboard } from "@gorth-com/primitive/cores/lucide";
+import { LayoutProvider } from "@gorth-com/primitive/providers/layout";
 
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -27,6 +27,11 @@ vi.mock("@/layouts/dashboard-shell", () => ({ DashboardShell: () => null }));
 
 import { DashboardRedirect as DashboardPage } from "@/features/dashboard/role/redirect";
 import { RoleDashboardLayout } from "@/layouts/role-dashboard";
+import AdminOverview from "@/features/dashboard/admin/overview";
+import CryptoDashboard from "@/features/dashboard/admin/crypto";
+import HrDashboard from "@/features/dashboard/admin/hr";
+import { RoleManagement } from "@/features/admin/role/management";
+import { roles } from "@/features/admin/role/_components/roles-table/data";
 
 beforeEach(() => {
   mocks.getSession.mockReset();
@@ -104,7 +109,10 @@ it("groups OAuth management under admin and replaces static service pages with r
   for (const [path, title] of [
     ["user", "User"],
     ["session", "Session"],
-    ["role", "Role"],
+    ["default", "Default"],
+    ["roles", "Roles"],
+    ["crypto", "Crypto"],
+    ["hr", "HR"],
     ["audit-log", "Audit log"],
   ]) {
     expect(existsSync(`${root}app/(dashboard)/admin/${path}/page.tsx`)).toBe(
@@ -151,6 +159,9 @@ it("groups OAuth management under admin and replaces static service pages with r
   }
   expect(existsSync(`${root}app/(dashboard)/setting/page.tsx`)).toBe(false);
   expect(existsSync(`${root}app/(dashboard)/master/page.tsx`)).toBe(false);
+  expect(adminSidebar.navMain[0]).toMatchObject({ title: "Dashboard", url: "/admin" });
+  expect(existsSync(`${root}app/(dashboard)/admin/role/page.tsx`)).toBe(false);
+  expect(adminSidebar.navMain.some((item) => item.url === "/admin/role")).toBe(false);
   for (const path of [
     "crm",
     "finance",
@@ -167,9 +178,32 @@ it("groups OAuth management under admin and replaces static service pages with r
       true,
     );
     expect(
-      settingsSidebar.navMain.some((item) => item.url === `/settings/${path}`),
-    ).toBe(false);
+      adminSidebar.navMain.some((item) => item.url === `/admin/${path}`),
+    ).toBe(true);
   }
+});
+
+it("renders the admin dashboard content with its own table and chart", () => {
+  const html = renderToStaticMarkup(
+    createElement(LayoutProvider, null, createElement(AdminOverview)),
+  );
+  expect(html).toContain("Total Revenue");
+  expect(html).toContain("Total Visitors");
+  expect(html).toContain("Drag to reorder");
+});
+
+it("renders the role dashboard and preserves the SSO roles", () => {
+  const html = renderToStaticMarkup(createElement(RoleManagement, { roles }));
+  expect(html).toContain("Roles &amp; Permissions");
+  expect(html).toContain("System roles");
+  expect(html).toContain("Master");
+});
+
+it.each([
+  ["Crypto", CryptoDashboard, "Account activity"],
+  ["HR", HrDashboard, "Hiring pipeline"],
+] as const)("renders the %s dashboard content", (_title, Dashboard, section) => {
+  expect(renderToStaticMarkup(createElement(Dashboard)).toLowerCase()).toContain(section.toLowerCase());
 });
 
 it("makes the whole Dashboard dropdown row a single link", () => {

@@ -27,12 +27,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+import { revenueOverviewConfig } from "@/utils/renderer";
+
 
 const revenueBucketRanges = [
   "01-05",
@@ -89,16 +86,6 @@ const revenueOverviewData = getRollingRevenueBuckets().flatMap(
     })),
 );
 
-const revenueOverviewConfig = {
-  revenue: {
-    label: "Revenue",
-    color: "var(--foreground)",
-  },
-  profit: {
-    label: "Profit",
-    color: "var(--muted-foreground)",
-  },
-} satisfies ChartConfig;
 
 function formatMonthTick(value: string) {
   const parts = value.split(" ");

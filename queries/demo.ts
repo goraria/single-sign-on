@@ -1,28 +1,41 @@
 "use client";
 
 import {
-  createMutationService,
-  createQueryService,
-} from "@gorth-com/primitive/utils/caller";
-import type { ParamRequest, SearchRequest } from "@/utils/interface";
+  createMutation,
+  createQuery,
+} from "@gorth-com/primitive/utils/fetcher";
+import { useMutation } from "@gorth-com/primitive/cores/tanstack/query";
+import { callResponse } from "@gorth-com/primitive/utils/caller";
+import type { ParamRequest } from "@gorth-com/structure/utils/interface";
+import type { SearchRequest } from "@/utils/interface";
 
-export const useServiceHealth = createMutationService<
-  { status: number; body: unknown },
-  `/external/${string}/health`
->({
-  query: (url) => ({
-    url,
+export function useServiceHealth() {
+  return useMutation({
+    async mutationFn(url: `/external/${string}/health`) {
+      const response = await callResponse({ url, timeout: 15_000 });
+      const body = response.headers.get("content-type")?.includes("application/json")
+        ? await response.json()
+        : await response.text();
+      return { status: response.status, body };
+    },
+    retry: false,
+  });
+}
+
+export const useHealthServicesQuery = createQuery<string[], undefined>({
+  queryKey: ["demo", "service"] as const,
+  query: {
+    url: "/internal/demo/service",
     method: "GET",
     auth: false,
-    toast: false,
-    timeout: 15_000,
-    validateStatus: () => true,
-    responseHandler: ({ status, data }) => ({ status, body: data }),
-  }),
-  mutationOptions: { retry: false },
+  },
+  queryOptions: {
+    enabled: false,
+    retry: false,
+  },
 });
 
-export const useHealthQuery = createQueryService<unknown, undefined>({
+export const useHealthQuery = createQuery<unknown, undefined>({
   queryKey: ["demo", "health"] as const,
   query: {
     url: "/internal/demo/health",
@@ -35,7 +48,7 @@ export const useHealthQuery = createQueryService<unknown, undefined>({
   },
 });
 
-export const useParamQuery = createQueryService<unknown, ParamRequest>({
+export const useParamQuery = createQuery<unknown, ParamRequest>({
   queryKey: ({ id }: ParamRequest) => ["demo", "param", id] as const,
   query: ({ id }: ParamRequest) => ({
     url: `/internal/demo/param/${encodeURIComponent(id)}`,
@@ -48,13 +61,13 @@ export const useParamQuery = createQueryService<unknown, ParamRequest>({
   },
 });
 
-export const useSearchQuery = createQueryService<unknown, SearchRequest>({
+export const useSearchQuery = createQuery<unknown, SearchRequest>({
   queryKey: ({ q }: SearchRequest) => ["demo", "query", q] as const,
   query: ({ q }: SearchRequest) => ({
     url: "/internal/demo/query",
     method: "GET",
     auth: false,
-    params: { q },
+    query: { q },
   }),
   queryOptions: {
     enabled: false,
@@ -62,7 +75,7 @@ export const useSearchQuery = createQueryService<unknown, SearchRequest>({
   },
 });
 
-export const useGraphqlMutation = createMutationService<unknown, unknown>({
+export const useGraphqlMutation = createMutation<unknown, unknown>({
   query: (body: unknown) => ({
     url: "/internal/demo/graphql",
     method: "POST",

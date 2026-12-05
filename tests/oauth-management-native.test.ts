@@ -16,6 +16,7 @@ vi.mock("@/utils/environment", () => ({
   cookiePrefix: "fixture",
   googleClientId: "",
   googleClientSecret: undefined,
+  oauthClientId: undefined,
 }))
 vi.mock("@/database", () => ({ database: {} }))
 vi.mock("@/models/user", async (original) => ({
@@ -31,7 +32,7 @@ vi.mock("@/models/audit-log", () => ({
   rawNewAuditRequestId: () => "fixture",
 }))
 import { authServer, createAuth } from "@/lib/auth/server/index"
-import { withRequestedOAuthClientId } from "@/lib/auth/server/client-credentials"
+import { withRequestedOAuthClientId } from "@/modules/structure/client-credentials"
 
 it("initializes authServer lazily, retries a failed scope load, and shares the next load", async () => {
   vi.stubEnv("BETTER_AUTH_SECRET", randomBytes(48).toString("base64url"))

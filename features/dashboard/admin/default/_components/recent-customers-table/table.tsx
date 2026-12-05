@@ -47,38 +47,14 @@ import {
   TableHeader,
   TableRow,
 } from "@gorth-com/primitive/default/table";
-import { dataTableFeatures } from "@/utils/renderer";
+import { dataTableFeatures, customerStatusOptions as statusOptions, customerBillingOptions as billingOptions, customerJoinedDateOptions as joinedDateOptions, customerSortOptions as sortOptions } from "@/utils/renderer";
 
 import { recentCustomersColumns } from "./columns";
 import type { RecentCustomerRow } from "./schema";
 
-const statusOptions = [
-  { value: "all", label: "All" },
-  { value: "Subscribed", label: "Subscribed" },
-  { value: "Inactive", label: "Inactive" },
-  { value: "Unsubscribed", label: "Unsubscribed" },
-] as const;
 
-const billingOptions = [
-  { value: "all", label: "All" },
-  { value: "Paid", label: "Paid" },
-  { value: "Pending", label: "Pending" },
-  { value: "Overdue", label: "Overdue" },
-  { value: "Trial", label: "Trial" },
-] as const;
 
-const joinedDateOptions = [
-  { value: "all", label: "All time" },
-  { value: "30", label: "Last 30 days" },
-  { value: "90", label: "Last 90 days" },
-] as const;
 
-const sortOptions = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "name-asc", label: "Name A-Z" },
-  { value: "name-desc", label: "Name Z-A" },
-] as const;
 
 const sortOptionState = {
   newest: [{ id: "joined", desc: true }],

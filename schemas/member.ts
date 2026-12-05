@@ -1,8 +1,9 @@
 import { z } from "@gorth-com/structure/cores/zod";
+import { commerceApplications } from "@/utils/oauth";
 
 export const memberRecipientQuery = z
   .object({
-    application: z.enum(["marketplace", "restaurant"]),
+    application: z.enum(commerceApplications),
     organizationId: z.uuid(),
     teamId: z.uuid().optional(),
     capability: z.enum([

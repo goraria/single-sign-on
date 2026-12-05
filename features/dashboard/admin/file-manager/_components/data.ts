@@ -1,31 +1,10 @@
-import {
-  File,
-  FileArchive,
-  FileChartColumn,
-  FileImage,
-  FileText,
-} from "@gorth-com/primitive/cores/lucide";
 import type { FileManagerFile, FileManagerFolder } from "@/utils/interface";
 
 export type FileKind =
   "document" | "spreadsheet" | "design" | "pdf" | "archive";
 export type FileManagerView = "grid" | "list";
 
-export const fileIcons = {
-  archive: FileArchive,
-  design: FileImage,
-  document: FileText,
-  pdf: File,
-  spreadsheet: FileChartColumn,
-} satisfies Record<FileKind, typeof File>;
 
-export const fileKindLabels: Record<FileKind, string> = {
-  archive: "Archive",
-  design: "Design",
-  document: "Document",
-  pdf: "PDF",
-  spreadsheet: "Spreadsheet",
-};
 
 export const folders: FileManagerFolder[] = [
   {

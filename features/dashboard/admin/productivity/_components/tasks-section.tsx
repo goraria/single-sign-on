@@ -15,6 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
+import { taskRangeItems } from "@/utils/renderer";
+
 
 type Task = {
   title: string;
@@ -23,11 +25,6 @@ type Task = {
   checked: boolean;
 };
 
-const taskRangeItems = [
-  { value: "today", label: "Today" },
-  { value: "tomorrow", label: "Tomorrow" },
-  { value: "this-week", label: "This Week" },
-] as const;
 
 const tasks: Task[] = [
   {

@@ -11,12 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
 import {
   Select,
   SelectContent,
@@ -26,6 +21,8 @@ import {
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
 import { formatCurrency } from "@/utils/formatter";
+import { financeBalanceChartConfig as chartConfig, balanceCurrencyOptions as currencies } from "@/utils/renderer";
+
 
 type BalanceKey = "investment" | "main" | "reserve" | "savings";
 
@@ -61,39 +58,7 @@ const balanceData: {
   },
 ];
 
-const chartConfig = {
-  amount: {
-    label: "Balance",
-  },
-  investment: {
-    color: "var(--chart-1)",
-    label: "Investment Account",
-  },
-  main: {
-    color: "var(--chart-2)",
-    label: "Main Wallet",
-  },
-  reserve: {
-    color: "var(--chart-3)",
-    label: "Reserve Account",
-  },
-  savings: {
-    color: "var(--chart-4)",
-    label: "Savings Account",
-  },
-} satisfies ChartConfig;
 
-const currencies = {
-  EUR: {
-    label: "Euro Balance",
-  },
-  GBP: {
-    label: "GBP Balance",
-  },
-  USD: {
-    label: "USD Balance",
-  },
-} as const;
 
 type Currency = keyof typeof currencies;
 

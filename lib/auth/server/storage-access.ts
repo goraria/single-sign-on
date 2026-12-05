@@ -4,10 +4,8 @@ import { betterAuthUrl, isProduction } from "@/utils/environment"
 import { rawCreateServiceError } from "@/models/index"
 import { rawAuthorizeStorageClient } from "@/services/storage-credential"
 import { isLoopbackUrl } from "@/utils/formatter"
-import {
-  accessTokenAlgorithms,
-  requireServerBearerInput,
-} from "@/lib/auth/server/bearer"
+import { requireServerBearerInput } from "@/modules/structure/bearer"
+import { resourceJwtOptions } from "@gorth-com/structure/modules/auth/server/resource-jwt"
 
 export function storageCredentialAudience() {
   if (!betterAuthUrl) throw rawCreateServiceError("auth_not_configured", 503)
@@ -31,20 +29,24 @@ export function storageCredentialAudience() {
 export function requireMediaStorageClient() {
   return async (request: Request) => {
     // This endpoint is not a browser API, even for an administrator's session.
-    const input = requireServerBearerInput(request, "forbidden_browser_request")
+    const input = requireServerBearerInput(
+      request,
+      "forbidden_browser_request",
+      rawCreateServiceError
+    )
     const audience = storageCredentialAudience()
     const claims = await verifyAccessTokenRequest(input, {
       jwksUrl: new URL("/auth/jwks", audience).href,
       requiredScopes: ["storage:sso:credential"],
-      verifyOptions: {
-        issuer: new URL("/auth", audience).href,
+      verifyOptions: resourceJwtOptions(
+        new URL("/auth", audience).href,
         audience,
-        typ: "at+jwt",
-        algorithms: accessTokenAlgorithms,
-        requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp"],
-        maxTokenAge: 120,
-        clockTolerance: 0,
-      },
+        {
+          requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp"],
+          maxTokenAge: 120,
+          clockTolerance: 0,
+        }
+      ),
     })
     if (
       typeof claims.client_id !== "string" ||

@@ -9,7 +9,7 @@ import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import { Button } from "@gorth-com/primitive/custom/button";
 import { Separator } from "@gorth-com/primitive/default/separator";
 
-import { resolveInternalPath } from "@/utils/formatter";
+import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
 import { defaultAuthRedirect } from "@/utils/constant";
 import { hasOAuthQuery } from "@/utils/oauth";
 import { useProgress } from "@/hooks/use-progress";

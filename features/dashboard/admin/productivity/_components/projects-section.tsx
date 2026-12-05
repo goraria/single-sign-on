@@ -25,6 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
+import { projectFilterItems } from "@/utils/renderer";
+
 
 const today = new Date();
 
@@ -55,11 +57,6 @@ const projects = [
   },
 ] as const;
 
-const projectFilterItems = [
-  { value: "active", label: "Active" },
-  { value: "planning", label: "Planning" },
-  { value: "completed", label: "Completed" },
-] as const;
 
 export function ProjectsSection() {
   return (

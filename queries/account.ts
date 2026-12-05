@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  createMutationService,
-  createQueryService,
-} from "@gorth-com/primitive/utils/caller";
+  createMutation,
+  createQuery,
+} from "@gorth-com/primitive/utils/fetcher";
 import type { AccountSession } from "@/utils/interface";
 
 export const accountSessionsQueryKey = ["account", "sessions"] as const;
 
-export const useAccountSessionsQuery = createQueryService<
+export const useAccountSessionsQuery = createQuery<
   AccountSession[],
   undefined
 >({
@@ -22,7 +22,7 @@ export const useAccountSessionsQuery = createQueryService<
   },
 });
 
-export const useRevokeSessionMutation = createMutationService<null, string>({
+export const useRevokeSessionMutation = createMutation<null, string>({
   query: (token) => ({
     url: "/auth/revoke-session",
     method: "POST",

@@ -1,11 +1,4 @@
-import {
-  AlertTriangleIcon,
-  Copy,
-  Plane,
-  Ship,
-  Star,
-  Truck,
-} from "@gorth-com/primitive/cores/lucide";
+import { AlertTriangleIcon, Copy, Star } from "@gorth-com/primitive/cores/lucide";
 
 import {
   Alert,
@@ -26,62 +19,23 @@ import { cn } from "@gorth-com/primitive/cores/cn";
 
 import type { Shipment } from "./shipment-data";
 import { ShipmentRouteMap } from "./shipment-route-map";
+import {
+  getShipmentContactLabel,
+  getTransportNumberLabel,
+  shipmentModeIcons,
+  shipmentProgressRingClasses,
+  shipmentStatusBadgeClasses,
+} from "@/utils/renderer";
 
-const modeIcons = {
-  air: Plane,
-  land: Truck,
-  sea: Ship,
-} as const;
 
-const progressRingClasses: Record<Shipment["status"], string> = {
-  Scheduled: "text-muted-foreground",
-  "In Transit": "text-primary",
-  "Out for Delivery": "text-primary",
-  Delivered: "text-green-600",
-  Delayed: "text-destructive",
-  "On Hold": "text-amber-500",
-  "Customs Hold": "text-amber-500",
-};
 
-const statusBadgeClasses: Record<Shipment["status"], string> = {
-  Scheduled: "border-muted bg-muted/50 text-muted-foreground",
-  "In Transit": "border-primary/20 bg-primary/10 text-primary",
-  "Out for Delivery": "border-primary/20 bg-primary/10 text-primary",
-  Delivered: "border-green-600/20 bg-green-600/10 text-green-600",
-  Delayed: "border-destructive/20 bg-destructive/10 text-destructive",
-  "On Hold":
-    "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  "Customs Hold":
-    "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-};
+
 
 type ShipmentDetailsProps = {
   shipment: Shipment | null;
 };
 
-function getContactLabel(mode: Shipment["mode"]) {
-  if (mode === "land") {
-    return "Call Driver";
-  }
 
-  if (mode === "air") {
-    return "Call Airline Support";
-  }
-
-  return "Call Captain";
-}
-
-function getTransportNumberLabel(mode: Shipment["mode"]) {
-  if (mode === "land") {
-    return "Vehicle number";
-  }
-
-  if (mode === "air") {
-    return "Flight number";
-  }
-
-  return "Vessel number";
-}
 
 function EmptyShipmentOverview() {
   return (
@@ -92,8 +46,8 @@ function EmptyShipmentOverview() {
 }
 
 function ShipmentOverview({ shipment }: { shipment: Shipment }) {
-  const ContactIcon = modeIcons[shipment.mode];
-  const contactLabel = getContactLabel(shipment.mode);
+  const ContactIcon = shipmentModeIcons[shipment.mode];
+  const contactLabel = getShipmentContactLabel(shipment.mode);
   const transportNumberLabel = getTransportNumberLabel(shipment.mode);
 
   return (
@@ -111,12 +65,12 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
         <div className="flex items-center gap-2 text-xs sm:text-sm">
           <Badge
             variant="outline"
-            className={cn("gap-1.5", statusBadgeClasses[shipment.status])}
+            className={cn("gap-1.5", shipmentStatusBadgeClasses[shipment.status])}
           >
             <span
               className={cn(
                 "size-1.5 rounded-full bg-current",
-                progressRingClasses[shipment.status],
+                shipmentProgressRingClasses[shipment.status],
               )}
             />
             {shipment.status}

@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import Link from "next/link"
 import type { Metadata } from "next"
 
-import { ResetPasswordForm } from "@/components/auth/reset-password-form"
+import { ResetPasswordForm } from "@/components/form/reset-password-form"
 import { LoadingScreen } from "@/features/shared/loading"
 import { AuthLayout } from "@/layouts/auth"
 

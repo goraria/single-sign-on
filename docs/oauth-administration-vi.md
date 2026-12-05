@@ -14,6 +14,26 @@ manifest sửa link local đã được gỡ. Không chạy lại migration đ�
 Tạo/sửa client và resource link qua giao diện quản trị/API native Better Auth;
 client ID và port không mang ý nghĩa phân quyền hay môi trường.
 
+## Xác thực redirect-policy
+
+Trước khi triển khai bản chuyển đổi, xuất bản scope `sso:redirect-policy:read`
+trong catalog, rồi cấp scope này cho từng confidential client được phép gọi
+redirect-policy qua `client_credentials`. Resource phải có identifier bằng
+origin của `BETTER_AUTH_URL`. Bật resource, cho phép scope này theo policy,
+và link từng client qua API quản trị OAuth Provider.
+
+Caller xin JWT tại `/auth/oauth2/token` với `resource` là identifier trên
+và gửi `Authorization: Bearer <access_token>` tới route redirect-policy.
+Nếu client đăng ký `client_secret_basic`, gửi HTTP Basic đến token endpoint.
+Cấu hình TTL của access token tối đa 600 giây. Triển khai đồng thời caller cũ
+của redirect-policy nếu còn tồn tại ngoài workspace.
+
+Với luồng Commerce, triển khai SSO trước các app và service gửi Bearer. SSO chỉ
+chấp nhận token có một audience Commerce đang bật và kiểm tra binding với
+client đã xác minh. Caller tiếp tục đối chiếu audience và subject trong kết quả.
+
+## Khởi tạo registry OAuth
+
 1. Sao lưu và kiểm tra DB đích. Chạy migration bổ sung trước khi deploy code:
 
    ```sh

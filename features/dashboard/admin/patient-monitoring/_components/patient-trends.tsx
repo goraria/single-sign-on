@@ -5,10 +5,7 @@ import {
   YAxis,
 } from "@gorth-com/primitive/cores/recharts";
 
-import {
-  type ChartConfig,
-  ChartContainer,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/default/chart";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { getInnerVerticalGridCoordinates } from "./chart-grid";
@@ -22,19 +19,10 @@ import type {
   PatientTrendsProps,
   VitalTrendChartProps,
 } from "@/utils/interface";
+import { trendChartConfig, trendClasses } from "@/utils/renderer";
 
-const trendChartConfig = {
-  value: {
-    label: "Value",
-    color: "currentColor",
-  },
-} satisfies ChartConfig;
 
-const trendClasses: Record<TrendKind, string> = {
-  "heart-rate": "text-lime-500 dark:text-lime-400",
-  map: "text-red-500 dark:text-red-400",
-  spo2: "text-cyan-500 dark:text-cyan-400",
-};
+
 
 function VitalTrendChart({
   ariaLabel,

@@ -18,6 +18,7 @@ import {
 } from "@gorth-com/primitive/custom/tabs";
 import { rolesColumns } from "./roles-table/columns";
 import type { Role } from "@/utils/interface";
+import { roleGroupOptions, roleStatusOptions } from "@/utils/renderer";
 
 export function Roles({
   roles,
@@ -92,10 +93,7 @@ export function Roles({
               columns={columns}
               search={table.search("role", "Search roles...")}
               filters={[
-                table.filter("group", "Type", [
-                  { label: "System", value: "System roles" },
-                  { label: "Custom", value: "Custom roles" },
-                ]),
+                table.filter("group", "Type", roleGroupOptions),
                 table.filter(
                   "owner",
                   "Owner",
@@ -103,10 +101,7 @@ export function Roles({
                     (owner) => ({ label: owner, value: owner }),
                   ),
                 ),
-                table.filter("status", "Status", [
-                  { label: "Active", value: "Active" },
-                  { label: "Needs review", value: "Needs review" },
-                ]),
+                table.filter("status", "Status", roleStatusOptions),
               ]}
               pageSizeOptions={[12, 24, 48]}
               fluidColumn="permissionSets"

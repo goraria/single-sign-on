@@ -8,47 +8,56 @@ import {
 import { HTTPException } from "hono/http-exception";
 import { betterAuthUrl } from "@/utils/environment";
 import { rawCreateServiceError } from "@/models/index"
+import { rawListEnabledCommerceAudiences } from "@/models/oauth-resource";
 import {
   rawGetCommerceRegistration,
   rawUpdateCommerceTeamRole,
 } from "@/services/organization-access";
 import { teamMemberRoleInput } from "@/schemas/team-member";
-import {
-  accessTokenAlgorithms,
-  requireServerBearerInput,
-} from "@/lib/auth/server/bearer";
+import { requireServerBearerInput } from "@/modules/structure/bearer";
+import { resourceJwtOptions } from "@gorth-com/structure/modules/auth/server/resource-jwt";
 export async function requireCommerceUser(request: Request, mutation = false) {
-  const input = requireServerBearerInput(request, "server_request_required"),
-    resource = request.headers.get("x-oauth-resource");
-  if (!betterAuthUrl || !resource)
-    throw rawCreateServiceError("commerce_resource_required", 400);
-  const clientIdHeader = request.headers.get("x-oauth-client-id");
-  if (!clientIdHeader)
-    throw rawCreateServiceError("commerce_client_required", 403);
-  const application = await rawGetCommerceRegistration(resource, clientIdHeader);
+  const input = requireServerBearerInput(
+    request,
+    "server_request_required",
+    rawCreateServiceError,
+  );
+  if (!betterAuthUrl)
+    throw rawCreateServiceError("commerce_resource_required", 503);
+  const audiences = await rawListEnabledCommerceAudiences();
+  if (!audiences.length)
+    throw rawCreateServiceError("commerce_resource_required", 503);
   const claims = await verifyAccessTokenRequest(input, {
     jwksUrl: new URL("/auth/jwks", betterAuthUrl).href,
-    requiredScopes: [application + (mutation ? ":write" : ":read")],
     verifyOptions: {
-      issuer: new URL("/auth", betterAuthUrl).href,
-      audience: resource,
-      typ: "at+jwt",
-      algorithms: accessTokenAlgorithms,
-      requiredClaims: ["sub", "iat", "exp", "iss", "aud"],
-      maxTokenAge: 600,
-      clockTolerance: 0,
+      ...resourceJwtOptions(new URL("/auth", betterAuthUrl).href, audiences[0]!, {
+        requiredClaims: ["sub", "iat", "exp", "iss", "aud", "azp"],
+        maxTokenAge: 600,
+        clockTolerance: 0,
+      }),
+      audience: audiences,
     },
   });
   if (
     typeof claims.sub !== "string" ||
-    claims.sub === clientIdHeader ||
-    (claims.client_id ?? claims.azp) !== clientIdHeader ||
+    typeof claims.azp !== "string" ||
+    !claims.azp ||
+    claims.sub === claims.azp ||
     typeof claims.iat !== "number" ||
     typeof claims.exp !== "number" ||
     claims.exp - claims.iat > 600 ||
     claims.exp <= claims.iat
   )
     throw rawCreateServiceError("invalid_user_token", 401);
+  const tokenAudiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  const resources = audiences.filter((audience) => tokenAudiences.includes(audience));
+  const [resource] = resources;
+  if (!resource || resources.length !== 1)
+    throw rawCreateServiceError("commerce_resource_required", 403);
+  const application = await rawGetCommerceRegistration(resource, claims.azp);
+  const scope = application + (mutation ? ":write" : ":read");
+  if (typeof claims.scope !== "string" || !claims.scope.split(/\s+/).includes(scope))
+    throw rawCreateServiceError("insufficient_scope", 403);
   return { subject: claims.sub, resource, sessionId: claims.sid };
 }
 export function commerceTeamAccess() {

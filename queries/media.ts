@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  caller,
-  createMutationService,
-} from "@gorth-com/primitive/utils/caller";
+  fetcher,
+  createMutation,
+} from "@gorth-com/primitive/utils/fetcher";
 import type { UploadedProfileImage } from "@/utils/interface";
 import { avatarUploadTicketSchema } from "@/schemas/media";
 
@@ -26,7 +26,7 @@ function validateProfileImage(file: File) {
   }
 }
 
-export const useUploadProfileImageMutation = createMutationService<
+export const useUploadProfileImageMutation = createMutation<
   UploadedProfileImage,
   File
 >({
@@ -43,7 +43,7 @@ export const useUploadProfileImageMutation = createMutationService<
       body,
       credentials: "include",
       responseHandler: async (response) => {
-        const ticket = avatarUploadTicketSchema.parse(response.data);
+        const ticket = avatarUploadTicketSchema.parse(await response.json());
         try {
           // Signed storage URLs are the sole intentional cross-origin browser call.
           // Never attach cookies or the application's OAuth Authorization header.
@@ -56,7 +56,7 @@ export const useUploadProfileImageMutation = createMutationService<
             signal: AbortSignal.timeout(30_000),
           });
           if (!result.ok) throw new Error("Image upload failed.");
-          return await caller<UploadedProfileImage>({
+          return await fetcher<UploadedProfileImage>({
             url: `/external/storage/avatar/upload/${ticket.uploadId}`,
             method: "POST",
             body: {},
@@ -66,7 +66,7 @@ export const useUploadProfileImageMutation = createMutationService<
           });
         } catch {
           try {
-            await caller({
+            await fetcher({
               url: `/external/storage/avatar/upload/${ticket.uploadId}`,
               method: "DELETE",
               baseURL: null,

@@ -62,6 +62,7 @@ vi.mock("@/database", async () => {
                 identifier: "https://service.example/resource%20name",
                 name: "Service",
                 allowedScopes: ["task:read"],
+                metadata: { application: "shared-discovery-engine", owner: "fixture" },
               },
             ];
           },
@@ -84,10 +85,8 @@ vi.mock("@/models/oauth-scope-revision", () => ({
 }));
 
 import { adminRoute } from "@/routes/admin";
-import {
-  adminOAuthResourcePayloadSchema,
-  adminOAuthResourceSelection,
-} from "@/schemas/admin";
+import { adminOAuthResourceSelection } from "@/schemas/admin";
+import { adminOAuthResourcePayloadSchema } from "@/schemas/oauth-resource";
 import {
   rawCreateOAuthResourceManagement,
   rawDeleteOAuthResourceManagement,
@@ -144,6 +143,48 @@ beforeEach(() => {
 });
 
 describe("OAuth resource administration", () => {
+  it("passes the service key and inferred environment to Better Auth resource metadata", async () => {
+    const input = { ...payload(), identifier: "https://service.example", serviceKey: "new-service" };
+    const { serviceKey, ...policy } = input;
+    await rawCreateOAuthResourceManagement(input, headers);
+    expect(state.create).toHaveBeenCalledWith({
+      headers,
+      body: { ...policy, metadata: { serviceKey, environment: "production" } },
+    });
+    await expect(
+      rawCreateOAuthResourceManagement({ ...input, environment: "local" }, headers),
+    ).rejects.toThrow("invalid_service_resource_origin");
+    expect(state.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("stores environment and description while preserving other resource metadata", async () => {
+    const metadata = { environment: "production" as const, description: "Service description" };
+    const { identifier, ...policy } = payload();
+    await rawCreateOAuthResourceManagement({ ...payload(), ...metadata }, headers);
+    expect(state.create).toHaveBeenCalledWith({
+      headers,
+      body: { identifier, ...policy, metadata },
+    });
+    await rawUpdateOAuthResourceManagement(
+      state.resourceId,
+      { ...payload(), environment: "local", description: null },
+      headers,
+    );
+    expect(state.update).toHaveBeenCalledWith({
+      headers,
+      params: { identifier: encodeURIComponent(identifier) },
+      body: {
+        ...policy,
+        metadata: {
+          application: "shared-discovery-engine",
+          owner: "fixture",
+          environment: "local",
+          description: null,
+        },
+      },
+    });
+  });
+
   it("delegates mutations to Better Auth with the admin session and encoded audience", async () => {
     await rawCreateOAuthResourceManagement(payload(), headers);
     expect(state.create).toHaveBeenCalledWith({ headers, body: payload() });
@@ -199,6 +240,8 @@ describe("OAuth resource administration", () => {
     { accessTokenTtl: 1.5 },
     { accessTokenTtl: 2147483648 },
     { signingAlgorithm: "HS256" },
+    { environment: "staging" },
+    { description: { text: "invalid" } },
   ])("rejects unsafe or unsupported resource policy %j", (change) => {
     expect(
       adminOAuthResourcePayloadSchema.safeParse({ ...payload(), ...change })

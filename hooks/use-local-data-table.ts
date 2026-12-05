@@ -91,6 +91,7 @@ export function useLocalDataTable<TData extends RowData>({
   }
 
   return {
+    table,
     search,
     filter,
     props: {

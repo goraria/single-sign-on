@@ -1,6 +1,7 @@
 import "server-only"
 import { rawGetSsoApplicationContext } from "@/models/oauth-client"
-import { getAudienceClaim, getStringClaim, isAdminRole } from "@/utils/formatter"
+import { getAudienceClaim, getStringClaim } from "@gorth-com/structure/utils/formatter"
+import { isAdminRole } from "@/utils/formatter"
 import { betterAuthUrl } from "@/utils/environment"
 import { eq, and, asc, count, desc, ilike, or } from "drizzle-orm"
 import { database } from "@/database"

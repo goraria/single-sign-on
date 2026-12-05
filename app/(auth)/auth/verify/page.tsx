@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { OtpForm } from "@/components/auth/one-time-password-form"
+import { OtpForm } from "@/components/form/one-time-password-form"
 import { LoadingScreen } from "@/features/shared/loading"
 import { AuthLayout } from "@/layouts/auth"
 

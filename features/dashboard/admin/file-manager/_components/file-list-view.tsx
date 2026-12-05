@@ -17,9 +17,11 @@ import {
 } from "@gorth-com/primitive/default/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { fileIcons } from "./data";
+
 import { FileActions } from "./file-actions";
 import type { FileManagerFile } from "@/utils/interface";
+import { fileIcons } from "@/utils/renderer";
+
 
 export function FileListView({ files }: { files: FileManagerFile[] }) {
   const [listFiles, setListFiles] = useState(files);

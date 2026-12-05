@@ -5,7 +5,7 @@ import {
   generateOAuthClientId,
   generateOAuthClientSecret,
   withRequestedOAuthClientId,
-} from "@/lib/auth/server/client-credentials"
+} from "@/modules/structure/client-credentials"
 
 it("generates 32-character alphanumeric secrets using cryptographic randomness", () => {
   const values = Array.from({ length: 100 }, generateOAuthClientSecret)

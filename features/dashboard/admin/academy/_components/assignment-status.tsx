@@ -15,14 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+import { academyAssignmentChartConfig as chartConfig } from "@/utils/renderer";
+
 
 const chartData = [
   { className: "G11A", submitted: 14, pending: 18, overdue: 2 },
@@ -32,35 +27,9 @@ const chartData = [
   { className: "G11E", submitted: 24, pending: 4, overdue: 2 },
 ];
 
-function SubmittedLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-chart-3" />;
-}
 
-function PendingLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-chart-2" />;
-}
 
-function OverdueLegendIcon() {
-  return <span className="block size-2 rounded-[2px] bg-destructive" />;
-}
 
-const chartConfig = {
-  submitted: {
-    label: "Submitted",
-    color: "var(--chart-3)",
-    icon: SubmittedLegendIcon,
-  },
-  pending: {
-    label: "Pending",
-    color: "var(--chart-2)",
-    icon: PendingLegendIcon,
-  },
-  overdue: {
-    label: "Overdue",
-    color: "var(--destructive)",
-    icon: OverdueLegendIcon,
-  },
-} satisfies ChartConfig;
 
 function AssignmentDotPattern({ color, id }: { color: string; id: string }) {
   return (

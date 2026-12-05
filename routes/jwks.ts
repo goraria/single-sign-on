@@ -1,5 +1,6 @@
 import { Hono } from "hono"
 import { actGetApplicationDirectory } from "@/controllers/application-directory"
+import { actRedirectPolicyResourceMetadata } from "@/controllers/sso"
 
 import {
   actOauthAuthorizationServerMetadata,
@@ -8,6 +9,7 @@ import {
 
 const route = new Hono()
 route.get("/gorth-application", actGetApplicationDirectory)
+route.get("/oauth-protected-resource", actRedirectPolicyResourceMetadata)
 
 route.get(
   "/oauth-authorization-server/auth",

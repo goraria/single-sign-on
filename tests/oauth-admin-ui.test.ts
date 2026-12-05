@@ -41,6 +41,8 @@ function resource(application = "shared-discovery-engine"): OAuthResource {
     dpopBoundAccessTokensRequired: false,
     disabled: false,
     application,
+    environment: null,
+    description: null,
     policyVersion: 1,
     createdAt: "2026-10-15T00:00:00Z",
     updatedAt: "2026-10-15T00:00:00Z",
@@ -77,6 +79,17 @@ it("preserves the distinction between unrestricted scopes and an empty deny-all 
   expect(denied.restrictScopes).toBe(true);
   expect(toOAuthResourcePayload(denied).allowedScopes).toEqual([]);
 });
+it("loads resource metadata and suggests Local for older loopback resources", () => {
+  expect(toOAuthResourceFormState(resource()).environment).toBe("local");
+  const form = toOAuthResourceFormState({
+    ...resource(),
+    environment: "production",
+    description: "Discovery integration",
+  });
+  expect(form.environment).toBe("production");
+  expect(form.description).toBe("Discovery integration");
+  expect(toOAuthResourcePayload({ ...form, description: " " }).description).toBeNull();
+});
 it("normalizes form input and keeps empty TTL/key/algorithm overrides null", () => {
   const form = toOAuthResourceFormState();
   const payload = toOAuthResourcePayload({
@@ -110,7 +123,7 @@ it("uses matching dropdown trigger sizes and removes page headers and the old fo
     expect(source).toContain(
       path === "client"
         ? "description={row.original.clientId}"
-        : "description={row.original.identifier}",
+        : "description={row.original.application ?? undefined}",
     );
     expect(source).toContain("Show");
     expect(source).toContain("Edit");
@@ -122,8 +135,8 @@ it("uses matching dropdown trigger sizes and removes page headers and the old fo
     existsSync(new URL("components/admin/application-form.tsx", root)),
   ).toBe(false);
   const form = [
-    "components/admin/oauth-client-form.tsx",
-    "components/admin/oauth-resource-form.tsx",
+    "components/form/oauth-client.tsx",
+    "components/form/oauth-resource.tsx",
   ]
     .map((path) => readFileSync(new URL(path, root), "utf8"))
     .join("\n");

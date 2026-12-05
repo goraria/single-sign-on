@@ -9,12 +9,6 @@ import {
   format,
   parseISO,
 } from "date-fns";
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  Clock3Icon,
-  LoaderIcon,
-} from "@gorth-com/primitive/cores/lucide";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import { Badge } from "@gorth-com/primitive/custom/badge";
@@ -22,23 +16,9 @@ import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { RecentCustomerRow } from "./schema";
+import { billingIcon } from "@/utils/renderer";
 
-function billingIcon(billing: string) {
-  switch (billing) {
-    case "Paid":
-      return (
-        <CircleCheckIcon className="fill-green-500 stroke-primary-foreground dark:fill-green-600" />
-      );
-    case "Pending":
-      return <LoaderIcon />;
-    case "Overdue":
-      return <CircleAlertIcon className="text-amber-600 dark:text-amber-500" />;
-    case "Trial":
-      return <Clock3Icon className="text-muted-foreground" />;
-    default:
-      return null;
-  }
-}
+
 
 export const recentCustomersColumns: ColumnDef<
   DataTableFeatures,

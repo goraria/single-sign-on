@@ -1,5 +1,7 @@
 "use client";
 
+import { OAuthConsentFilterForm } from "@/components/form/oauth-consent-filter";
+
 import { Modal } from "@/components/element/modal";
 import { TableLoading } from "@/features/shared/loading";
 
@@ -7,7 +9,6 @@ import { useMemo, useState } from "react";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import { DataTable } from "@gorth-com/primitive/custom/data-table";
 import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
   DropdownMenu,
@@ -141,45 +142,26 @@ export function OAuthConsents() {
   );
 
   const grantFilters = (
-    <form
-      className="flex flex-wrap gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        setFilters({
-          userId: String(data.get("userId") ?? "").trim() || undefined,
-          clientId: String(data.get("clientId") ?? "").trim() || undefined,
-        });
+    <OAuthConsentFilterForm
+      onApply={(value) => {
+        setFilters({ userId: value.userId.trim() || undefined, clientId: value.clientId.trim() || undefined });
         table.resetPage();
       }}
       onReset={() => {
         setFilters({});
         table.resetPage();
       }}
-    >
-      <Input
-        name="userId"
-        aria-label="Filter by user ID"
-        placeholder="User ID"
-        pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-        className="w-72"
-      />
-      <Input
-        name="clientId"
-        aria-label="Filter by client ID"
-        placeholder="Client ID"
-        maxLength={256}
-        className="w-72"
-      />
-      <Button type="submit">Apply filters</Button>
-      <Button type="reset" variant="outline">
-        Reset
-      </Button>
-    </form>
+    />
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div
+      className="flex min-w-0 flex-col gap-4
+        [&_[data-slot=card-header]]:flex-wrap
+        [&_[data-slot=card-header]>div:last-child]:max-w-full
+        [&_[data-slot=card-header]>div:last-child]:flex-none
+        [&_tr>th]:px-6 [&_tr>td]:px-6"
+    >
       {pendingRevocation && (
         <Modal
           open
@@ -200,6 +182,9 @@ export function OAuthConsents() {
           }}
         />
       )}
+      {query.error && (
+        <p role="alert" className="text-destructive">{query.error.message}</p>
+      )}
       <DataTable
         render={grantFilters}
         columns={columns}
@@ -217,7 +202,7 @@ export function OAuthConsents() {
         enableRowSelection={false}
         loading={query.isLoading || query.isFetching}
         loadingMessage={<TableLoading />}
-        emptyMessage="No consents found."
+        emptyMessage={query.error ? "Could not load consents." : "No consents found."}
         onReload={() => void query.refetch()}
       />
       <Dialog

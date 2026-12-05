@@ -15,9 +15,11 @@ import {
 } from "@gorth-com/primitive/default/card";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
-import { fileIcons, fileKindLabels } from "./data";
+
 import { FileActions } from "./file-actions";
 import type { FileManagerFile } from "@/utils/interface";
+import { fileIcons, fileKindLabels } from "@/utils/renderer";
+
 
 export function FileGridView({ files }: { files: FileManagerFile[] }) {
   const [gridFiles, setGridFiles] = useState(files);

@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server"
 import { appUrl, isDevelopment } from "@/utils/environment"
-import {
-  getForwardedOrigin,
-  hasSearchParameters,
-  resolveInternalPath,
-  resolveOrigin,
-} from "@/utils/formatter"
+import { resolveInternalPath } from "@gorth-com/structure/utils/formatter"
+import { getForwardedOrigin, hasSearchParameters, resolveOrigin } from "@/utils/formatter"
 
 import { rawResolveRedirect } from "@/services/redirect"
 import { isExternalRedirect } from "@/utils/oauth"

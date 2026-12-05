@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs"
 import { Suspense } from "react"
 import { expect, it, vi } from "vitest"
 import { defaultAuthRedirect } from "@/utils/constant"
-import { resolveInternalPath } from "@/utils/formatter"
+import { resolveInternalPath } from "@gorth-com/structure/utils/formatter"
+import { actAuthConfirm } from "@/controllers/auth-confirm"
 vi.mock("@/features/dashboard/role/redirect", () => ({
   DashboardRedirect: () => null,
 }))
@@ -28,6 +29,11 @@ it("defaults authentication to dashboard while preserving safe explicit redirect
   expect(resolveInternalPath("//external.example", defaultAuthRedirect)).toBe(
     "/dashboard"
   )
+  expect(actAuthConfirm(new Request("https://sso.example/auth/confirm")).headers.get("location")).toBe("/dashboard")
+  expect(actAuthConfirm(new Request("https://sso.example/auth/confirm?next=%2Fsettings%2Fsecurity")).headers.get("location")).toBe("/settings/security")
+  const provider = readFileSync(new URL("../providers/auth.tsx", import.meta.url), "utf8")
+  expect(provider).toContain("returnTo = defaultAuthRedirect")
+  expect(provider).not.toContain('returnTo = "/settings"')
   for (const file of [
     "sign-in-form",
     "social-form",

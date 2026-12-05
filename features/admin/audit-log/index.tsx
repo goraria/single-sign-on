@@ -1,18 +1,90 @@
 "use client";
 
+import { AuditDatesForm } from "@/components/form/audit-dates";
+
 import { TableLoading } from "@/features/shared/loading";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { endOfDay, startOfDay } from "date-fns";
 import { DataTable } from "@gorth-com/primitive/custom/data-table";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@gorth-com/primitive/custom/dropdown";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@gorth-com/primitive/default/dialog";
+import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useTable } from "@/hooks/use-table";
 import { formatDateTime } from "@/utils/formatter";
 import { useAuditLogsQuery } from "@/queries/admin";
 import type { AdminAuditLog } from "@/utils/interface";
+import {
+  auditOutcomeOptions,
+  auditTargetOptions,
+  getAuditLogDetails,
+} from "@/utils/renderer";
+
+function AuditLogActions({ log }: { log: AdminAuditLog }) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              ref={triggerRef}
+              variant="ghost"
+              size="icon"
+              aria-label={`Actions for ${log.action}`}
+            />
+          }
+        >
+          <MoreHorizontal />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => setOpen(true)}>
+              View
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DialogContent
+        className="max-h-[calc(100dvh-3rem)] overflow-y-auto sm:max-w-2xl"
+        finalFocus={triggerRef}
+      >
+        <DialogHeader>
+          <DialogTitle>Audit log details</DialogTitle>
+          <DialogDescription className="wrap-anywhere">
+            {log.action}
+          </DialogDescription>
+        </DialogHeader>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {getAuditLogDetails(log).map(({ label, value }) => (
+            <div key={label} className="flex min-w-0 flex-col gap-1 text-sm">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="wrap-anywhere">{value ?? "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const columns: DataTableProps<AdminAuditLog>["columns"] = [
   {
@@ -24,32 +96,20 @@ const columns: DataTableProps<AdminAuditLog>["columns"] = [
           name: row.original.actorName ?? "Unknown actor",
           email: row.original.actorEmail ?? undefined,
         }}
-        description={row.original.actorEmail ?? row.original.actorUserId ?? "—"}
+        description={row.original.actorEmail ?? "—"}
       />
     ),
   },
-  { accessorKey: "action", header: "Action" },
+  {
+    accessorKey: "action",
+    header: "Action",
+    size: 200,
+  },
   {
     accessorKey: "resourceType",
     header: "Target",
-    cell: ({ row }) => (
-      <div className="grid gap-1">
-        <span>{row.original.resourceType ?? "—"}</span>
-        <span className="text-muted-foreground break-all text-xs">
-          {row.original.resourceId ?? "—"}
-        </span>
-        {row.original.subjectUserId && (
-          <span className="text-xs break-all">
-            User: {row.original.subjectUserId}
-          </span>
-        )}
-        {row.original.clientId && (
-          <span className="text-xs break-all">
-            Client: {row.original.clientId}
-          </span>
-        )}
-      </div>
-    ),
+    cell: ({ row }) => row.original.resourceType ?? "—",
+    size: 200,
   },
   {
     accessorKey: "outcome",
@@ -67,13 +127,15 @@ const columns: DataTableProps<AdminAuditLog>["columns"] = [
     accessorKey: "createdAt",
     header: "Time",
     cell: ({ row }) => formatDateTime(row.original.createdAt),
+    size: 240,
   },
   {
-    accessorKey: "requestId",
-    header: "Correlation ID",
-    cell: ({ row }) => (
-      <span className="break-all text-xs">{row.original.requestId ?? "—"}</span>
-    ),
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => <AuditLogActions log={row.original} />,
+    enableSorting: false,
+    enableHiding: false,
+    size: 50,
   },
 ];
 
@@ -94,16 +156,11 @@ export function AuditLogs() {
     ...dates,
   });
   const dateFilters = (
-    <form
-      className="flex flex-wrap items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const from = String(data.get("from") ?? "");
-        const to = String(data.get("to") ?? "");
+    <AuditDatesForm
+      onApply={(value) => {
         setDates({
-          from: from ? new Date(from).toISOString() : undefined,
-          to: to ? new Date(to).toISOString() : undefined,
+          from: value.from ? startOfDay(value.from).toISOString() : undefined,
+          to: value.to ? endOfDay(value.to).toISOString() : undefined,
         });
         table.resetPage();
       }}
@@ -111,24 +168,19 @@ export function AuditLogs() {
         setDates({});
         table.resetPage();
       }}
-    >
-      <label className="grid gap-1 text-sm">
-        From
-        <Input name="from" type="datetime-local" />
-      </label>
-      <label className="grid gap-1 text-sm">
-        To
-        <Input name="to" type="datetime-local" />
-      </label>
-      <Button type="submit">Apply dates</Button>
-      <Button type="reset" variant="outline">
-        Reset dates
-      </Button>
-    </form>
+    />
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div
+      className="flex min-w-0 flex-col gap-4
+        [&_[data-slot=card-header]]:flex-wrap
+        [&_[data-slot=card-header]>div:last-child]:max-w-full
+        [&_[data-slot=card-header]>div:last-child]:flex-none
+        [&_tr>th:not(:last-child)]:px-6 [&_tr>td:not(:last-child)]:px-6
+        [&_tr>th:last-child]:px-1 [&_tr>td:last-child]:px-1
+        [&_tr>td:last-child]:text-center"
+    >
       {query.error && (
         <p role="alert" className="text-destructive">
           {query.error.message}
@@ -150,10 +202,7 @@ export function AuditLogs() {
           {
             id: "outcome",
             title: "Result",
-            options: [
-              { label: "Success", value: "success" },
-              { label: "Failure", value: "failure" },
-            ],
+            options: auditOutcomeOptions,
             value: outcome,
             onValueChange: (value) => {
               setOutcome(value);
@@ -163,14 +212,7 @@ export function AuditLogs() {
           {
             id: "resourceType",
             title: "Target",
-            options: [
-              "user",
-              "session",
-              "oauth-consent",
-              "oauth-resource",
-              "sso-application",
-              "auth-admin",
-            ].map((value) => ({ label: value, value })),
+            options: auditTargetOptions,
             value: resourceType,
             onValueChange: (value) => {
               setResourceType(value);
@@ -182,6 +224,7 @@ export function AuditLogs() {
         fluidColumn="actorName"
         enableRowSelection={false}
         loading={query.isLoading || query.isFetching}
+        // loading={true}
         loadingMessage={<TableLoading />}
         emptyMessage="No audit events found."
         onReload={() => void query.refetch()}

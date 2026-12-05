@@ -15,12 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
 import { Progress } from "@gorth-com/primitive/default/progress";
 import {
   Select,
@@ -30,23 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
+import { pipelineChartConfig, pipelineRangeItems } from "@/utils/renderer";
+
 
 const pipelineChartValues = [
   34, 38, 31, 47, 42, 51, 44, 40, 58, 46, 43, 49,
 ] as const;
 
-const pipelineChartConfig = {
-  qualified: {
-    label: "Qualified",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig;
 
-const pipelineRangeItems = [
-  { value: "last-30-days", label: "Last 30 days" },
-  { value: "last-quarter", label: "Last quarter" },
-  { value: "last-12-months", label: "Last 12 months" },
-] as const;
 
 const axisMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "short" });
 const tooltipMonthFormatter = new Intl.DateTimeFormat("en-US", {

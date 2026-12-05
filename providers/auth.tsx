@@ -6,7 +6,8 @@ import { useProgress } from "@/hooks/use-progress";
 import { AuthContext } from "@/hooks/use-auth";
 import { authClient } from "@/lib/auth/client";
 import { logoutCurrentBrowserAccount } from "@/queries/browser-account";
-import { resolveInternalPath } from "@/utils/formatter";
+import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
+import { defaultAuthRedirect } from "@/utils/constant";
 import type { AuthContextProps, AuthUser } from "@/utils/interface";
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -21,16 +22,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [session]);
 
   const login = useCallback(
-    (returnTo = "/settings") => {
-      const target = resolveInternalPath(returnTo, "/settings");
+    (returnTo = defaultAuthRedirect) => {
+      const target = resolveInternalPath(returnTo, defaultAuthRedirect);
       router.push(`/auth/sign-in?redirect=${encodeURIComponent(target)}`);
     },
     [router],
   );
 
   const register = useCallback(
-    (returnTo = "/settings") => {
-      const target = resolveInternalPath(returnTo, "/settings");
+    (returnTo = defaultAuthRedirect) => {
+      const target = resolveInternalPath(returnTo, defaultAuthRedirect);
       router.push(`/auth/sign-up?redirect=${encodeURIComponent(target)}`);
     },
     [router],

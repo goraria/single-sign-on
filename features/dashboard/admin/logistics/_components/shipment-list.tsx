@@ -1,10 +1,4 @@
-import {
-  Plane,
-  Search,
-  Ship,
-  SlidersHorizontal,
-  Truck,
-} from "@gorth-com/primitive/cores/lucide";
+import { Search, SlidersHorizontal } from "@gorth-com/primitive/cores/lucide";
 
 import { Button } from "@gorth-com/primitive/custom/button";
 import {
@@ -24,29 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import type { Shipment } from "./shipment-data";
-
-const modeIcons = {
-  air: Plane,
-  land: Truck,
-  sea: Ship,
-} as const;
-
-const progressRingClasses: Record<Shipment["status"], string> = {
-  Scheduled: "text-muted-foreground",
-  "In Transit": "text-primary",
-  "Out for Delivery": "text-primary",
-  Delivered: "text-green-600",
-  Delayed: "text-destructive",
-  "On Hold": "text-amber-500",
-  "Customs Hold": "text-amber-500",
-};
-
-function getProgressRingClass(status: Shipment["status"]) {
-  return cn(
-    "grid size-3 place-items-center rounded-full p-[0.5px] bg-[conic-gradient(currentColor_0deg_var(--angle),transparent_var(--angle)_360deg)]",
-    progressRingClasses[status],
-  );
-}
+import { getShipmentProgressRingClass, shipmentModeIcons } from "@/utils/renderer";
 
 type ShipmentCardProps = {
   active?: boolean;
@@ -66,7 +38,7 @@ function ShipmentCard({
   onSelectShipment,
 }: ShipmentCardProps) {
   const angle = (shipment.progress / 100) * 360;
-  const Icon = modeIcons[shipment.mode];
+  const Icon = shipmentModeIcons[shipment.mode];
 
   return (
     <button
@@ -88,7 +60,7 @@ function ShipmentCard({
         <div className="flex items-center gap-1">
           <div
             style={{ "--angle": `${angle}deg` } as React.CSSProperties}
-            className={getProgressRingClass(shipment.status)}
+          className={getShipmentProgressRingClass(shipment.status)}
           >
             <div className="grid size-2 place-items-center rounded-full bg-card">
               <div className="size-1 rounded-full bg-current" />

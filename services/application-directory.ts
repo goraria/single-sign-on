@@ -2,7 +2,7 @@ import "server-only"
 import { rawListEnabledOAuthBindings } from "@/models/oauth-binding"
 import { rawListEnabledOAuthDirectoryClients } from "@/models/oauth-client"
 import { rawListEnabledOAuthDirectoryResources } from "@/models/oauth-resource"
-import { betterAuthUrl } from "@/utils/environment"
+import { betterAuthUrl, oauthClientId } from "@/utils/environment"
 import {
   buildApplicationDirectory,
   type DirectoryEnvironment,
@@ -26,6 +26,7 @@ export async function rawGetApplicationDirectory(
     resources,
     environment,
     betterAuthUrl,
-    bindings
+    bindings,
+    oauthClientId,
   )
 }

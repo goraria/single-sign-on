@@ -14,7 +14,11 @@ it("uses the installed Better Auth resource CRUD, preserving private metadata an
       name: "Fixture service",
       allowedScopes: ["openid"],
       accessTokenTtl: 600,
-      metadata: { application: "shared-discovery-engine" },
+      metadata: {
+        application: "shared-discovery-engine",
+        environment: "production",
+        description: "Discovery integration",
+      },
     },
   })
   const params = { identifier: encodeURIComponent(identifier) }
@@ -29,7 +33,11 @@ it("uses the installed Better Auth resource CRUD, preserving private metadata an
   expect(updated.name).toBe("Updated service")
   expect(updated.accessTokenTtl).toBeNull()
   expect(updated.allowedScopes).toEqual([])
-  expect(updated.metadata).toEqual({ application: "shared-discovery-engine" })
+  expect(updated.metadata).toEqual({
+    application: "shared-discovery-engine",
+    environment: "production",
+    description: "Discovery integration",
+  })
   expect(await auth.api.adminDeleteOAuthResource({ headers, params })).toEqual({
     deleted: true,
   })

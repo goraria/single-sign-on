@@ -31,11 +31,9 @@ import { OAuthResourceDetails } from "@/components/admin/oauth-details";
 import { OAuthScopeBadges } from "@/components/admin/oauth-scope-badges";
 import { oauthAdminPaths } from "@/utils/constant";
 import { TableLoading } from "@/features/shared/loading";
+import { resourceStates } from "@/utils/renderer";
 
-const resourceStates = [
-  { label: "Enabled", value: "enabled" },
-  { label: "Disabled", value: "disabled" },
-] as const;
+
 
 export function OAuthResources() {
   const router = useRouter();
@@ -117,7 +115,7 @@ export function OAuthResources() {
         cell: ({ row }) => (
           <NavIdentity
             user={{ name: row.original.name }}
-            description={row.original.identifier}
+            description={row.original.application ?? undefined}
             href={`${oauthAdminPaths.resource}/edit/${row.original.id}`}
           />
         ),

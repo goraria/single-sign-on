@@ -4,7 +4,7 @@ import { Modal } from "@/components/element/modal";
 import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@/hooks/use-table";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
+import { Link as LinkIcon, MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import {
   DataTable,
   DataTableColumnHeader,
@@ -13,6 +13,8 @@ import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import { Button } from "@gorth-com/primitive/custom/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@gorth-com/primitive/custom/tooltip";
+import { isAbsoluteHttpUrl } from "@gorth-com/structure/utils/formatter";
 import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import {
   DropdownMenu,
@@ -118,11 +120,32 @@ export function Applications() {
       {
         accessorKey: "homepageUrl",
         header: "Homepage",
-        cell: ({ row }) => (
-          <span className="block max-w-64 truncate">
-            {row.original.homepageUrl ?? "No homepage"}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const url = row.original.homepageUrl;
+          if (!url || !isAbsoluteHttpUrl(url)) return "—";
+
+          return (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    nativeButton={false}
+                    render={<a href={url} target="_blank" rel="noopener noreferrer" />}
+                    aria-label={`Open ${row.original.name} homepage in a new tab`}
+                  />
+                }
+              >
+                <LinkIcon data-icon="inline-start" aria-hidden="true" />
+                Link
+              </TooltipTrigger>
+              <TooltipContent align="start" side="top" className="max-w-xs wrap-anywhere">
+                {url}
+              </TooltipContent>
+            </Tooltip>
+          );
+        },
         size: 200,
       },
       {

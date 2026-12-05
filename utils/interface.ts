@@ -20,12 +20,6 @@ import type { User } from "@/schemas/user";
 
 // Request, pagination and mutation
 
-export interface AuthPageProps {
-  searchParams: Promise<{
-    redirect?: string | string[];
-  }>;
-}
-
 export interface FileManagerPageProps {
   searchParams: Promise<{ view?: string | string[] }>;
 }
@@ -52,10 +46,6 @@ export interface PageResult<Item> extends Pagination {
 export interface UpdateRequest<Payload> {
   id: string;
   payload: Payload;
-}
-
-export interface ParamRequest {
-  id: string;
 }
 
 export interface SearchRequest {
@@ -208,7 +198,7 @@ export interface UploadedProfileImage {
 // OAuth clients, resources and audit
 
 export interface SsoApplication {
-  commerceApplication?: "marketplace" | "restaurant" | null;
+  commerceApplication?: string | null;
   /** Returned only once by client creation; never by list/get. */
   clientSecret?: string;
   id: string;
@@ -339,7 +329,23 @@ export interface OAuthResource {
   updatedAt: string;
   policyVersion: number;
   application: string | null;
+  serviceKey?: string | null;
+  environment: NonNullable<SsoApplication["environment"]> | null;
+  description: string | null;
 }
+
+export interface PlatformApplication {
+  id: string;
+  clientId: string;
+  application: string | null;
+  enabled: boolean;
+  machineEnabled: boolean;
+  sortOrder: number;
+}
+
+export type PlatformApplicationChange =
+  | { before: string[]; after: string[] }
+  | { id: string; enabled?: boolean; machineEnabled?: boolean };
 
 export interface OAuthResourcePayload extends Omit<
   OAuthResource,
@@ -348,15 +354,24 @@ export interface OAuthResourcePayload extends Omit<
   | "updatedAt"
   | "policyVersion"
   | "application"
+  | "serviceKey"
+  | "environment"
+  | "description"
   | "signingAlgorithm"
 > {
   application?: string | null;
+  serviceKey?: string | null;
+  environment?: NonNullable<OAuthResource["environment"]>;
+  description?: string | null;
   signingAlgorithm: "RS256" | "PS256" | "ES256" | "ES512" | "EdDSA" | null;
 }
 
 export interface OAuthResourceFormState extends Omit<
   OAuthResourcePayload,
   | "application"
+  | "serviceKey"
+  | "environment"
+  | "description"
   | "accessTokenTtl"
   | "refreshTokenTtl"
   | "signingAlgorithm"
@@ -364,6 +379,9 @@ export interface OAuthResourceFormState extends Omit<
   | "allowedScopes"
 > {
   application: string;
+  serviceKey: string;
+  environment: NonNullable<OAuthResource["environment"]>;
+  description: string;
   accessTokenTtl: string;
   refreshTokenTtl: string;
   signingAlgorithm: NonNullable<OAuthResourcePayload["signingAlgorithm"]> | "";
@@ -386,6 +404,8 @@ export interface OAuthResourceSeed {
   allowedScopes: string[];
   metadata: {
     application: string;
+    serviceKey?: string;
+    environment?: OAuthClientEnvironment["environment"];
     managedBy: "database-seed";
   };
 }
@@ -465,11 +485,6 @@ export interface Delegation {
 
 export interface DatabaseHandle {
   database: typeof database;
-}
-
-export interface RateLimitRow extends Record<string, unknown> {
-  count: number;
-  lastRequest: number;
 }
 
 export interface ResourcePortRow extends Record<string, unknown> {

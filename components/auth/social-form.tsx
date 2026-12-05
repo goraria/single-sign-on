@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { additionalAccountAuth, authClient } from "@/lib/auth/client";
-import { resolveInternalPath } from "@/utils/formatter";
+import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
 import { defaultAuthRedirect } from "@/utils/constant";
 import {
   buildLegacyDisabledPath,

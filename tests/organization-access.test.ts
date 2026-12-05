@@ -15,6 +15,9 @@ vi.mock("@/database", () => ({
   },
 }));
 vi.mock("@/utils/environment", () => ({ betterAuthUrl: "https://sso.test" }));
+vi.mock("@/models/oauth-binding", () => ({
+  rawGetCommerceOAuthBinding: async () => state.rows.shift()?.[0],
+}));
 import {
   rawGetCommerceAuthorization,
   rawUpdateCommerceTeamRole,

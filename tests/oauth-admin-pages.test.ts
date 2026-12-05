@@ -10,13 +10,13 @@ vi.mock("server-only", () => ({}))
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
 vi.mock("@/services/route", () => ({ rawGetRouteSession: state.getSession }))
 vi.mock("next/navigation", () => ({ redirect: state.redirect }))
-vi.mock("@/components/admin/oauth-client-form", () => ({
+vi.mock("@/components/form/oauth-client", () => ({
   ApplicationForm: () => null,
   ApplicationEditor: () => null,
   OAuthResourceForm: () => null,
   OAuthResourceEditor: () => null,
 }))
-vi.mock("@/components/admin/oauth-resource-form", () => ({
+vi.mock("@/components/form/oauth-resource", () => ({
   ApplicationForm: () => null,
   ApplicationEditor: () => null,
   OAuthResourceForm: () => null,

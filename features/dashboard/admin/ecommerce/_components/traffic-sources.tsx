@@ -20,10 +20,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/default/chart";
+import { trafficSourcesConfig } from "@/utils/renderer";
+
 
 const trafficSources = [
   {
@@ -63,12 +62,6 @@ const trafficSources = [
   },
 ] as const;
 
-const trafficSourcesConfig = {
-  share: {
-    label: "Visits",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig;
 
 type IconLabelProps = {
   height?: number | string;

@@ -45,26 +45,12 @@ import {
   TableHeader,
   TableRow,
 } from "@gorth-com/primitive/default/table";
-import { dataTableFeatures } from "@/utils/renderer";
+import { dataTableFeatures, opportunityStageOptions as stageOptions, opportunityHealthOptions as healthOptions } from "@/utils/renderer";
 
 import { opportunitiesColumns } from "./opportunities-table/columns";
 import opportunitiesData from "./opportunities-table/data.json";
 import { opportunitiesSchema } from "./opportunities-table/schema";
 
-const stageOptions = [
-  "all",
-  "Proposal Sent",
-  "Discovery",
-  "Negotiation",
-  "Qualified",
-] as const;
-const healthOptions = [
-  "all",
-  "On Track",
-  "Needs Review",
-  "At Risk",
-  "On Hold",
-] as const;
 const opportunities = opportunitiesSchema.parse(opportunitiesData);
 
 function preventPaginationNavigation(

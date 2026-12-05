@@ -8,6 +8,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   status: "active",
   registration: vi.fn(async () => ({
+    clientId: "configured-sso-client",
     identifier: "https://media.example",
     ttl: 120,
     algorithm: null,
@@ -91,7 +92,8 @@ it("delegates a native session with real JWKS, strict audience, scope and short 
     audience: "https://media.example",
     typ: "at+jwt",
   });
-  expect(verified.payload.azp).toBe("gorth-single-sign-on");
+  expect(verified.payload.azp).toBe("configured-sso-client");
+  expect(verified.payload.client_id).toBe("configured-sso-client");
   expect(verified.payload.scope).toBe(
     "openid profile email sso:read sso:write",
   );
@@ -108,7 +110,7 @@ it("delegates a native session with real JWKS, strict audience, scope and short 
   await context.adapter.create({
     model: "oauthClient",
     data: {
-      clientId: "gorth-single-sign-on",
+      clientId: "configured-sso-client",
       name: "SSO",
       disabled: false,
       scopes: ["openid", "profile", "email", "sso:read", "sso:write"],
@@ -128,7 +130,7 @@ it("delegates a native session with real JWKS, strict audience, scope and short 
   await context.adapter.create({
     model: "oauthClientResource",
     data: {
-      clientId: "gorth-single-sign-on",
+      clientId: "configured-sso-client",
       resourceId: "https://media.example",
     },
   });

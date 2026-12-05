@@ -16,12 +16,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@gorth-com/primitive/default/card";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+import { analyticsRealtimeChartConfig as chartConfig } from "@/utils/renderer";
+
 
 const realtimeData = [
   { minute: 1, visitors: 0 },
@@ -56,12 +53,6 @@ const realtimeData = [
   { minute: 30, visitors: 4 },
 ];
 
-const chartConfig = {
-  visitors: {
-    color: "var(--chart-3)",
-    label: "Visitors",
-  },
-} satisfies ChartConfig;
 
 function RealtimeBarShape(props: BarShapeProps) {
   const { height, payload, width, x, y } = props;

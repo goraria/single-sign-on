@@ -6,7 +6,7 @@ export function TableLoading() {
     <div
       role="status"
       aria-label="Loading data"
-      className="flex min-h-24 items-center justify-center"
+      className="flex min-h-[543px] items-center justify-center"
     >
       <Spinner aria-hidden="true" size={32} variant="infinite" />
     </div>

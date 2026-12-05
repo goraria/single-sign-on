@@ -7,7 +7,7 @@ import {
   viceRoutes,
 } from "@/utils/constant"
 import { cookiePrefix } from "@/utils/environment"
-import { isPublicRoute, isRouteMatch } from "@/utils/formatter"
+import { isPublicRoute, isRouteMatch } from "@gorth-com/structure/utils/formatter"
 
 const authRoute = "/auth"
 const authenticatedRoutes = [...protectedRoutes, ...adminRoutes, ...viceRoutes]

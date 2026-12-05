@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "@/components/element/modal";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Button } from "@gorth-com/primitive/custom/button";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import {
@@ -22,7 +22,11 @@ import {
   CommandList,
 } from "@gorth-com/primitive/custom/command";
 import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
-import { Label } from "@gorth-com/primitive/default/label";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@gorth-com/primitive/default/field";
 import {
   Popover,
   PopoverContent,
@@ -46,53 +50,62 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 
 export function TextField({
+  fieldErrors,
   label,
   children,
   id,
   help,
 }: {
+  fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   label: string;
   children: React.ReactNode;
   id?: string;
   help?: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-1.5">
+    <Field data-invalid={Boolean(fieldErrors?.length)}>
       {help ? (
         <div className="flex items-center gap-2">
-          <Label htmlFor={id}>{label}</Label>
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
           {help}
         </div>
       ) : (
-        <Label htmlFor={id}>{label}</Label>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
       )}
       {children}
-    </div>
+      {Boolean(fieldErrors?.length) && <FieldError errors={fieldErrors} />}
+    </Field>
   );
 }
 
 export function TextAreaField({
+  fieldErrors,
   label,
   value,
   onChange,
 }: {
+  fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   label: string;
   value: string;
   onChange: (value: string) => void;
 }) {
+  const id = useId();
   return (
-    <div className="grid gap-1.5">
-      <Label>{label}</Label>
+    <Field data-invalid={Boolean(fieldErrors?.length)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Textarea
+        id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="min-h-24"
       />
-    </div>
+      {Boolean(fieldErrors?.length) && <FieldError errors={fieldErrors} />}
+    </Field>
   );
 }
 
 export function MultiSelectField({
+  fieldErrors,
   label,
   placeholder,
   options,
@@ -100,6 +113,7 @@ export function MultiSelectField({
   value,
   onChange,
 }: {
+  fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   label: string;
   placeholder: string;
   options: readonly string[];
@@ -121,8 +135,8 @@ export function MultiSelectField({
   }
 
   return (
-    <div className="grid gap-1.5">
-      <Label>{label}</Label>
+    <Field data-invalid={Boolean(fieldErrors?.length)}>
+      <FieldLabel>{label}</FieldLabel>
       <Popover>
         <PopoverTrigger
           render={
@@ -199,11 +213,13 @@ export function MultiSelectField({
           </Command>
         </PopoverContent>
       </Popover>
-    </div>
+      {Boolean(fieldErrors?.length) && <FieldError errors={fieldErrors} />}
+    </Field>
   );
 }
 
 export function UriTableField({
+  fieldErrors,
   title,
   description,
   values,
@@ -211,7 +227,9 @@ export function UriTableField({
   onAdd,
   onChange,
   onRemove,
+  onBlur,
 }: {
+  fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   title: string;
   description: string;
   values: string[];
@@ -219,6 +237,7 @@ export function UriTableField({
   onAdd: () => void;
   onChange: (index: number, value: string) => void;
   onRemove: (index: number) => void;
+  onBlur?: () => void;
 }) {
   return (
     <Card className="gap-0 py-0">
@@ -259,6 +278,8 @@ export function UriTableField({
                         <Input
                           type="url"
                           value={value}
+                          aria-invalid={Boolean(fieldErrors?.length)}
+                          onBlur={onBlur}
                           placeholder="https://example.com/auth/callback/gorth"
                           aria-label={`${title} row ${index + 1}`}
                           required={required}
@@ -292,6 +313,9 @@ export function UriTableField({
             )}
           </TableBody>
         </Table>
+        {Boolean(fieldErrors?.length) && (
+          <FieldError className="px-6 py-2" errors={fieldErrors} />
+        )}
       </CardContent>
       <Separator />
       <CardFooter className="justify-end py-4">

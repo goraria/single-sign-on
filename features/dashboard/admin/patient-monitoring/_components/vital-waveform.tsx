@@ -5,30 +5,17 @@ import {
   YAxis,
 } from "@gorth-com/primitive/cores/recharts";
 
-import {
-  type ChartConfig,
-  ChartContainer,
-} from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/default/chart";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { getVerticalGridCoordinates } from "./chart-grid";
 import type { VitalWaveformProps } from "@/utils/interface";
+import { waveformChartConfig, waveformClasses } from "@/utils/renderer";
+
 
 export type WaveformKind = "arterial" | "ecg" | "pleth" | "respiration";
 
-const waveformChartConfig = {
-  signal: {
-    label: "Signal",
-    color: "currentColor",
-  },
-} satisfies ChartConfig;
 
-const waveformClasses: Record<WaveformKind, string> = {
-  arterial: "text-red-500 dark:text-red-400",
-  ecg: "text-lime-500 dark:text-lime-400",
-  pleth: "text-cyan-500 dark:text-cyan-400",
-  respiration: "text-amber-500 dark:text-amber-400",
-};
 
 export function VitalWaveform({
   ariaLabel,

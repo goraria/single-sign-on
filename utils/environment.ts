@@ -4,12 +4,13 @@ export const isDevelopment = nodeEnv === "development"
 export const isProduction = nodeEnv === "production"
 export const appUrl = process.env.NEXT_PUBLIC_APP_URL
 export const mediaAvatarBucketId = process.env.NEXT_MEDIA_AVATAR_BUCKET_ID
+export const oauthClientId = process.env.NEXT_OAUTH_CLIENT_ID
+export const oauthClientSecret = process.env.NEXT_OAUTH_CLIENT_SECRET
 export const awsEndpointUrlS3 = process.env.AWS_ENDPOINT_URL_S3
 export const awsAccessKeyId = process.env.AWS_ACCESS_KEY_ID
 export const awsSecretAccessKey = process.env.AWS_SECRET_ACCESS_KEY
 export const awsRegion = process.env.AWS_REGION
 export const awsBucket = process.env.AWS_BUCKET
-export const authSecret = process.env.NEXT_AUTH_SECRET
 export const betterAuthUrl = process.env.BETTER_AUTH_URL
 export const betterAuthSecret = process.env.BETTER_AUTH_SECRET
 export const cookiePrefix = process.env.GORTH_COOKIE_PREFIX?.trim() || "gorth"

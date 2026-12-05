@@ -12,7 +12,7 @@ import {
 import type { OAuthResource, SsoApplication } from "@/utils/interface";
 import { ServiceOverview } from "@/features/admin/oauth/resource/service-overview";
 import { getOAuthResourceService } from "@/utils/oauth";
-import { formatDate } from "@/utils/formatter";
+import { capitalizeFirstLetter, formatDate, getOAuthResourceEnvironment } from "@/utils/formatter";
 
 function Details({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
@@ -153,6 +153,14 @@ export function OAuthResourceDetails({
               {
                 label: "Status",
                 value: resource.disabled ? "Disabled" : "Enabled",
+              },
+              {
+                label: "Environment",
+                value: capitalizeFirstLetter(getOAuthResourceEnvironment(resource)),
+              },
+              {
+                label: "Description",
+                value: resource.description ?? "—",
               },
               {
                 label: "Allowed scopes",

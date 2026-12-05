@@ -7,6 +7,7 @@ const applications = [
   "social",
   "task",
   "marketplace",
+  "hospitality",
 ] as const
 export const notificationPublishScopes = applications.map(
   (application) => `${application}:notification:publish`

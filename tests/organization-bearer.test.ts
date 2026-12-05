@@ -5,6 +5,7 @@ import {
   SignJWT,
 } from "@gorth-com/structure/cores/jose";
 const registry = vi.hoisted(() => vi.fn());
+const audiences = vi.hoisted(() => vi.fn());
 vi.mock("server-only", () => ({}));
 vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso-bearer.test",
@@ -12,6 +13,9 @@ vi.mock("@/utils/environment", () => ({
 vi.mock("@/services/organization-access", () => ({
   rawGetCommerceRegistration: registry,
   rawUpdateCommerceTeamRole: vi.fn(),
+}));
+vi.mock("@/models/oauth-resource", () => ({
+  rawListEnabledCommerceAudiences: audiences,
 }));
 // Keep service errors real without loading the database in this verifier suite.
 vi.mock("@/models/index", async () => {
@@ -38,8 +42,9 @@ beforeAll(async () => {
   };
 });
 beforeEach(() => {
+  audiences.mockReset().mockResolvedValue([resource]);
   registry.mockReset().mockImplementation(async (_resource, id) => {
-    if (id.endsWith("-attacker"))
+    if (id.endsWith("-attacker") || id === "foreign")
       throw Object.assign(new Error("unregistered"), { status: 403 });
     return "marketplace";
   });
@@ -56,7 +61,7 @@ async function request(
       iss: "https://sso-bearer.test/auth",
       aud: resource,
       sub: subject,
-      client_id: client,
+      azp: client,
       scope: "marketplace:read",
       iat: now,
       exp: now + 120,
@@ -69,8 +74,6 @@ async function request(
     {
       headers: {
         Authorization: "Bearer " + token,
-        "x-oauth-resource": resource,
-        "x-oauth-client-id": client,
         ...Object.fromEntries(
           Object.entries(headers).filter(([, v]) => v !== undefined),
         ),
@@ -89,43 +92,33 @@ it("accepts the exact local Marketplace client without classifying it as Restaur
   const local = client + "-local";
   expect(
     await requireCommerceUser(
-      await request({ client_id: local }, { "x-oauth-client-id": local }),
+      await request({ azp: local }),
     ),
   ).toMatchObject({ subject, resource });
   expect(registry).toHaveBeenCalledWith(resource, local);
   await expect(
     requireCommerceUser(
-      await request(
-        { client_id: local, scope: "restaurant:read" },
-        { "x-oauth-client-id": local },
-      ),
+      await request({ azp: local, scope: "restaurant:read" }),
     ),
   ).rejects.toBeDefined();
   await expect(
-    requireCommerceUser(await request({ client_id: local })),
-  ).rejects.toBeDefined();
-  await expect(
     requireCommerceUser(
-      await request(
-        { client_id: local + "-attacker" },
-        { "x-oauth-client-id": local + "-attacker" },
-      ),
+      await request({ azp: local + "-attacker" }),
     ),
   ).rejects.toMatchObject({ status: 403 });
 });
 it("accepts an exact unified client binding but still rejects machine identity and wrong scopes", async () => {
   const id = "native-unified-marketplace";
-  const headers = { "x-oauth-client-id": id };
   expect(
-    await requireCommerceUser(await request({ client_id: id }, headers)),
+    await requireCommerceUser(await request({ azp: id })),
   ).toMatchObject({ subject, resource });
   for (const claims of [
     { sub: id },
     { scope: "restaurant:read" },
-    { client_id: client },
+    { azp: "foreign", client_id: id },
   ]) {
     await expect(
-      requireCommerceUser(await request({ client_id: id, ...claims }, headers)),
+      requireCommerceUser(await request({ azp: id, ...claims })),
     ).rejects.toBeDefined();
   }
 });
@@ -134,16 +127,13 @@ it("checks the application scope returned by the registry for an arbitrary clien
   const id = "new-generated-restaurant-client";
   expect(
     await requireCommerceUser(
-      await request(
-        { client_id: id, scope: "restaurant:read" },
-        { "x-oauth-client-id": id },
-      ),
+      await request({ azp: id, scope: "restaurant:read" }),
     ),
   ).toMatchObject({ subject, resource });
   registry.mockResolvedValueOnce("restaurant");
   await expect(
     requireCommerceUser(
-      await request({ client_id: id }, { "x-oauth-client-id": id }),
+      await request({ azp: id }),
     ),
   ).rejects.toBeDefined();
 });
@@ -152,7 +142,8 @@ it.each([
   { iss: "https://evil.test/auth" },
   { scope: "restaurant:read" },
   { sub: client },
-  { client_id: "foreign" },
+  { azp: "foreign" },
+  { azp: undefined, client_id: client },
   { iat: 1, exp: 9999999999 },
   { exp: 1 },
 ])("rejects incorrect native claims %j", async (claims) => {
@@ -170,7 +161,20 @@ it.each([
   ).rejects.toMatchObject({ status: 403 });
   expect(registry).not.toHaveBeenCalled();
 });
-it("rejects an unregistered or disabled resource before verification", async () => {
+it("rejects an unregistered or disabled binding after verification", async () => {
   registry.mockRejectedValue(new Error("disabled"));
   await expect(requireCommerceUser(await request())).rejects.toBeDefined();
+});
+
+it("accepts a token with a single registered Commerce audience and rejects ambiguous audiences", async () => {
+  const second = "https://other-commerce.test";
+  audiences.mockResolvedValue([resource, second]);
+  expect(
+    await requireCommerceUser(await request({ aud: [resource, "https://sso-bearer.test/auth/oauth2/userinfo"] })),
+  ).toMatchObject({ resource, subject });
+  registry.mockClear();
+  await expect(
+    requireCommerceUser(await request({ aud: [resource, second] })),
+  ).rejects.toMatchObject({ status: 403 });
+  expect(registry).not.toHaveBeenCalled();
 });

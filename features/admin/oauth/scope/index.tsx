@@ -4,7 +4,6 @@ import { Modal } from "@/components/element/modal";
 import { useState } from "react";
 import { Badge } from "@gorth-com/primitive/custom/badge";
 import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
 import {
   Card,
   CardHeader,
@@ -47,21 +46,13 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 import { Spinner } from "@gorth-com/primitive/default/spinner";
 import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@gorth-com/primitive/default/dialog";
-import { oauthScopeNameSchema } from "@/schemas/oauth-registry";
+import { AddOAuthScopeForm } from "@/components/form/oauth-scope";
 import { oidcScopes, getOAuthScopeGroups } from "@/utils/oauth";
 
 import {
@@ -77,8 +68,6 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
   const [removed, setRemoved] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const [scopeName, setScopeName] = useState("");
-  const [validationError, setValidationError] = useState("");
   const latest = registry.data?.revisions[0];
   const scopes = [...new Set([...(latest?.scopes ?? []), ...draft])]
     .filter((scope) => !removed.includes(scope))
@@ -191,8 +180,6 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
                 <Button
                   disabled={!latest || busy}
                   onClick={() => {
-                    setScopeName("");
-                    setValidationError("");
                     setAdding(true);
                   }}
                 >
@@ -312,69 +299,17 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
               it.
             </DialogDescription>
           </DialogHeader>
-          <form
-            id="add-oauth-scope"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!canPublish || !latest || result.isLoading) return;
-              const parsed = oauthScopeNameSchema.safeParse(scopeName.trim());
-              if (!parsed.success) {
-                setValidationError(
-                  "Use 1–128 characters without spaces, double quotes or backslashes.",
-                );
-                return;
-              }
-              if (scopes.includes(parsed.data)) {
-                setValidationError("This scope already exists.");
-                return;
-              }
-              if (scopes.length >= 512) {
-                setValidationError("The registry supports at most 512 scopes.");
-                return;
-              }
-              setDraft((current) => [...current, parsed.data]);
-              setRemoved((current) =>
-                current.filter((scope) => scope !== parsed.data),
-              );
-              setAdding(false);
-            }}
-          >
-            <FieldGroup>
-              <Field data-invalid={Boolean(validationError)}>
-                <FieldLabel htmlFor="oauth-scope-name">Scope</FieldLabel>
-                <Input
-                  id="oauth-scope-name"
-                  value={scopeName}
-                  onChange={(event) => {
-                    setScopeName(event.target.value);
-                    setValidationError("");
-                  }}
-                  maxLength={128}
-                  placeholder="chat:read"
-                  aria-invalid={Boolean(validationError)}
-                  aria-describedby={
-                    validationError ? "oauth-scope-error" : undefined
-                  }
-                  autoFocus
-                />
-                {validationError && (
-                  <FieldError id="oauth-scope-error">
-                    {validationError}
-                  </FieldError>
-                )}
-              </Field>
-            </FieldGroup>
-          </form>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button
-              type="submit"
-              form="add-oauth-scope"
-              disabled={!scopeName.trim() || !canPublish || result.isLoading}
-            >
-              Add scope
-            </Button>
-          </DialogFooter>
+          {adding && (
+            <AddOAuthScopeForm
+              scopes={scopes}
+              disabled={!canPublish || !latest || result.isLoading}
+              onAdd={(scope) => {
+                setDraft((current) => [...current, scope]);
+                setRemoved((current) => current.filter((removed) => removed !== scope));
+                setAdding(false);
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>
