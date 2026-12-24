@@ -46,12 +46,12 @@ export function AuditDatesForm({
         void form.handleSubmit();
       }}
     >
-      <FieldGroup className="w-max flex-row flex-nowrap items-start gap-2 [container-type:normal]!">
+      <FieldGroup className="grid auto-cols-max grid-flow-col items-start gap-4 w-max [container-type:normal]!">
         <form.Field name="range">
           {(field) => {
             const range = field.state.value;
             const invalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+              (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
             const label = getAuditDateRangeLabel(range);
 
             return (
@@ -59,7 +59,9 @@ export function AuditDatesForm({
                 <FieldLabel htmlFor={id} className="sr-only">
                   Date range
                 </FieldLabel>
-                <Popover>
+                <Popover onOpenChange={(open) => {
+                  if (!open) field.handleBlur();
+                }}>
                   <PopoverTrigger
                     render={
                       <Button
@@ -84,7 +86,6 @@ export function AuditDatesForm({
                         field.handleChange(
                           selected?.from ? selected : undefined,
                         );
-                        field.handleBlur();
                       }}
                       numberOfMonths={2}
                     />

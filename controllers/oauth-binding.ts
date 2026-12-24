@@ -1,3 +1,4 @@
+import { rawSyncChangedBinding } from "@/services/platform-application"
 import type { Context } from "hono"
 import { adminIdParamsSchema } from "@/schemas/admin"
 import { oauthBindingParamsSchema } from "@/schemas/oauth-binding"
@@ -16,11 +17,10 @@ export async function actLinkOAuthBinding(context: Context) {
     context.req.param()
   )
   return context.json({
-    data: await rawLinkOAuthBindingManagement(
-      id,
-      resourceId,
-      context.req.raw.headers
-    ),
+    data: {
+      ...await rawLinkOAuthBindingManagement(id, resourceId, context.req.raw.headers),
+      platformSync: await rawSyncChangedBinding(resourceId, id),
+    },
   })
 }
 export async function actUnlinkOAuthBinding(context: Context) {
@@ -28,10 +28,9 @@ export async function actUnlinkOAuthBinding(context: Context) {
     context.req.param()
   )
   return context.json({
-    data: await rawUnlinkOAuthBindingManagement(
-      id,
-      resourceId,
-      context.req.raw.headers
-    ),
+    data: {
+      ...await rawUnlinkOAuthBindingManagement(id, resourceId, context.req.raw.headers),
+      platformSync: await rawSyncChangedBinding(resourceId, id),
+    },
   })
 }

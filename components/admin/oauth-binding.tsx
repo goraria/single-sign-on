@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@gorth-com/primitive/custom/toast";
 import { Modal } from "@/components/element/modal";
 import { useState } from "react";
 import Link from "next/link";
@@ -43,6 +44,13 @@ export function OAuthBindings({ id }: { id: string }) {
   });
   const links = useOAuthBindingsQuery(id);
   const [change, result] = useChangeOAuthBindingMutation();
+  function reportSync(result: { platformSync?: string }) {
+    if (result?.platformSync === "pending")
+      toast.add({
+        type: "warning",
+        description: "SSO saved the change. Service access may be stale. Retry Sync bindings on the resource.",
+      });
+  }
   const linked = (resource: OAuthResource) =>
     links.data?.some(
       (link) => link.resourceIdentifier === resource.identifier,
@@ -72,7 +80,7 @@ export function OAuthBindings({ id }: { id: string }) {
       header: "Status",
       size: 120,
       cell: ({ row }) => (
-        <Badge variant={linked(row.original) ? "success" : "outline"}>
+        <Badge variant={linked(row.original) ? "label" : "outline"} intent="success">
           {linked(row.original) ? "Linked" : "Not linked"}
         </Badge>
       ),
@@ -127,6 +135,7 @@ export function OAuthBindings({ id }: { id: string }) {
                       linked: true,
                     })
                       .unwrap()
+                      .then(reportSync)
                       .catch(() => undefined);
                   }}
                 >
@@ -140,7 +149,7 @@ export function OAuthBindings({ id }: { id: string }) {
     },
   ];
   return (
-    <div className="space-y-3 [&_tr>th:first-child]:pl-6 [&_tr>td:first-child]:pl-6 [&_tr>th:last-child]:pr-6 [&_tr>td:last-child]:pr-6">
+    <div className="flex flex-col gap-3">
       {pendingUnlink && (
         <Modal
           open
@@ -154,11 +163,13 @@ export function OAuthBindings({ id }: { id: string }) {
           onConfirm={() => {
             void change({ id, resourceId: pendingUnlink.id, linked: false })
               .unwrap()
+              .then(reportSync)
               .catch(() => undefined);
           }}
         />
       )}
       <DataTable
+        inset
         columns={columns}
         fluidColumn="name"
         data={resources.data?.items ?? []}

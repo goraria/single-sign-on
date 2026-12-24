@@ -84,12 +84,13 @@ it.each([
     expect(html).not.toContain(apply);
     const form = state.props?.render;
     expect(isValidElement(form)).toBe(true);
-    if (!isValidElement<{ onSubmit: unknown; onReset: unknown }>(form))
+    if (!isValidElement<{ onApply: unknown; onReset: unknown }>(form))
       throw new Error("Missing filter form");
-    expect(form.type).toBe("form");
-    expect(form.props.onSubmit).toBeTypeOf("function");
+    expect(form.props.onApply).toBeTypeOf("function");
     expect(form.props.onReset).toBeTypeOf("function");
     const toolbar = renderToStaticMarkup(form);
+    expect(toolbar).toContain("<form");
+    expect(toolbar).toContain('type="submit"');
     expect(toolbar).toContain(apply);
     expect(toolbar).toContain(reset);
     expect(state.props?.onReload).toBeTypeOf("function");

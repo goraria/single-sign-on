@@ -50,7 +50,7 @@ export function AppearanceSettings() {
           void form.handleSubmit();
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="grid gap-4">
           <form.Field name="font">
             {(field) => (
               <Field>
@@ -129,7 +129,7 @@ export function NotificationSettings() {
           void form.handleSubmit();
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="grid gap-4">
           <form.Field name="type">
             {(field) => (
               <Field>
@@ -149,7 +149,7 @@ export function NotificationSettings() {
               </Field>
             )}
           </form.Field>
-          <FieldGroup>
+          <FieldGroup className="grid gap-4">
             <FieldTitle>Email notifications</FieldTitle>
             {emailOptions.map(({ name, title, description }) => (
               <form.Field key={name} name={name}>
@@ -232,10 +232,10 @@ export function DisplaySettings() {
           void form.handleSubmit();
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="grid gap-4">
           <form.Field name="selected" mode="array">
             {(field) => (
-              <FieldGroup>
+              <FieldGroup className="grid gap-4">
                 <FieldTitle>Sidebar</FieldTitle>
                 <FieldDescription>
                   Select the items you want to display in the sidebar.

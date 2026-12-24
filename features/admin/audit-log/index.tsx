@@ -2,7 +2,6 @@
 
 import { AuditDatesForm } from "@/components/form/audit-dates";
 
-import { TableLoading } from "@/features/shared/loading";
 
 import { useRef, useState } from "react";
 import { endOfDay, startOfDay } from "date-fns";
@@ -176,10 +175,7 @@ export function AuditLogs() {
       className="flex min-w-0 flex-col gap-4
         [&_[data-slot=card-header]]:flex-wrap
         [&_[data-slot=card-header]>div:last-child]:max-w-full
-        [&_[data-slot=card-header]>div:last-child]:flex-none
-        [&_tr>th:not(:last-child)]:px-6 [&_tr>td:not(:last-child)]:px-6
-        [&_tr>th:last-child]:px-1 [&_tr>td:last-child]:px-1
-        [&_tr>td:last-child]:text-center"
+        [&_[data-slot=card-header]>div:last-child]:flex-none"
     >
       {query.error && (
         <p role="alert" className="text-destructive">
@@ -187,6 +183,8 @@ export function AuditLogs() {
         </p>
       )}
       <DataTable
+        inset
+        rowClassName="[&>td:last-child]:text-center"
         render={dateFilters}
         columns={columns}
         data={query.data?.items ?? []}
@@ -224,8 +222,6 @@ export function AuditLogs() {
         fluidColumn="actorName"
         enableRowSelection={false}
         loading={query.isLoading || query.isFetching}
-        // loading={true}
-        loadingMessage={<TableLoading />}
         emptyMessage="No audit events found."
         onReload={() => void query.refetch()}
       />

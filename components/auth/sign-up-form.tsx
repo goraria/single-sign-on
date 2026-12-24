@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Loader2, UserPlus } from "@gorth-com/primitive/cores/lucide";
+import { Asterisk, Loader2, UserPlus } from "@gorth-com/primitive/cores/lucide";
 
 import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
 import { SocialForm } from "@/components/auth/social-form";
@@ -151,22 +151,27 @@ export function SignUpForm() {
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <div className="grid grid-cols-2 gap-4">
           <form.Field name="firstName">
             {(field) => (
               <Field
                 data-invalid={
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
                 }
               >
-                <FieldLabel htmlFor={field.name}>
-                  First name{" "}
-                  <span aria-hidden="true" className="text-destructive">
-                    *
-                  </span>
+                <FieldLabel
+                  htmlFor={field.name}
+                  className="flex items-start gap-1.5"
+                >
+                  First name
+                  <Asterisk
+                    aria-hidden="true"
+                    className="size-2.5 text-destructive mt-0.5"
+                  />
                 </FieldLabel>
                 <Input
+                  aria-required="true"
                   errors={field.state.meta.errors}
                   checked={
                     field.state.meta.isBlurred && Boolean(field.state.value)
@@ -188,16 +193,18 @@ export function SignUpForm() {
             {(field) => (
               <Field
                 data-invalid={
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
                 }
               >
-                <FieldLabel htmlFor={field.name}>
-                  Last name{" "}
-                  <span aria-hidden="true" className="text-destructive">
-                    *
-                  </span>
+                <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                  Last name
+                  <Asterisk
+                    aria-hidden="true"
+                    className="size-2.5 text-destructive mt-0.5"
+                  />
                 </FieldLabel>
                 <Input
+                  aria-required="true"
                   errors={field.state.meta.errors}
                   checked={
                     field.state.meta.isBlurred && Boolean(field.state.value)
@@ -232,16 +239,18 @@ export function SignUpForm() {
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Username{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Username
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <Input
+                aria-required="true"
                 errors={
                   usernameCheck?.value === field.state.value
                     ? [usernameCheck.error]
@@ -278,16 +287,18 @@ export function SignUpForm() {
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Email{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Email
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <Input
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)
@@ -310,16 +321,18 @@ export function SignUpForm() {
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Password{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Password
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <PasswordInput
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)
@@ -341,16 +354,18 @@ export function SignUpForm() {
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Confirm Password{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Confirm Password
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <PasswordInput
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)

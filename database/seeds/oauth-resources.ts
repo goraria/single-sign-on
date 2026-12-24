@@ -19,6 +19,7 @@ export const billingSubscriptionResourceUrl = "http://localhost:5056"
 export const discoveryEngineResourceUrl = "http://localhost:5054"
 export const insightGovernanceResourceUrl = "http://localhost:5058"
 
+const serviceAdminScopes = ["service:sso:read", "service:sso:write"]
 const accessTokenTtl = 60 * 10
 const oidcScopes = ["openid", "profile", "email", "offline_access"]
 const hospitalityScopes = ["hospitality:read", "hospitality:write"]
@@ -100,6 +101,8 @@ export const oauthResourceSeeds = [
     name: "Gorth Resource Interaction API",
     accessTokenTtl,
     allowedScopes: [
+      ...serviceAdminScopes,
+      "video:resource:read",
       ...oidcScopes,
       "chat:read",
       "chat:write",
@@ -127,6 +130,8 @@ export const oauthResourceSeeds = [
     name: "Gorth Notification Center API",
     accessTokenTtl,
     allowedScopes: [
+      ...serviceAdminScopes,
+      "restaurant:notification:publish",
       ...notificationPublishScopes,
       ...oidcScopes,
       "chat:read",
@@ -155,6 +160,9 @@ export const oauthResourceSeeds = [
     name: "Gorth Media Storage API",
     accessTokenTtl,
     allowedScopes: [
+      ...serviceAdminScopes,
+      "sso:read",
+      "sso:write",
       ...oidcScopes,
       "video:read",
       "video:write",
@@ -177,7 +185,7 @@ export const oauthResourceSeeds = [
     identifier: paymentGatewayResourceUrl,
     name: "Gorth Payment Gateway API",
     accessTokenTtl,
-    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
+    allowedScopes: [...serviceAdminScopes, ...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
     metadata: {
       application: "shared-payment-gateway",
       serviceKey: "payment",
@@ -189,7 +197,7 @@ export const oauthResourceSeeds = [
     identifier: billingSubscriptionResourceUrl,
     name: "Gorth Billing Subscription API",
     accessTokenTtl,
-    allowedScopes: [...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
+    allowedScopes: [...serviceAdminScopes, ...oidcScopes, "marketplace:read", "marketplace:write", ...hospitalityScopes],
     metadata: {
       application: "shared-billing-subscription",
       serviceKey: "billing",
@@ -202,6 +210,8 @@ export const oauthResourceSeeds = [
     name: "Gorth Discovery API",
     accessTokenTtl,
     allowedScopes: [
+      ...serviceAdminScopes,
+      "restaurant:discovery:write",
       ...discoveryIndexScopes,
       ...oidcScopes,
       "chat:read",
@@ -230,6 +240,9 @@ export const oauthResourceSeeds = [
     name: "Gorth Insight Governance API",
     accessTokenTtl,
     allowedScopes: [
+      ...serviceAdminScopes,
+      "video:insight:policy",
+      "video:insight:publish",
       ...oidcScopes,
       "chat:read",
       "chat:write",
@@ -248,6 +261,25 @@ export const oauthResourceSeeds = [
     metadata: {
       application: "shared-insight-governance",
       serviceKey: "insight",
+      environment: "local",
+      managedBy: "database-seed",
+    },
+  },
+  {
+    identifier: "http://localhost:5059",
+    name: "Gorth Commerce API",
+    accessTokenTtl,
+    allowedScopes: [
+      ...serviceAdminScopes,
+      ...oidcScopes,
+      "marketplace:read", "marketplace:write",
+      "restaurant:read", "restaurant:write",
+      ...hospitalityScopes,
+      "commerce:payment:sync",
+    ],
+    metadata: {
+      application: "shared-commerce-business",
+      serviceKey: "commerce",
       environment: "local",
       managedBy: "database-seed",
     },

@@ -5,6 +5,9 @@ import { organization } from "better-auth/plugins"
 import { HTTPException } from "hono/http-exception"
 const update = vi.hoisted(() => vi.fn())
 vi.mock("server-only", () => ({}))
+vi.mock("@/models/oauth-resource", () => ({
+  rawListEnabledCommerceAudiences: vi.fn(),
+}))
 vi.mock("@/utils/environment", () => ({
   betterAuthUrl: "https://sso-plugin.test",
 }))

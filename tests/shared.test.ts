@@ -14,7 +14,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/services/application-directory", () => ({
   rawGetApplicationDirectory: state.directory,
 }));
-vi.mock("@gorth-com/structure/modules/http", () => ({
+vi.mock("@gorth-com/structure/utils/requester", () => ({
   createFetcher: () => state.fetcher,
 }));
 vi.mock("node:dns/promises", () => ({ lookup: state.dns }));

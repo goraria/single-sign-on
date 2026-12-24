@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { KeyRound } from "@gorth-com/primitive/cores/lucide";
+import { Asterisk, KeyRound } from "@gorth-com/primitive/cores/lucide";
 import { Button } from "@gorth-com/primitive/custom/button";
 import {
   Card,
@@ -85,21 +85,23 @@ export function ChangePasswordForm() {
             void form.handleSubmit();
           }}
         >
-          <FieldGroup>
+          <FieldGroup className="grid gap-4">
             <form.Field name="currentPassword">
               {(field) => (
                 <Field
                   data-invalid={
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
                   }
                 >
-                  <FieldLabel htmlFor={field.name}>
-                    Current password{" "}
-                    <span aria-hidden="true" className="text-destructive">
-                      *
-                    </span>
+                  <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                    Current password
+                    <Asterisk
+                      aria-hidden="true"
+                      className="size-2.5 text-destructive mt-0.5"
+                    />
                   </FieldLabel>
                   <PasswordInput
+                    aria-required="true"
                     errors={field.state.meta.errors}
                     checked={
                       field.state.meta.isBlurred && Boolean(field.state.value)
@@ -122,16 +124,18 @@ export function ChangePasswordForm() {
               {(field) => (
                 <Field
                   data-invalid={
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
                   }
                 >
-                  <FieldLabel htmlFor={field.name}>
-                    New password{" "}
-                    <span aria-hidden="true" className="text-destructive">
-                      *
-                    </span>
+                  <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                    New password
+                    <Asterisk
+                      aria-hidden="true"
+                      className="size-2.5 text-destructive mt-0.5"
+                    />
                   </FieldLabel>
                   <PasswordInput
+                    aria-required="true"
                     errors={field.state.meta.errors}
                     checked={
                       field.state.meta.isBlurred && Boolean(field.state.value)
@@ -154,16 +158,18 @@ export function ChangePasswordForm() {
               {(field) => (
                 <Field
                   data-invalid={
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
                   }
                 >
-                  <FieldLabel htmlFor={field.name}>
-                    Confirm new password{" "}
-                    <span aria-hidden="true" className="text-destructive">
-                      *
-                    </span>
+                  <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                    Confirm new password
+                    <Asterisk
+                      aria-hidden="true"
+                      className="size-2.5 text-destructive mt-0.5"
+                    />
                   </FieldLabel>
                   <PasswordInput
+                    aria-required="true"
                     errors={field.state.meta.errors}
                     checked={
                       field.state.meta.isBlurred && Boolean(field.state.value)

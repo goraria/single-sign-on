@@ -1,7 +1,8 @@
 import "server-only"
-import { parseDirectoryOrigin } from "@gorth-com/principle/modules/http/directory-origin"
+import { parseDirectoryOrigin } from "@gorth-com/principle/utils/formatter"
 import { rawListMediaOAuthBindings } from "@/models/oauth-binding"
 import { isProduction, oauthClientId } from "@/utils/environment"
+import { mediaDelegationScopes } from "@/utils/oauth"
 import { isLoopbackUrl } from "@/utils/formatter"
 
 // Registry decisions are persisted. Never silently create clients/resources
@@ -20,10 +21,11 @@ export async function rawGetSsoMediaRegistration() {
     registrations.length !== 1 ||
     !registration ||
     registration.dpopRequired ||
-    !["openid", "profile", "email", "sso:read", "sso:write"].every((scope) =>
+    registration.clientId !== oauthClientId ||
+    !mediaDelegationScopes.every((scope) =>
       registration.scopes?.includes(scope)
     ) ||
-    !["sso:read", "sso:write"].every((scope) =>
+    !mediaDelegationScopes.every((scope) =>
       registration.allowedScopes?.includes(scope)
     )
   ) {

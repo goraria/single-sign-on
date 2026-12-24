@@ -31,7 +31,6 @@ import { formatDate } from "@/utils/formatter";
 import { applicationStates, renderApplicationStatus } from "@/utils/renderer";
 import { oauthAdminPaths } from "@/utils/constant";
 import { OAuthClientDetails } from "@/components/admin/oauth-details";
-import { TableLoading } from "@/features/shared/loading";
 
 export function Applications() {
   const router = useRouter();
@@ -265,7 +264,6 @@ export function Applications() {
         fluidColumn="name"
         getRowId={(application) => application.id}
         loading={applicationsQuery.isLoading || applicationsQuery.isFetching}
-        loadingMessage={<TableLoading />}
         emptyMessage="No results."
         onReload={() => void applicationsQuery.refetch()}
         onDownload={downloadApplications}

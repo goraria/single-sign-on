@@ -26,7 +26,6 @@ import {
 import { Switch } from "@gorth-com/primitive/default/switch";
 import { normalizeFetcherError } from "@gorth-com/primitive/utils/fetcher";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
-import { TableLoading } from "@/features/shared/loading";
 import {
   platformApplicationsQueryKey,
   usePlatformApplications,
@@ -62,7 +61,7 @@ function ApplicationDragHandle({
     <Button
       ref={connectHandle}
       type="button"
-      size="icon-sm"
+      size="icon"
       variant={isDropTarget ? "secondary" : "ghost"}
       className="touch-none cursor-grab active:cursor-grabbing"
       disabled={disabled}
@@ -95,6 +94,8 @@ export function PlatformApplicationsTable({ resourceId }: { resourceId: string }
       await cache.cancelQueries({ queryKey, exact: true });
       const result = await update({ resourceId, change }).unwrap();
       cache.setQueryData(queryKey, result);
+      if ("sync" in change)
+        toast.add({ type: "success", description: "Bindings synced. Review new applications before enabling access." });
     } catch (error) {
       const failure = normalizeFetcherError(error);
       toast.add({
@@ -238,6 +239,15 @@ export function PlatformApplicationsTable({ resourceId }: { resourceId: string }
         }
       }}
     >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          Sync adds new applications disabled and removes access for revoked bindings.
+        </p>
+        <Button type="button" variant="outline" disabled={disabled || applications.isPending}
+          onClick={() => void save({ sync: true }, rows)}>
+          Sync bindings
+        </Button>
+      </div>
       <DataTable
         nav={{ name: "Platform applications" }}
         feat="icon"
@@ -252,7 +262,6 @@ export function PlatformApplicationsTable({ resourceId }: { resourceId: string }
         enableRowSelection={false}
         emptyMessage="No applications configured"
         loading={applications.isPending}
-        loadingMessage={<TableLoading />}
         onReload={changing ? undefined : () => void applications.refetch()}
       />
     </DragDropProvider>

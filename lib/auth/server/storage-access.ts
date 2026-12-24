@@ -42,21 +42,22 @@ export function requireMediaStorageClient() {
         new URL("/auth", audience).href,
         audience,
         {
-          requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp"],
+          requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp", "azp"],
           maxTokenAge: 120,
           clockTolerance: 0,
         }
       ),
     })
     if (
-      typeof claims.client_id !== "string" ||
-      claims.sub !== claims.client_id ||
+      typeof claims.azp !== "string" ||
+      !claims.azp.trim() ||
+      claims.sub !== claims.azp ||
       claims.sid !== undefined ||
       typeof claims.exp !== "number" ||
       typeof claims.iat !== "number" ||
       claims.exp - claims.iat > 120
     )
       throw rawCreateServiceError("forbidden_storage_client", 403)
-    await rawAuthorizeStorageClient(claims.client_id, audience)
+    await rawAuthorizeStorageClient(claims.azp, audience)
   }
 }

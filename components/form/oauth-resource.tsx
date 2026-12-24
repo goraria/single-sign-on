@@ -153,7 +153,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
         void formApi.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             type="button"
@@ -200,7 +200,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   {(field) => (
                     <TextField
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -211,7 +211,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                         id="resource-name"
                         name={field.name}
                         onBlur={field.handleBlur}
-                        aria-invalid={!field.state.meta.isValid}
+                        aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                         value={field.state.value}
                         required
                         maxLength={255}
@@ -226,7 +226,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   {(field) => (
                     <TextField
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -244,7 +244,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                         id="resource-application"
                         name={field.name}
                         onBlur={field.handleBlur}
-                        aria-invalid={!field.state.meta.isValid}
+                        aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                         value={field.state.value}
                         maxLength={64}
                         placeholder="shared-payment-gateway"
@@ -261,7 +261,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                       {(field) => (
                         <TextField
                           fieldErrors={
-                            field.state.meta.isTouched
+                            (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                               ? field.state.meta.errors
                               : undefined
                           }
@@ -278,7 +278,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                             id="resource-identifier"
                             name={field.name}
                             onBlur={field.handleBlur}
-                            aria-invalid={!field.state.meta.isValid}
+                            aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                             type="url"
                             value={field.state.value}
                             required
@@ -296,7 +296,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                     {(field) => (
                       <TextField
                         fieldErrors={
-                          field.state.meta.isTouched
+                          (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                             ? field.state.meta.errors
                             : undefined
                         }
@@ -337,7 +337,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   {(field) => (
                     <TextField
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -348,7 +348,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                         id="resource-access-ttl"
                         name={field.name}
                         onBlur={field.handleBlur}
-                        aria-invalid={!field.state.meta.isValid}
+                        aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                         type="number"
                         min={1}
                         max={2147483647}
@@ -366,7 +366,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   {(field) => (
                     <TextField
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -377,7 +377,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                         id="resource-refresh-ttl"
                         name={field.name}
                         onBlur={field.handleBlur}
-                        aria-invalid={!field.state.meta.isValid}
+                        aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                         type="number"
                         min={1}
                         max={2147483647}
@@ -433,7 +433,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   {(field) => (
                     <TextField
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -444,7 +444,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                         id="resource-key-id"
                         name={field.name}
                         onBlur={field.handleBlur}
-                        aria-invalid={!field.state.meta.isValid}
+                        aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                         value={field.state.value}
                         placeholder="Provider default"
                         onChange={(event) =>
@@ -458,7 +458,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   <formApi.Field name="serviceKey">
                     {(field) => (
                       <TextField
-                        fieldErrors={field.state.meta.isTouched ? field.state.meta.errors : undefined}
+                        fieldErrors={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) ? field.state.meta.errors : undefined}
                         label="Service key"
                         id="resource-service-key"
                         help={
@@ -471,7 +471,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                           id="resource-service-key"
                           name={field.name}
                           onBlur={field.handleBlur}
-                          aria-invalid={!field.state.meta.isValid}
+                          aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                           value={field.state.value}
                           maxLength={64}
                           placeholder="payment"
@@ -483,8 +483,9 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   <formApi.Field name="description">
                     {(field) => (
                       <TextAreaField
+                        onBlur={field.handleBlur}
                         fieldErrors={
-                          field.state.meta.isTouched
+                          (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                             ? field.state.meta.errors
                             : undefined
                         }
@@ -535,8 +536,9 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                   <formApi.Field name="allowedScopes">
                     {(field) => (
                       <MultiSelectField
+                        onBlur={field.handleBlur}
                         fieldErrors={
-                          field.state.meta.isTouched
+                          (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                             ? field.state.meta.errors
                             : undefined
                         }

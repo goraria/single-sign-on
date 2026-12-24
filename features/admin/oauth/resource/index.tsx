@@ -30,7 +30,6 @@ import type { OAuthResource } from "@/utils/interface";
 import { OAuthResourceDetails } from "@/components/admin/oauth-details";
 import { OAuthScopeBadges } from "@/components/admin/oauth-scope-badges";
 import { oauthAdminPaths } from "@/utils/constant";
-import { TableLoading } from "@/features/shared/loading";
 import { resourceStates } from "@/utils/renderer";
 
 
@@ -173,7 +172,7 @@ export function OAuthResources() {
           <DataTableColumnHeader column={column} title="Status" />
         ),
         cell: ({ row }) => (
-          <Badge variant={row.original.disabled ? "danger" : "success"}>
+          <Badge variant="label" intent={row.original.disabled ? "danger" : "success"}>
             {row.original.disabled ? "Disabled" : "Enabled"}
           </Badge>
         ),
@@ -275,7 +274,6 @@ export function OAuthResources() {
         fluidColumn="name"
         getRowId={(resource) => resource.id}
         loading={resourcesQuery.isLoading || resourcesQuery.isFetching}
-        loadingMessage={<TableLoading />}
         emptyMessage="No OAuth resources."
         onReload={() => void resourcesQuery.refetch()}
         onCreate={() => router.push(`${oauthAdminPaths.resource}/create`)}

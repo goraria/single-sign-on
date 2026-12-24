@@ -12,16 +12,17 @@ const mock = vi.hoisted(() => ({
   fetch: vi.fn(),
   token: vi.fn(),
   resource: vi.fn(),
-  binding: vi.fn(),
+  directory: vi.fn(),
   session: vi.fn(),
   lookup: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@gorth-com/structure/modules/http", () => ({ createFetcher: () => mock.fetch }));
+vi.mock("@gorth-com/structure/utils/requester", () => ({ createFetcher: () => mock.fetch }));
 vi.mock("@/lib/auth/server", () => ({ authServer: { api: { oauth2Token: mock.token } } }));
 vi.mock("@/models/oauth-resource", () => ({ rawRequireOAuthResourceById: mock.resource }));
-vi.mock("@/models/oauth-binding", () => ({ rawGetOAuthBindingClientManagement: mock.binding }));
+vi.mock("@/services/application-directory", () => ({ rawGetApplicationDirectory: mock.directory }));
+vi.mock("@/models/oauth-client", () => ({ rawRequireOAuthClientById: async () => ({ clientId: "chat" }) }));
 vi.mock("@/services/session-management", () => ({ rawRequireAdminSession: mock.session }));
 vi.mock("node:dns/promises", () => ({ lookup: mock.lookup }));
 vi.mock("@/utils/environment", () => ({
@@ -32,7 +33,7 @@ vi.mock("@/utils/environment", () => ({
   oauthClientSecret: "fixture-only",
 }));
 
-import { rawManagePlatformApplications } from "@/services/platform-application";
+import { rawManagePlatformApplications, rawSyncChangedBinding } from "@/services/platform-application";
 import { fetchPlatformService } from "@/modules/principle/platform-service-transport";
 import { actListPlatformApplications, actUpdatePlatformApplications } from "@/controllers/platform-application";
 import { requireAdmin } from "@/middlewares/admin";
@@ -50,11 +51,15 @@ const row = {
 };
 const app = new Hono();
 app.get("/:id", requireAdmin(), actListPlatformApplications);
+app.post("/:id", requireAdmin(), actUpdatePlatformApplications);
 app.patch("/:id", requireAdmin(), actUpdatePlatformApplications);
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mock.resource.mockResolvedValue({ identifier, disabled: false });
+  mock.resource.mockResolvedValue({ identifier, disabled: false, serviceKey: "notify", environment: "production" });
+  mock.directory.mockResolvedValue({ services: { notify: {
+    audience: identifier, clientBindings: { chat: "chat" }, machineClientIds: [],
+  } } });
   mock.token.mockResolvedValue({ access_token: "test-token", token_type: "Bearer" });
   mock.fetch.mockImplementation(async () => Response.json({ items: [row] }));
   mock.session.mockResolvedValue({ id: "admin", role: "admin" });
@@ -78,13 +83,59 @@ describe("platform application management", () => {
     await expect(rawManagePlatformApplications(resourceId, { id: row.id, machineEnabled: true }))
       .rejects.toMatchObject({ status: 422 });
     expect(mock.fetch).toHaveBeenCalledTimes(1);
-    expect(mock.binding).toHaveBeenCalledWith("chat", identifier);
-    mock.binding.mockResolvedValue({ grantTypes: ["client_credentials"], machineScopes: ["chat:insight:publish"] });
+    expect(mock.directory).toHaveBeenCalledWith("production");
+    mock.directory.mockResolvedValue({ services: { notify: { audience: identifier, clientBindings: { chat: "chat" }, machineClientIds: ["chat"] } } });
     await rawManagePlatformApplications(resourceId, { id: row.id, machineEnabled: true });
     expect(mock.token).toHaveBeenLastCalledWith(expect.objectContaining({
       body: { grant_type: "client_credentials", resource: identifier, scope: "service:sso:write" },
     }));
     expect(mock.fetch).toHaveBeenLastCalledWith(expect.objectContaining({ method: "PATCH" }));
+  });
+
+  it("uses only the trusted directory for additions and revocations", async () => {
+    mock.directory.mockResolvedValue({ services: { notify: {
+      audience: identifier, clientBindings: { video: "video" }, machineClientIds: ["commerce"],
+    } } });
+    const post = (origin: string) => app.request("/" + resourceId, {
+      method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ sync: true }),
+    });
+    expect((await post("https://other.example.com")).status).toBe(403);
+    expect(mock.token).not.toHaveBeenCalled();
+    expect((await post("https://sso.example.com")).status).toBe(200);
+    expect(mock.fetch).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: "POST", body: JSON.stringify({ bindings: [
+        { clientId: "chat", application: null, machineEnabled: false },
+        { clientId: "commerce", application: null, machineEnabled: true },
+        { clientId: "video", application: "video", machineEnabled: false },
+      ] }),
+    }));
+  });
+
+  it("syncs only the changed binding and reports an unavailable service for retry", async () => {
+    expect(await rawSyncChangedBinding(resourceId, "record-id")).toBe("synced");
+    expect(mock.fetch).toHaveBeenCalledTimes(1);
+    expect(mock.fetch).toHaveBeenCalledWith(expect.objectContaining({
+      method: "POST", body: JSON.stringify({
+        bindings: [{ clientId: "chat", application: "chat", machineEnabled: false }],
+      }),
+    }));
+    mock.directory.mockResolvedValue({ services: { notify: {
+      audience: identifier, clientBindings: {}, machineClientIds: [],
+    } } });
+    mock.fetch.mockRejectedValueOnce(new Error("service unavailable"));
+    expect(await rawSyncChangedBinding(resourceId, "record-id")).toBe("pending");
+    expect(mock.fetch).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: "POST", body: JSON.stringify({
+        bindings: [{ clientId: "chat", application: null, machineEnabled: false }],
+      }),
+    }));
+  });
+
+  it("refuses to restore stale machine access when enabling an existing row", async () => {
+    mock.fetch.mockResolvedValueOnce(Response.json({ items: [{ ...row, enabled: false, machineEnabled: true }] }));
+    await expect(rawManagePlatformApplications(resourceId, { id: row.id, enabled: true }))
+      .rejects.toMatchObject({ status: 422 });
+    expect(mock.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("preserves conflicts from the service", async () => {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Loader2, Send } from "@gorth-com/primitive/cores/lucide";
+import { Asterisk, Loader2, Send } from "@gorth-com/primitive/cores/lucide";
 
 import { authClient } from "@/lib/auth/client";
 import { setPendingVerification } from "@/lib/auth/client/flow";
@@ -67,21 +67,23 @@ export function ForgotPasswordForm() {
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <form.Field name="email">
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Email{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Email
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <Input
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)

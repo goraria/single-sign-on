@@ -110,7 +110,7 @@ export function BrowserAccounts() {
               />
               <div className="flex shrink-0 items-center gap-2">
                 {/* {account.active ? (
-                  <Badge variant="success">
+                  <Badge variant="label" intent="success">
                     Active
                   </Badge>
                 ) : null} */}

@@ -12,5 +12,4 @@
 @source "../layouts";
 @source "../lib";
 @source "../providers";
-@source "../utils/client";
-@source "../utils/renderer.tsx";
+@source "../utils";

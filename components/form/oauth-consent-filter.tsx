@@ -7,7 +7,6 @@ import {
   Field,
   FieldError,
   FieldGroup,
-  FieldLabel,
 } from "@gorth-com/primitive/default/field";
 import { Input } from "@gorth-com/primitive/default/input";
 import { oauthConsentFilterFormSchema } from "@/schemas/oauth-consent-filter-form";
@@ -34,7 +33,7 @@ export function OAuthConsentFilterForm({
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <div className="flex flex-wrap items-end gap-2">
           {(
             [
@@ -45,10 +44,9 @@ export function OAuthConsentFilterForm({
             <form.Field key={name} name={name}>
               {(field) => {
                 const invalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                  (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
                 return (
                   <Field className="flex-1 shrink-0" data-invalid={invalid}>
-                    {/* <FieldLabel htmlFor={id + name}>{label}</FieldLabel> */}
                     <Input
                       id={id + name}
                       name={field.name}

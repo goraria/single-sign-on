@@ -108,6 +108,12 @@ route.get(
   requireAdmin(),
   actListPlatformApplications,
 );
+route.post(
+  "/oauth/resource/:id/platform-application",
+  requireAdmin(),
+  auditAdminMutation("oauth-resource", "platform-application.sync"),
+  actUpdatePlatformApplications,
+);
 route.patch(
   "/oauth/resource/:id/platform-application",
   requireAdmin(),

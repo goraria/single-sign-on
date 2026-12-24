@@ -21,8 +21,9 @@ for (const [repo, domain] of apps) {
         new URL("../../" + repo + "/.env.example", import.meta.url),
         "utf8"
       ).split("\n")
+      expect(lines.some((line) => /^NEXT_OAUTH_(?:[A-Z]+_)?AUDIENCE=/.test(line))).toBe(false)
       const resources = lines
-        .filter((line) => /^NEXT_OAUTH_(?:[A-Z]+_)?AUDIENCE=/.test(line))
+        .filter((line) => line.startsWith("NEXT_PUBLIC_APP_URL="))
         .map((line) => line.slice(line.indexOf("=") + 1))
         .filter(Boolean)
       expect(resources.length).toBeGreaterThan(0)

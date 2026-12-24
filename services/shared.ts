@@ -1,5 +1,5 @@
 import "server-only";
-import { createFetcher } from "@gorth-com/structure/modules/http";
+import { createFetcher as createTransport } from "@gorth-com/structure/utils/requester";
 import { HTTPException } from "hono/http-exception";
 import {
   fetchPlatformServiceHealth,
@@ -7,7 +7,7 @@ import {
 } from "@/modules/principle/platform-service-transport";
 import { rawGetApplicationDirectory } from "@/services/application-directory";
 
-const fetcher = createFetcher({ credentials: "omit", redirect: "manual" });
+const serviceTransport = createTransport({ credentials: "omit", redirect: "manual" });
 
 export async function rawListHealthServices() {
   const { services } = await rawGetApplicationDirectory("production");
@@ -21,7 +21,7 @@ export async function rawCheckHealth(service: string) {
   const registration = services[service];
 
   try {
-    const response = await fetcher({
+    const response = await serviceTransport({
       url: new URL("/health", registration.origin),
       method: "GET",
       timeout: 5_000,

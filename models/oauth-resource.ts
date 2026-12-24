@@ -8,7 +8,7 @@ import { getOAuthMetadata } from "@/utils/oauth"
 import { authServer } from "@/lib/auth/server/index"
 import { APIError } from "better-auth/api"
 import { rawCreateServiceError, rawIsServiceError } from "@/models/index"
-import { parseDirectoryOrigin } from "@gorth-com/principle/modules/http/directory-origin"
+import { parseDirectoryOrigin } from "@gorth-com/principle/utils/formatter"
 import { getOAuthResourceEnvironment, isLoopbackUrl } from "@/utils/formatter"
 
 export const commerceOAuthResourcePredicate = or(
@@ -60,6 +60,8 @@ export function rawListEnabledOAuthDirectoryResources() {
   return database
     .select({
       identifier: oauthResource.identifier,
+      allowedScopes: oauthResource.allowedScopes,
+      dpopBoundAccessTokensRequired: oauthResource.dpopBoundAccessTokensRequired,
       disabled: oauthResource.disabled,
       metadata: oauthResource.metadata,
     })

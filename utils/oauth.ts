@@ -9,6 +9,7 @@ export const oauthManagementReference = "sso-administration";
 export const redirectPolicyScope = "sso:redirect-policy:read";
 export const commerceApplications = ["marketplace", "restaurant", "hospitality"] as const;
 export const oauthDirectoryKeyPattern = /^[a-z][a-z0-9-]{0,63}$/;
+export const mediaDelegationScopes = ["openid", "profile", "email", "sso:read", "sso:write"] as const;
 export const oidcScopes = [
   "openid",
   "profile",

@@ -23,7 +23,6 @@ import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useUsersQuery } from "@/queries/admin";
 import type { AdminUser } from "@/utils/interface";
 import { formatDate } from "@/utils/formatter";
-import { TableLoading } from "@/features/shared/loading";
 import {
   renderUserRole,
   renderUserStatus,
@@ -226,7 +225,6 @@ export function Users() {
         fluidColumn="name"
         getRowId={(user) => user.id}
         loading={usersQuery.isLoading || usersQuery.isFetching}
-        loadingMessage={<TableLoading />}
         emptyMessage="No results."
         onReload={() => void usersQuery.refetch()}
         onDownload={downloadUsers}

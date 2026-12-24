@@ -2,18 +2,19 @@ import "server-only";
 
 import { encodeBasicCredentials } from "better-auth/oauth2";
 import { isAPIError } from "better-auth/api";
-import { createFetcher } from "@gorth-com/structure/modules/http";
-import { isResourceServerOrigin } from "@gorth-com/principle/modules/http/resource-origin";
+import { createFetcher as createTransport } from "@gorth-com/structure/utils/requester";
+import { isResourceServerOrigin } from "@gorth-com/principle/utils/formatter";
 import type z from "@gorth-com/structure/cores/zod";
 import { authServer } from "@/lib/auth/server";
 import { rawRequireOAuthResourceById } from "@/models/oauth-resource";
-import { rawGetOAuthBindingClientManagement } from "@/models/oauth-binding";
+import { rawGetApplicationDirectory } from "@/services/application-directory";
+import { rawRequireOAuthClientById } from "@/models/oauth-client";
 import { rawCreateServiceError } from "@/models";
-import { platformApplicationListSchema, type platformApplicationChangeSchema } from "@/schemas/platform-application";
+import { platformApplicationListSchema, platformBindingsSchema, type platformApplicationChangeSchema } from "@/schemas/platform-application";
 import { fetchPlatformService, platformServiceResponseLimit } from "@/modules/principle/platform-service-transport";
 import { betterAuthUrl, isDevelopment, oauthClientId, oauthClientSecret } from "@/utils/environment";
 
-const fetcher = createFetcher({
+const serviceTransport = createTransport({
   cache: "no-store",
   credentials: "omit",
   redirect: "error",
@@ -25,7 +26,7 @@ type Change = z.infer<typeof platformApplicationChangeSchema>;
 
 async function requestPlatformApplications(
   target: URL,
-  change?: Change,
+  change?: Change | z.infer<typeof platformBindingsSchema>,
 ) {
   const scope = change ? "service:sso:write" : "service:sso:read";
   if (!betterAuthUrl || !oauthClientId || !oauthClientSecret)
@@ -50,9 +51,9 @@ async function requestPlatformApplications(
   if (!token.access_token || token.token_type?.toLowerCase() !== "bearer")
     throw rawCreateServiceError("platform_application_token_rejected", 403);
 
-  const response = await fetcher({
+  const response = await serviceTransport({
     url: new URL("/internal/platform-application", target),
-    method: change ? "PATCH" : "GET",
+    method: !change ? "GET" : "bindings" in change ? "POST" : "PATCH",
     ...(target.protocol === "https:" ? { customFetchImpl: fetchPlatformService } : {}),
     headers: {
       authorization: `Bearer ${token.access_token}`,
@@ -81,7 +82,7 @@ async function requestPlatformApplications(
   return result.data;
 }
 
-export async function rawManagePlatformApplications(id: string, change?: Change) {
+async function platformTarget(id: string) {
   const resource = await rawRequireOAuthResourceById(id);
   const target = URL.parse(resource.identifier);
   if (!target || !isResourceServerOrigin(target, isDevelopment) ||
@@ -90,14 +91,62 @@ export async function rawManagePlatformApplications(id: string, change?: Change)
   if (resource.disabled)
     throw rawCreateServiceError("platform_application_resource_disabled", 422);
 
+  return { target, resource };
+}
+
+async function registeredApplications(resource: Awaited<ReturnType<typeof rawRequireOAuthResourceById>>) {
+  if (!resource.serviceKey || !resource.environment)
+    throw rawCreateServiceError("platform_application_not_supported", 404);
+  const directory = await rawGetApplicationDirectory(resource.environment);
+  const service = directory.services[resource.serviceKey];
+  if (!service || service.audience !== resource.identifier)
+    throw rawCreateServiceError("platform_application_resource_mismatch", 409);
+  return service;
+}
+
+export async function rawManagePlatformApplications(id: string, change?: Change) {
+  const { target, resource } = await platformTarget(id);
   if (change && "id" in change && (change.enabled || change.machineEnabled)) {
     const { items } = await requestPlatformApplications(target);
     const row = items.find(({ id }) => id === change.id);
     if (!row) throw rawCreateServiceError("platform_application_conflict", 409);
-    const client = await rawGetOAuthBindingClientManagement(row.clientId, resource.identifier);
-    if (!client || (change.machineEnabled &&
-      (!client.grantTypes?.includes("client_credentials") || !client.machineScopes?.length)))
+    const { clientBindings, machineClientIds } = await registeredApplications(resource);
+    const namespace = Object.hasOwn(clientBindings, row.clientId) ? clientBindings[row.clientId] : null;
+    const machine = change.machineEnabled ?? row.machineEnabled;
+    if (row.application !== namespace || (!namespace && !machine) ||
+        (machine && !machineClientIds.includes(row.clientId)))
       throw rawCreateServiceError("platform_application_oauth_binding_required", 422);
   }
   return requestPlatformApplications(target, change);
+}
+
+export async function rawSyncPlatformApplications(id: string, clientId?: string) {
+  const { target, resource } = await platformTarget(id);
+  const { clientBindings, machineClientIds } = await registeredApplications(resource);
+  const machines = new Set(machineClientIds);
+  const clients = clientId ? [clientId] : [...new Set([
+    ...Object.keys(clientBindings), ...machines,
+    ...(await requestPlatformApplications(target)).items.map((row) => row.clientId),
+  ])].sort();
+  const input = platformBindingsSchema.parse({
+    bindings: clients.map((clientId) => ({
+      clientId,
+      application: Object.hasOwn(clientBindings, clientId) ? clientBindings[clientId] : null,
+      machineEnabled: machines.has(clientId),
+    })),
+  });
+  return requestPlatformApplications(target, input);
+}
+
+// A remote outage must never undo an OAuth revocation. The admin can retry from the resource.
+export async function rawSyncChangedBinding(resourceId: string, id: string) {
+  try {
+    const resource = await rawRequireOAuthResourceById(resourceId);
+    if (!resource.serviceKey) return "skipped";
+    const client = await rawRequireOAuthClientById(id);
+    await rawSyncPlatformApplications(resourceId, client.clientId);
+    return "synced";
+  } catch {
+    return "pending";
+  }
 }

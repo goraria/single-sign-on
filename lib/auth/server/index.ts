@@ -100,7 +100,7 @@ export function createAuth(scopes: string[]) {
 
       // Reuse the same JWKS/signing configuration for OAuth and Media delegation.
       jwt(jwtOptions),
-      mediaAccess(jwtOptions),
+      mediaAccess(),
       adminAudit(),
       oauthProvider({
         extensions: [createPlatformApplicationClaimExtension(oauthClientId)],

@@ -6,7 +6,8 @@ import {
   mediaAvatarBucketId,
   awsEndpointUrlS3,
 } from "@/utils/environment";
-import { CallerError, createCaller } from "@gorth-com/structure/modules/http";
+import { CallerError } from "@gorth-com/structure/utils/error";
+import { requester } from "@gorth-com/structure/utils/requester";
 
 import {
   mediaReadyAssetSchema,
@@ -16,9 +17,7 @@ import {
 import { rawCreateServiceError } from "@/models/index"
 import { HTTPException } from "hono/http-exception";
 
-const { caller } = createCaller({
-  defaults: { credentials: "omit", redirect: "error" },
-});
+const mediaTransport = { credentials: "omit", redirect: "error" } as const;
 
 function configuration() {
   if (!mediaAvatarBucketId || !awsEndpointUrlS3 || !appUrl)
@@ -62,12 +61,12 @@ export async function rawUploadAvatar(
   };
   let uploadId: string | undefined;
   try {
-    const created = await caller({
+    const { data: created } = await requester({
+      ...mediaTransport,
       url: new URL("/media/upload", server).href,
       method: "POST",
       headers: authorization,
       timeout: 15_000,
-      unwrapData: false,
       body: {
         bucket: config.bucket,
         filename: `avatar-${randomUUID()}.${extensions[file.type]}`,
@@ -107,12 +106,12 @@ export async function rawUploadAvatar(
     });
     if (uploadId) {
       try {
-        await caller({
+        await requester({
+          ...mediaTransport,
           url: new URL(`/media/upload/${uploadId}`, server).href,
           method: "DELETE",
           headers: authorization,
           timeout: 10_000,
-          unwrapData: false,
         });
       } catch {
         console.error("[avatar-upload-cleanup]", { code: "cleanup_failed" });
@@ -138,33 +137,33 @@ export async function rawFinishAvatarUpload(
   const base = new URL(resourceIdentifier);
   const authorization = { Authorization: `Bearer ${token}` };
   try {
-    const current = await caller({
+    const { data: current } = await requester({
+      ...mediaTransport,
       url: new URL(`/media/upload/${uploadId}`, base).href,
       method: "GET",
       headers: authorization,
       timeout: 15_000,
-      unwrapData: false,
     });
     const { asset } = mediaAvatarUploadStateSchema.parse(current);
     if (asset.resourceId !== subject || asset.bucketId !== config.bucket)
       throw rawCreateServiceError("forbidden_avatar_upload", 403);
     if (abort) {
-      await caller({
+      await requester({
+        ...mediaTransport,
         url: new URL(`/media/upload/${uploadId}`, base).href,
         method: "DELETE",
         headers: authorization,
         timeout: 15_000,
-        unwrapData: false,
       });
       return null;
     }
-    const response = await caller({
+    const { data: response } = await requester({
+      ...mediaTransport,
       url: new URL(`/media/upload/${uploadId}/complete`, base).href,
       method: "POST",
       body: {},
       headers: authorization,
       timeout: 15_000,
-      unwrapData: false,
     });
     const ready = mediaReadyAssetSchema.parse(response);
     if (ready.id !== asset.id)

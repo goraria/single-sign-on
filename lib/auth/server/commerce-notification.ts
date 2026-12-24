@@ -25,15 +25,15 @@ export async function requireCommerceNotificationClient(
     jwksUrl: new URL("/auth/jwks", betterAuthUrl).href,
     requiredScopes: ["commerce:notification:recipient"],
     verifyOptions: resourceJwtOptions(new URL("/auth", betterAuthUrl).href, audience, {
-      requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp"],
+      requiredClaims: ["iss", "aud", "sub", "client_id", "iat", "exp", "azp"],
       maxTokenAge: 120,
       clockTolerance: 0,
     }),
   })
   if (
-    typeof claims.client_id !== "string" ||
-    !claims.client_id ||
-    claims.sub !== claims.client_id ||
+    typeof claims.azp !== "string" ||
+    !claims.azp.trim() ||
+    claims.sub !== claims.azp ||
     claims.sid !== undefined ||
     typeof claims.iat !== "number" ||
     typeof claims.exp !== "number" ||
@@ -42,5 +42,5 @@ export async function requireCommerceNotificationClient(
     (claims.status !== undefined && claims.status !== "active")
   )
     throw rawCreateServiceError("machine_request_required", 403)
-  await rawCheckCommerceNotificationClient(claims.client_id, application, audience)
+  await rawCheckCommerceNotificationClient(claims.azp, application, audience)
 }

@@ -405,7 +405,7 @@ export const useOAuthBindingsQuery = createQuery<
   }),
 });
 export const useChangeOAuthBindingMutation = createMutation<
-  unknown,
+  { platformSync?: "pending" | "synced" | "skipped" },
   { id: string; resourceId: string; linked: boolean }
 >({
   query: ({ id, resourceId, linked }) => ({
@@ -417,7 +417,7 @@ export const useChangeOAuthBindingMutation = createMutation<
       success: linked ? "Protected resource linked." : "Protected resource unlinked.",
     },
   }),
-  invalidates: [["admin", "client-resource"], auditLogsQueryKey],
+  invalidates: [["admin", "client-resource"], oauthResourcesQueryKey, auditLogsQueryKey],
 });
 
 export const useAdoptOAuthClientMutation = createMutation<

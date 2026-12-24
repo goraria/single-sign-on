@@ -129,12 +129,13 @@ it("restricts the SSO delegation identity to its registered Media binding", () =
   const payment = "https://payment.fixture.test"
   const identity = (clientId: string) => client({
     clientId,
-    scopes: ["sso:read", "sso:write"],
+    scopes: ["openid", "profile", "email", "sso:read", "sso:write"],
   })
   const result = buildApplicationDirectory(
     [identity("configured-sso"), identity("gorth-single-sign-on")],
     [resource(), resource({
       identifier: media,
+      allowedScopes: ["openid", "profile", "email", "sso:read", "sso:write"],
       metadata: { serviceKey: "media", environment: "production" },
     })],
     "production",
@@ -307,4 +308,22 @@ it("publishes a new Commerce namespace only for its exact resource binding", () 
     ],
   )
   expect(result.services.commerce?.clientBindings).toEqual({ "partner-live": "partner" })
+})
+
+it("checks machine scopes independently and excludes DPoP-only audiences", () => {
+  const project = (allowedScopes: string[], dpopBoundAccessTokensRequired = false) =>
+    buildApplicationDirectory(
+      [client({ grantTypes: ["authorization_code", "client_credentials"], clientCredentialsScopes: ["reader:dispatch"] })],
+      [resource({ allowedScopes, dpopBoundAccessTokensRequired })],
+      "production", "https://sso.fixture.test",
+      [{ clientId: "reader-prod", resourceId: resource().identifier }],
+    ).services.payment
+  const scopes = ["openid", "profile", "email", "offline_access", "reader:read", "reader:write"]
+  expect(project(scopes).clientBindings).toEqual({ "reader-prod": "reader" })
+  expect(project(["reader:dispatch"]).machineClientIds).toEqual(["reader-prod"])
+  expect(project(["reader:dispatch"], true).machineClientIds).toEqual([])
+  for (const entry of [project(scopes.slice(0, -1)), project(scopes.slice(1)), project([]), project(scopes, true)]) {
+    expect(entry.clientBindings).toEqual({})
+    expect(entry.machineClientIds).toEqual([])
+  }
 })

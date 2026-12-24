@@ -48,7 +48,7 @@ function fixture() {
     session: { cookieCache: { enabled: true } },
     plugins: [
       jwt({ disableSettingJwtHeader: true }),
-      mediaAccess({ disableSettingJwtHeader: true }),
+      mediaAccess(),
       oauthProvider({
         loginPage: "/auth/sign-in",
         consentPage: "/auth/consent",
@@ -82,6 +82,37 @@ beforeEach(() => {
 it("delegates a native session with real JWKS, strict audience, scope and short lifetime", async () => {
   const server = fixture();
   const headers = await login(server);
+  const context = await server.$context;
+  await context.adapter.create({
+    model: "oauthClient",
+    data: {
+      clientId: "configured-sso-client",
+      name: "SSO",
+      disabled: false,
+      scopes: ["openid", "profile", "email", "sso:read", "sso:write"],
+      redirectUris: [],
+      tokenEndpointAuthMethod: "client_secret_basic",
+      grantTypes: ["client_credentials"],
+    },
+  });
+  await context.adapter.create({
+    model: "oauthResource",
+    data: {
+      identifier: "https://media.example",
+      name: "Media",
+      disabled: false,
+      allowedScopes: ["openid", "profile", "email", "sso:read", "sso:write"],
+    },
+  });
+  // A stale preflight result cannot override the provider's live resource policy.
+  await expect(server.api.issueMediaAccessToken({ headers })).rejects.toThrow();
+  await context.adapter.create({
+    model: "oauthClientResource",
+    data: {
+      clientId: "configured-sso-client",
+      resourceId: "https://media.example",
+    },
+  });
   const { token, resourceIdentifier } = await server.api.issueMediaAccessToken({
     headers,
   });
@@ -94,9 +125,9 @@ it("delegates a native session with real JWKS, strict audience, scope and short 
   });
   expect(verified.payload.azp).toBe("configured-sso-client");
   expect(verified.payload.client_id).toBe("configured-sso-client");
-  expect(verified.payload.scope).toBe(
-    "openid profile email sso:read sso:write",
-  );
+  expect(verified.payload.aud).toEqual(expect.arrayContaining([resourceIdentifier, "https://sso.example/auth/oauth2/userinfo"]));
+  expect(verified.payload.scope).toBe("openid profile email sso:read sso:write");
+  expect(verified.payload.status).toBe("active");
   expect(Number(verified.payload.exp) - Number(verified.payload.iat)).toBe(120);
   expect(verified.payload.sid).toBeTruthy();
   expect(state.registration).toHaveBeenCalledWith();
@@ -105,47 +136,13 @@ it("delegates a native session with real JWKS, strict audience, scope and short 
       audience: "https://other.example",
     }),
   ).rejects.toThrow();
-  // Real OAuth UserInfo accepts this delegated token only for a registered client.
-  const context = await server.$context;
-  await context.adapter.create({
-    model: "oauthClient",
-    data: {
-      clientId: "configured-sso-client",
-      name: "SSO",
-      disabled: false,
-      scopes: ["openid", "profile", "email", "sso:read", "sso:write"],
-      redirectUris: [],
-      tokenEndpointAuthMethod: "none",
-    },
-  });
-  await context.adapter.create({
-    model: "oauthResource",
-    data: {
-      identifier: "https://media.example",
-      name: "Media",
-      disabled: false,
-      allowedScopes: ["sso:read", "sso:write"],
-    },
-  });
-  await context.adapter.create({
-    model: "oauthClientResource",
-    data: {
-      clientId: "configured-sso-client",
-      resourceId: "https://media.example",
-    },
-  });
   const userinfo = await server.handler(
     new Request("https://sso.example/auth/oauth2/userinfo", {
       headers: { authorization: `Bearer ${token}` },
     }),
   );
-  const info = await userinfo.json();
-  expect(userinfo.status, JSON.stringify(info)).toBe(200);
-  expect(info).toMatchObject({
-    email: "upload@example.test",
-    sub: verified.payload.sub,
-    status: "active",
-  });
+  expect(userinfo.status).toBe(200);
+  expect(await userinfo.json()).toMatchObject({ sub: verified.payload.sub, email: "upload@example.test", status: "active" });
 });
 
 it("rejects missing, inactive and revoked sessions despite cookie cache", async () => {

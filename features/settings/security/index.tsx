@@ -5,7 +5,7 @@ import { Button } from "@gorth-com/primitive/custom/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@gorth-com/primitive/default/card";
 import { Checkbox } from "@gorth-com/primitive/default/checkbox";
 import { Toaster } from "@gorth-com/primitive/custom/toast";
-import { ChangePasswordForm } from "@/components/form/change-password-form";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { ProfileForm } from "@/components/form/profile";
 
 function TwoFactorCard() {

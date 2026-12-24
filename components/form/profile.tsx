@@ -279,7 +279,7 @@ export function ProfileForm() {
 
             <div className="border-t" />
 
-            <FieldGroup>
+            <FieldGroup className="grid gap-4">
               <div className="grid gap-4 md:grid-cols-6">
                 <form.Field name="firstName">
                   {(field) => (

@@ -19,6 +19,11 @@ it("scrolls header, main and footer together without pinning the footer", () => 
     const expression = ts.isJsxExpression(attribute.initializer!)
       ? attribute.initializer.expression
       : undefined
+    if (expression && ts.isCallExpression(expression)) {
+      return expression.arguments.map((arg) =>
+        ts.isConditionalExpression(arg) ? arg.whenFalse.getText(tree) : arg.getText(tree)
+      ).join(" ")
+    }
     return expression && ts.isConditionalExpression(expression)
       ? expression.whenFalse.getText(tree)
       : attribute.initializer?.getText(tree)
@@ -35,7 +40,13 @@ it("scrolls header, main and footer together without pinning the footer", () => 
       ) as ts.JsxAttribute
       expect(normalClass(className)).toContain("overflow-y-auto")
       expect(normalClass(className)).not.toContain("overflow-hidden")
-      const elements = node.children.filter(
+      const elements = node.children.map((child) => {
+        if (ts.isJsxExpression(child) && child.expression && ts.isBinaryExpression(child.expression)) {
+          const right = child.expression.right
+          return ts.isParenthesizedExpression(right) ? right.expression : right
+        }
+        return child
+      }).filter(
         (child) => ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)
       )
       expect(
@@ -50,7 +61,8 @@ it("scrolls header, main and footer together without pinning the footer", () => 
         (prop) =>
           ts.isJsxAttribute(prop) && prop.name.getText(tree) === "className"
       ) as ts.JsxAttribute
-      expect(normalClass(mainClass)).toContain("flex-1 shrink-0")
+      expect(normalClass(mainClass)).toContain("flex-1")
+      expect(normalClass(mainClass)).toContain("shrink-0")
       expect(normalClass(mainClass)).not.toContain("overflow")
       expect(normalClass(mainClass)).not.toContain("min-h-0")
       checked = true

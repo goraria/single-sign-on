@@ -163,7 +163,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
         }}
         className="flex flex-col gap-6 rounded-lg border p-4 md:p-6"
       >
-        <FieldGroup>
+        <FieldGroup className="grid gap-4">
           <div className="grid gap-4 md:grid-cols-2">
             <formApi.Field name="firstName">
               {(field) => (
@@ -176,7 +176,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onChange={(event) => field.handleChange(event.target.value)}
                     required
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -193,7 +193,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onChange={(event) => field.handleChange(event.target.value)}
                     required
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -203,6 +203,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
               {(field) => (
                 <TextField label="Username" htmlFor="username">
                   <Input
+                    onBlur={field.handleBlur}
                     id="username"
                     placeholder="username"
                     value={field.state.value}
@@ -214,7 +215,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     pattern="[a-z0-9._]+"
                     required
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -231,7 +232,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onChange={(event) => field.handleChange(event.target.value)}
                     required
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -249,7 +250,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onChange={(event) => field.handleChange(event.target.value)}
                     required
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -264,7 +265,8 @@ export function UserForm({ user }: { user?: AdminUser }) {
                       field.handleChange(value as AdminUser["role"])
                     }
                   >
-                    <SelectTrigger id="role" className="w-full">
+                    <SelectTrigger
+                      onBlur={field.handleBlur} id="role" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -277,7 +279,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                       </SelectGroup>
                     </SelectContent>
                   </Select>
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -294,7 +296,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onBlur={field.handleBlur}
                     onChange={(event) => field.handleChange(event.target.value)}
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -310,7 +312,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onBlur={field.handleBlur}
                     onChange={(event) => field.handleChange(event.target.value)}
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -325,7 +327,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                     onBlur={field.handleBlur}
                     onChange={(event) => field.handleChange(event.target.value)}
                   />
-                  {field.state.meta.isTouched && !field.state.meta.isValid && (
+                  {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />
                   )}
                 </TextField>
@@ -348,7 +350,7 @@ export function UserForm({ user }: { user?: AdminUser }) {
                   onBlur={field.handleBlur}
                   onClear={() => field.handleChange("")}
                   onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={!field.state.meta.isValid}
+                  aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                   minLength={8}
                   required={!user}
                 />

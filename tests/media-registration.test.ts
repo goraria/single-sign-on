@@ -43,7 +43,7 @@ function registration() {
     clientDisabled: false,
     resourceDisabled: false,
     scopes: ["openid", "profile", "email", "sso:read", "sso:write"],
-    allowedScopes: ["sso:read", "sso:write"],
+    allowedScopes: ["openid", "profile", "email", "sso:read", "sso:write"],
     dpopRequired: false,
     ttl: null,
     algorithm: null,
@@ -106,10 +106,13 @@ it.each([{ rows: [] }, { rows: [registration(), registration()] }])(
 )
 it.each([
   { clientDisabled: true },
+  { clientId: "unexpected-client" },
   { resourceDisabled: true },
   { dpopRequired: true },
   { scopes: ["openid", "profile", "email", "sso:read"] },
   { allowedScopes: ["sso:read"] },
+  { allowedScopes: ["sso:read", "sso:write"] },
+  { scopes: ["sso:read", "sso:write"] },
 ])("rejects unusable or unauthorized registry policy (%j)", async (policy) => {
   state.rows.mockResolvedValueOnce([{ ...registration(), ...policy }])
   await expect(rawGetSsoMediaRegistration()).rejects.toThrow(

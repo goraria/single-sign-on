@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import {
+  Asterisk,
   Loader2,
   RotateCcw,
   ShieldCheck,
@@ -224,21 +225,23 @@ export function OtpForm() {
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <form.Field name="otp">
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Verification code{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Verification code
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <InputOTP
+                aria-required="true"
                 id={field.name}
                 name={field.name}
                 maxLength={6}

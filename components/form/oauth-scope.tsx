@@ -39,11 +39,11 @@ export function AddOAuthScopeForm({
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <form.Field name="name">
           {(field) => {
             const invalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+              (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
             return (
               <Field data-invalid={invalid}>
                 <FieldLabel htmlFor={id}>Scope</FieldLabel>

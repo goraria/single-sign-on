@@ -83,11 +83,13 @@ export function TextAreaField({
   label,
   value,
   onChange,
+  onBlur,
 }: {
   fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 }) {
   const id = useId();
   return (
@@ -96,6 +98,7 @@ export function TextAreaField({
       <Textarea
         id={id}
         value={value}
+        onBlur={onBlur}
         onChange={(event) => onChange(event.target.value)}
         className="min-h-24"
       />
@@ -112,6 +115,7 @@ export function MultiSelectField({
   optionLabels,
   value,
   onChange,
+  onBlur,
 }: {
   fieldErrors?: Parameters<typeof FieldError>[0]["errors"];
   label: string;
@@ -120,6 +124,7 @@ export function MultiSelectField({
   optionLabels?: Readonly<Record<string, string>>;
   value: string[];
   onChange: (value: string[]) => void;
+  onBlur?: () => void;
 }) {
   const allOptions = useMemo(
     () => Array.from(new Set([...options, ...value])),
@@ -137,7 +142,9 @@ export function MultiSelectField({
   return (
     <Field data-invalid={Boolean(fieldErrors?.length)}>
       <FieldLabel>{label}</FieldLabel>
-      <Popover>
+      <Popover onOpenChange={(open) => {
+        if (!open) onBlur?.();
+      }}>
         <PopoverTrigger
           render={
             <Button

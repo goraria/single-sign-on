@@ -1,17 +1,17 @@
 import "server-only"
-import { randomUUID } from "node:crypto"
+import { getOAuthProviderApi } from "@better-auth/oauth-provider"
 import {
   APIError,
   createAuthEndpoint,
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api"
-import { signJWT, type JwtOptions } from "better-auth/plugins/jwt"
+import { mediaDelegationScopes } from "@/utils/oauth"
 import { rawGetSsoMediaRegistration } from "@/services/media-registration"
 import { rawGetUserProfileClaims } from "@/models/user"
 
 // No HTTP endpoint: only the SSO server may delegate its verified session.
 // Uses Better Auth's persisted, encrypted JWKS and current key rotation policy.
-export function mediaAccess(jwtOptions: JwtOptions) {
+export function mediaAccess() {
   return {
     id: "sso-media-access",
     endpoints: {
@@ -29,29 +29,36 @@ export function mediaAccess(jwtOptions: JwtOptions) {
               message: "sso_media_registration_required",
             })
           })
-          const now = Math.floor(Date.now() / 1000)
-          const issuer = ctx.context.baseURL.replace(/\/$/, "")
-          const token = await signJWT(ctx, {
-            options: jwtOptions,
-            header: { typ: "at+jwt" },
-            signingAlgorithm: policy.algorithm ?? undefined,
-            signingKeyId: policy.keyId ?? undefined,
-            payload: {
-              iss: issuer,
-              aud: [policy.identifier, `${issuer}/oauth2/userinfo`],
-              sub: session.user.id,
-              sid: session.session.id,
-              client_id: policy.clientId,
-              azp: policy.clientId,
-              scope: "openid profile email sso:read sso:write",
-              status: "active",
-              iat: now,
-              exp: now + policy.ttl,
-              jti: randomUUID(),
-            },
+          const options = ctx.context.getPlugin("oauth-provider")?.options
+          const expiresAt = Math.floor(session.session.expiresAt.getTime() / 1000)
+          const lifetime = Math.min(policy.ttl, expiresAt - Math.floor(Date.now() / 1000))
+          if (!options || lifetime <= 0)
+            throw new APIError("UNAUTHORIZED", { message: "unauthorized" })
+
+          // Companion endpoint only. No public grant or caller-supplied identity.
+          const provider = getOAuthProviderApi(ctx, {
+            ...options,
+            accessTokenExpiresIn: lifetime,
+            enforcePerClientResources: true,
+          }, "urn:gorth:grant:avatar")
+          const client = await provider.getClient(policy.clientId)
+          if (!client || client.disabled || client.dpopBoundAccessTokens ||
+              !mediaDelegationScopes.every((scope) =>
+                options.scopes?.includes(scope) && client.scopes?.includes(scope)))
+            throw new APIError("FORBIDDEN", { message: "invalid_media_client" })
+
+          const issued = await provider.issueTokens({
+            client,
+            user: session.user,
+            sessionId: session.session.id,
+            resources: [policy.identifier],
+            scopes: [...mediaDelegationScopes],
+            accessTokenClaims: { status: profile.status },
           })
-          // The upload must use the same registry snapshot as the signed audience.
-          return { token, resourceIdentifier: policy.identifier }
+          if (issued.expires_at > expiresAt || issued.token_type.toLowerCase() !== "bearer" ||
+              !mediaDelegationScopes.every((scope) => issued.scope.split(" ").includes(scope)))
+            throw new APIError("FORBIDDEN", { message: "invalid_media_grant" })
+          return { token: issued.access_token, resourceIdentifier: policy.identifier }
         }
       ),
     },

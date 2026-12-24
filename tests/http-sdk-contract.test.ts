@@ -1,5 +1,7 @@
 import { createFetcher, fetcher } from "@gorth-com/primitive/utils/fetcher";
-import { createFetcher as createTransport, toWebResponse } from "@gorth-com/structure/modules/http";
+import { createFetcher as createTransport, requester } from "@gorth-com/structure/utils/requester";
+import { toWebResponse } from "@gorth-com/structure/utils/response";
+import { forwardRouteRequest } from "@gorth-com/principle/modules/http/route-forwarding";
 import { expect, it, vi } from "vitest";
 
 it("preserves same-origin cookies and data unwrapping", async () => {
@@ -49,4 +51,68 @@ it("preserves server bearer, credential and redirect policies", async () => {
     }),
   );
   expect(await toWebResponse(response).text()).toBe("");
+});
+
+it("preserves the media payload and upstream error status in requester", async () => {
+  const url = "https://media.test/media/upload";
+  const data = { asset: { id: "fixture" } };
+  await expect(requester({
+    url,
+    customFetchImpl: async () => Response.json(data, { status: 201 }),
+  })).resolves.toMatchObject({ status: 201, data });
+  await expect(requester({
+    url,
+    customFetchImpl: async () => Response.json({ error: "private" }, { status: 503 }),
+  })).rejects.toMatchObject({ status: 503, message: "Request failed" });
+});
+
+it("decodes accepted problem JSON, text and binary by content type", async () => {
+  const url = "https://media.test/media/upload";
+  const problem = { title: "Unavailable" };
+  await expect(requester({
+    url,
+    acceptStatus: (status) => status === 503,
+    customFetchImpl: async () => Response.json(problem, {
+      status: 503,
+      headers: { "Content-Type": "application/problem+json; charset=utf-8" },
+    }),
+  })).resolves.toMatchObject({ status: 503, data: problem });
+  await expect(requester({
+    url,
+    customFetchImpl: async () => new Response("123", {
+      headers: { "Content-Type": "text/plain" },
+    }),
+  })).resolves.toMatchObject({ data: "123" });
+  const { data } = await requester<Blob>({
+    url,
+    customFetchImpl: async () => new Response(Uint8Array.of(0, 255), {
+      headers: { "Content-Type": "application/octet-stream" },
+    }),
+  });
+  expect(new Uint8Array(await data.arrayBuffer())).toEqual(Uint8Array.of(0, 255));
+});
+
+it("preserves a proxy response stream, status and separate Set-Cookie headers", async () => {
+  const upstream = new Response("upstream", {
+    status: 307,
+    headers: [
+      ["Location", "/next"],
+      ["Set-Cookie", "first=1"],
+      ["Set-Cookie", "second=2"],
+      ["Connection", "x-hop"],
+      ["x-hop", "remove"],
+    ],
+  });
+  const response = toWebResponse(await forwardRouteRequest({
+    url: new URL("https://media.test/media/upload"),
+    method: "GET",
+    headers: new Headers(),
+  }, { noStore: true, transport: async () => upstream }));
+  expect(upstream.bodyUsed).toBe(false);
+  expect(response.status).toBe(307);
+  expect(response.headers.get("location")).toBe("/next");
+  expect(response.headers.getSetCookie()).toEqual(["first=1", "second=2"]);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.has("x-hop")).toBe(false);
+  await expect(response.text()).resolves.toBe("upstream");
 });

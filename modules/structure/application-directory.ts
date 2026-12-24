@@ -1,7 +1,8 @@
 import { HTTPException } from "hono/http-exception";
-import { parseDirectoryOrigin } from "@gorth-com/principle/modules/http/directory-origin";
+import { parseDirectoryOrigin } from "@gorth-com/principle/utils/formatter";
 import { isLoopbackUrl } from "@/utils/formatter";
 import {
+  mediaDelegationScopes,
   oauthManagementReference,
   getOAuthMetadata,
   oauthDirectoryKeyPattern,
@@ -59,7 +60,7 @@ export function buildApplicationDirectory(
   > = Object.create(null);
   const clientApplications = new Map<string, string>();
   const commerceClientApplications = new Map<string, string>();
-  const serviceResources = new Map<string, string>();
+  const serviceResources = new Map<string, { key: string; resource: DirectoryResource }>();
   const insert = (
     target: Record<string, { origin: string }>,
     key: string,
@@ -127,29 +128,32 @@ export function buildApplicationDirectory(
       clientBindings: Object.create(null),
       machineClientIds: [],
     };
-    serviceResources.set(resource.identifier, key);
+    serviceResources.set(resource.identifier, { key, resource });
   }
   const mediaDelegation = clients.some(
     (client) =>
       client.clientId === ssoClientId &&
       !client.disabled &&
-      ["sso:read", "sso:write"].every((scope) =>
+      mediaDelegationScopes.every((scope) =>
         client.scopes?.includes(scope),
       ),
   );
-  const machineClients = new Set(
+  const machineClients = new Map(
     clients
       .filter(
         (client) =>
           !client.disabled &&
+          client.clientId !== ssoClientId &&
           client.clientCredentialsScopes?.length &&
           client.grantTypes?.includes("client_credentials"),
       )
-      .map((client) => client.clientId),
+      .map((client) => [client.clientId, client.clientCredentialsScopes ?? []] as const),
   );
   for (const binding of bindings) {
-    const key = serviceResources.get(binding.resourceId);
-    const service = key ? services[key] : undefined;
+    const registration = serviceResources.get(binding.resourceId);
+    if (!registration) continue;
+    const { key, resource } = registration;
+    const service = services[key];
     if (!service) continue;
     const app =
       binding.clientId === ssoClientId
@@ -159,9 +163,18 @@ export function buildApplicationDirectory(
         : key === "commerce"
           ? commerceClientApplications.get(binding.clientId)
           : clientApplications.get(binding.clientId);
-    if (app)
+    // A multi-resource grant uses the intersection of every audience's scopes.
+    // Only project bindings compatible with the web app's complete Bearer grant.
+    const allowed = resource.allowedScopes;
+    if (app && !resource.dpopBoundAccessTokensRequired && (
+      app === "sso" ? mediaDelegationScopes.every((scope) => allowed?.includes(scope)) : allowed == null ||
+      ["openid", "profile", "email", "offline_access", app + ":read", app + ":write"]
+        .every((scope) => allowed.includes(scope))
+    ))
       service.clientBindings[binding.clientId] = app;
-    if (machineClients.has(binding.clientId))
+    if (!resource.dpopBoundAccessTokensRequired && machineClients.get(binding.clientId)?.some((scope) =>
+      scope.length > 0 && !scope.startsWith("service:sso:") && (allowed == null || allowed.includes(scope))
+    ))
       service.machineClientIds.push(binding.clientId);
   }
   for (const service of Object.values(services))

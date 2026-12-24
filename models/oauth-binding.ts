@@ -91,26 +91,6 @@ export async function rawGetCommerceOAuthBinding(clientId: string, identifier: s
   return client
 }
 
-export async function rawGetOAuthBindingClientManagement(
-  clientId: string,
-  resourceIdentifier: string,
-) {
-  const [client] = await database
-    .select({
-      grantTypes: oauthClient.grantTypes,
-      machineScopes: oauthClient.clientCredentialsScopes,
-    })
-    .from(oauthBinding)
-    .innerJoin(oauthClient, eq(oauthClient.clientId, oauthBinding.clientId))
-    .where(and(
-      eq(oauthBinding.clientId, clientId),
-      eq(oauthBinding.resourceId, resourceIdentifier),
-      or(eq(oauthClient.disabled, false), isNull(oauthClient.disabled)),
-    ))
-    .limit(1);
-  return client;
-}
-
 export async function rawListOAuthBindingsManagement(id: string) {
   const client = await rawRequireOAuthClientById(id)
   return database

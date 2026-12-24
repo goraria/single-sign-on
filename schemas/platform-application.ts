@@ -27,3 +27,13 @@ export const platformApplicationListSchema = z.object({
     sortOrder: z.number().int().nonnegative(),
   })).max(500),
 });
+
+export const platformApplicationSyncSchema = z.strictObject({ sync: z.literal(true) });
+
+export const platformBindingsSchema = z.strictObject({
+  bindings: z.array(z.strictObject({
+    clientId: z.string().min(1).max(255),
+    application: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).nullable(),
+    machineEnabled: z.boolean(),
+  })).max(500),
+});

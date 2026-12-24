@@ -326,7 +326,7 @@ export function ApplicationForm({
           void formApi.handleSubmit();
         }}
       >
-        <FieldGroup>
+        <FieldGroup className="grid gap-4">
           <div className="flex flex-wrap justify-end gap-2">
             <div className="flex flex-wrap gap-2 sm:justify-end">
               <Button
@@ -459,7 +459,7 @@ export function ApplicationForm({
                         {(field) => (
                           <TextField
                             fieldErrors={
-                              field.state.meta.isTouched
+                              (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                                 ? field.state.meta.errors
                                 : undefined
                             }
@@ -467,6 +467,7 @@ export function ApplicationForm({
                             id="oauth-client-name"
                           >
                             <Input
+                              onBlur={field.handleBlur}
                               id="oauth-client-name"
                               value={field.state.value}
                               onChange={(event) =>
@@ -482,7 +483,7 @@ export function ApplicationForm({
                       {(field) => (
                         <TextField
                           fieldErrors={
-                            field.state.meta.isTouched
+                            (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                               ? field.state.meta.errors
                               : undefined
                           }
@@ -500,6 +501,7 @@ export function ApplicationForm({
                             }
                           >
                             <SelectTrigger
+                              onBlur={field.handleBlur}
                               id="oauth-client-environment"
                               className="w-full"
                             >
@@ -541,7 +543,7 @@ export function ApplicationForm({
                         {(field) => (
                           <TextField
                             fieldErrors={
-                              field.state.meta.isTouched
+                              (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                                 ? field.state.meta.errors
                                 : undefined
                             }
@@ -549,6 +551,7 @@ export function ApplicationForm({
                           >
                             <InputGroup>
                               <InputGroupInput
+                                onBlur={field.handleBlur}
                                 aria-label="Client ID"
                                 value={field.state.value}
                                 readOnly={Boolean(application)}
@@ -666,13 +669,14 @@ export function ApplicationForm({
                     {(field) => (
                       <TextField
                         fieldErrors={
-                          field.state.meta.isTouched
+                          (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                             ? field.state.meta.errors
                             : undefined
                         }
                         label="Homepage URL"
                       >
                         <Input
+                          onBlur={field.handleBlur}
                           type="url"
                           value={field.state.value}
                           onChange={(event) =>
@@ -686,13 +690,14 @@ export function ApplicationForm({
                     {(field) => (
                       <TextField
                         fieldErrors={
-                          field.state.meta.isTouched
+                          (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                             ? field.state.meta.errors
                             : undefined
                         }
                         label="Icon URL"
                       >
                         <Input
+                          onBlur={field.handleBlur}
                           type="url"
                           value={field.state.value}
                           onChange={(event) =>
@@ -706,7 +711,7 @@ export function ApplicationForm({
                     <formApi.Field name="backchannelLogoutUri">
                       {(field) => (
                         <Field
-                          data-invalid={!field.state.meta.isValid}
+                          data-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                           data-disabled={
                             form.environment === "local" || undefined
                           }
@@ -727,7 +732,7 @@ export function ApplicationForm({
                             name={field.name}
                             type="url"
                             onBlur={field.handleBlur}
-                            aria-invalid={!field.state.meta.isValid}
+                            aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                             aria-describedby="backchannel-logout-hint"
                             disabled={form.environment === "local"}
                             value={
@@ -748,8 +753,9 @@ export function ApplicationForm({
                     <formApi.Field name="description">
                       {(field) => (
                         <TextAreaField
+                          onBlur={field.handleBlur}
                           fieldErrors={
-                            field.state.meta.isTouched
+                            (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                               ? field.state.meta.errors
                               : undefined
                           }
@@ -822,8 +828,9 @@ export function ApplicationForm({
                 <formApi.Field name="scopes">
                   {(field) => (
                     <MultiSelectField
+                      onBlur={field.handleBlur}
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -838,8 +845,9 @@ export function ApplicationForm({
                 <formApi.Field name="clientCredentialsScopes">
                   {(field) => (
                     <MultiSelectField
+                      onBlur={field.handleBlur}
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -854,8 +862,9 @@ export function ApplicationForm({
                 <formApi.Field name="grantTypes">
                   {(field) => (
                     <MultiSelectField
+                      onBlur={field.handleBlur}
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -878,8 +887,9 @@ export function ApplicationForm({
                 <formApi.Field name="responseTypes">
                   {(field) => (
                     <MultiSelectField
+                      onBlur={field.handleBlur}
                       fieldErrors={
-                        field.state.meta.isTouched
+                        (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined)
                           ? field.state.meta.errors
                           : undefined
                       }
@@ -894,7 +904,7 @@ export function ApplicationForm({
                 <formApi.Field name="tokenEndpointAuthMethod">
                   {(field) => (
                     <Field
-                      data-invalid={!field.state.meta.isValid}
+                      data-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                       data-disabled={Boolean(application) || undefined}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -919,7 +929,7 @@ export function ApplicationForm({
                               id="oauth-token-auth-method"
                               type="button"
                               onBlur={field.handleBlur}
-                              aria-invalid={!field.state.meta.isValid}
+                              aria-invalid={(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid}
                               variant="outline"
                               className="w-full justify-between"
                               disabled={Boolean(application)}
@@ -979,7 +989,7 @@ export function ApplicationForm({
                   )}
                 </formApi.Field>
 
-                <FieldGroup className="gap-4 pt-1">
+                <FieldGroup className="grid gap-4 pt-1">
                   {(
                     [
                       [

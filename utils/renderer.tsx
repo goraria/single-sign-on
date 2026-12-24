@@ -86,25 +86,25 @@ export const userRoles = [
     value: "user",
     label: "User",
     icon: User,
-    className: "text-professional-primary-1",
+    className: "text-professional-first",
   },
   {
     value: "vice",
     label: "Vice",
     icon: ShieldCheck,
-    className: "text-professional-primary-2",
+    className: "text-professional-second",
   },
   {
     value: "admin",
     label: "Admin",
     icon: Shield,
-    className: "text-professional-primary-3",
+    className: "text-professional-third",
   },
   {
     value: "master",
     label: "Master",
     icon: Shield,
-    className: "text-professional-primary-4",
+    className: "text-professional-fourth",
   },
 ] as const;
 export const userStates = [
@@ -141,7 +141,7 @@ export const taskPriorities = [
   { value: "high", label: "High", icon: ArrowUp },
 ] as const;
 export const taskLabels = ["bug", "feature", "documentation"] as const;
-export function getUserStatusVariant(user: SsoUser) {
+export function getUserStatusIntent(user: SsoUser) {
   if (user.banExpires) return "danger" as const;
   return user.emailVerified ? ("success" as const) : ("warning" as const);
 }
@@ -161,7 +161,7 @@ export function renderUserRole(role: SsoUser["role"]) {
 }
 export function renderUserStatus(user: SsoUser) {
   return (
-    <Badge variant={getUserStatusVariant(user)}>
+    <Badge variant="label" intent={getUserStatusIntent(user)}>
       {user.banExpires
         ? "Banned"
         : user.emailVerified
@@ -172,7 +172,7 @@ export function renderUserStatus(user: SsoUser) {
 }
 export function renderApplicationStatus(disabled: boolean) {
   return (
-    <Badge variant={disabled ? "danger" : "success"}>
+    <Badge variant="label" intent={disabled ? "danger" : "success"}>
       {disabled ? "Disabled" : "Enabled"}
     </Badge>
   );
@@ -348,12 +348,12 @@ export const pipelineRangeItems = [
   { value: "last-12-months", label: "Last 12 months" },
 ] as const;
 
-export const cryptoStatusVariants = {
+export const cryptoStatusIntents = {
   Completed: "success",
   Pending: "warning",
 } as const;
 
-export const cryptoActivityVariants = {
+export const cryptoActivityIntents = {
   Buy: "success",
   Deposit: "success",
   Sell: "danger",

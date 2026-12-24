@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Loader2, LogIn } from "@gorth-com/primitive/cores/lucide";
+import { Asterisk, Loader2, LogIn } from "@gorth-com/primitive/cores/lucide";
 
 import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
 import { SocialForm } from "@/components/auth/social-form";
@@ -126,28 +126,30 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
 
   return (
     <form
-      className="grid gap-4"
+      className="grid"
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <form.Field name="identifier">
           {(field) => (
             <Field
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                field.state.meta.isBlurred && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Email or username{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
+              <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                Email or username
+                <Asterisk
+                  aria-hidden="true"
+                  className="size-2.5 text-destructive mt-0.5"
+                />
               </FieldLabel>
               <Input
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)
@@ -172,25 +174,27 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
         <form.Field name="password">
           {(field) => (
             <Field
-              className="relative"
               data-invalid={
-                field.state.meta.isTouched && !field.state.meta.isValid
+                field.state.meta.isBlurred && !field.state.meta.isValid
               }
             >
-              <FieldLabel htmlFor={field.name}>
-                Password{" "}
-                <span aria-hidden="true" className="text-destructive">
-                  *
-                </span>
-              </FieldLabel>
-              <Link
-                href="/auth/forgot-password"
-                tabIndex={-1}
-                className="absolute end-0 top-0.5 text-xs leading-none text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                Forgot password?
-              </Link>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor={field.name} className="flex items-start gap-1.5">
+                  Password
+                  <Asterisk
+                    aria-hidden="true"
+                    className="size-2.5 text-destructive mt-0.5"
+                  />
+                </FieldLabel>
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-center text-sm leading-none text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <PasswordInput
+                aria-required="true"
                 errors={field.state.meta.errors}
                 checked={
                   field.state.meta.isBlurred && Boolean(field.state.value)
@@ -235,7 +239,7 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
         >
           {([isValid, isSubmitting]) => (
             <Button
-              className="mt-1 w-full"
+              className="w-full"
               type="submit"
               disabled={!isValid || isSubmitting || pending}
               aria-busy={isSubmitting || pending}

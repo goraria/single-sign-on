@@ -33,7 +33,7 @@ export function KpiCards() {
               </p>
               <div className="text-muted-foreground flex items-center justify-end gap-1 text-xs whitespace-nowrap">
                 {change && (
-                  <Badge variant="success" className="tabular-nums">
+                  <Badge variant="label" intent="success" className="tabular-nums">
                     {change}
                   </Badge>
                 )}

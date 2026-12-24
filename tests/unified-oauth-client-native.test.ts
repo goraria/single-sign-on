@@ -157,8 +157,15 @@ it.each([
         },
       },
     })
-    const id = registered.client_id,
-      secret = registered.client_secret!
+    const id = registered.client_id
+    const stored = db.oauthClient.find((row) => (row as { clientId: string }).clientId === id) as { disabled: boolean }
+    stored.disabled = true
+    const rotated = await auth.api.rotateClientSecret({ headers, body: { client_id: id } })
+    expect(rotated.client_secret).not.toBe(registered.client_secret)
+    const secret = rotated.client_secret!
+    const current = db.oauthClient.find((row) => (row as { clientId: string }).clientId === id) as { disabled: boolean }
+    expect(current.disabled).toBe(true)
+    current.disabled = false
     expect(secret).toBeTruthy()
     const token = async (
       params: Record<string, string>,

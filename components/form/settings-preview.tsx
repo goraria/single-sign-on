@@ -50,11 +50,11 @@ export function ProfilePreviewForm() {
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         <form.Field name="username">
           {(field) => {
             const invalid =
-              field.state.meta.isTouched && !field.state.meta.isValid;
+              (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
             return (
               <Field data-invalid={invalid}>
                 <FieldLabel htmlFor={id + "-username"}>Username</FieldLabel>
@@ -121,7 +121,7 @@ export function ProfilePreviewForm() {
         </form.Field>
         <form.Field name="urls" mode="array">
           {(urls) => (
-            <FieldGroup>
+            <FieldGroup className="grid gap-4">
               <FieldDescription>
                 Add links to your website, blog, or social media profiles.
               </FieldDescription>
@@ -130,7 +130,7 @@ export function ProfilePreviewForm() {
                   {(field) => {
                     const fieldId = id + "-url-" + index;
                     const invalid =
-                      field.state.meta.isTouched && !field.state.meta.isValid;
+                      (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
                     return (
                       <Field data-invalid={invalid}>
                         <FieldLabel htmlFor={fieldId}>
@@ -202,12 +202,12 @@ export function AccountPreviewForm() {
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
+      <FieldGroup className="grid gap-4">
         {fields.map(({ name, label, type, description }) => (
           <form.Field key={name} name={name}>
             {(field) => {
               const invalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+                (field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid;
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={id + name}>{label}</FieldLabel>

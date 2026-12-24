@@ -15,37 +15,37 @@ it("uses each app's canonical name, Lucide icon and professional background in t
       title: "GorCer",
       url: "",
       icon: MessageCircle,
-      description: "var(--professional-secondary)",
+      description: "var(--professional-minor)",
     },
     {
       title: "GorBox",
       url: "",
       icon: Clapperboard,
-      description: "var(--professional-primary-4)",
+      description: "var(--professional-fourth)",
     },
     {
       title: "GorDex",
       url: "",
       icon: LibraryBig,
-      description: "var(--professional-primary-2)",
+      description: "var(--professional-second)",
     },
     {
       title: "GorMea",
       url: "",
       icon: SatelliteDish,
-      description: "var(--professional-primary-5)",
+      description: "var(--professional-fifth)",
     },
     {
       title: "GorTou",
       url: "",
       icon: ListTodo,
-      description: "var(--professional-primary-3)",
+      description: "var(--professional-third)",
     },
     {
       title: "GorSop",
       url: "",
       icon: Store,
-      description: "var(--professional-primary-1)",
+      description: "var(--professional-first)",
     },
   ]);
 });

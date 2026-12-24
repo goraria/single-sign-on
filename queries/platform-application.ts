@@ -34,7 +34,7 @@ export const useUpdatePlatformApplications = createMutation<
 >({
   query: ({ resourceId, change }) => ({
     url: endpoint(resourceId),
-    method: "PATCH",
+    method: "sync" in change ? "POST" : "PATCH",
     baseURL: null,
     credentials: "include",
     cache: "no-store",

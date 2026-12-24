@@ -8,7 +8,9 @@ import {
 } from "@/database/seeds/oauth-service-scopes"
 
 it("declares dedicated machine scopes only on their owning resource", () => {
-  expect(serviceMachineScopes).toHaveLength(12)
+  expect(serviceMachineScopes).toHaveLength(14)
+  expect(notificationPublishScopes).toContain("hospitality:notification:publish")
+  expect(discoveryIndexScopes).toContain("hospitality:discovery:write")
   for (const scope of notificationPublishScopes) {
     expect(
       oauthResourceSeeds.find(
@@ -40,4 +42,17 @@ it("does not grant new machine privileges to existing public clients", () => {
       expect(client.client_credentials_scopes ?? []).not.toContain(scope)
       expect(client.scopes ?? []).not.toContain(scope)
     }
+})
+
+it("seeds management scopes on the eight services only", () => {
+  const services = oauthResourceSeeds.filter((row) => "serviceKey" in row.metadata)
+  expect(services).toHaveLength(8)
+  for (const row of oauthResourceSeeds) {
+    for (const scope of ["service:sso:read", "service:sso:write"])
+      expect(row.allowedScopes.includes(scope)).toBe("serviceKey" in row.metadata)
+  }
+  expect(services.find((row) => row.identifier.endsWith(":5057"))?.allowedScopes)
+    .toEqual(expect.arrayContaining(["openid", "email", "profile", "sso:read", "sso:write"]))
+  expect(services.find((row) => row.identifier.endsWith(":5058"))?.allowedScopes)
+    .toContain("video:insight:publish")
 })

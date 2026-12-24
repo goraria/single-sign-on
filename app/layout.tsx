@@ -1,4 +1,4 @@
-import { Geist_Mono, Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 
 import "@/styles/globals.css";
@@ -10,7 +10,7 @@ import { ProgressProvider } from "@/hooks/use-progress";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
-const fontMono = Geist_Mono({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 });
@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <ApplicationLayout
-      className={`font-sans antialiased ${fontMono.variable} ${inter.variable}`}
+      className={`antialiased ${mono.variable} ${inter.variable}`} // font-sans
     >
       <ProgressProvider>
         <AuthProvider>{children}</AuthProvider>

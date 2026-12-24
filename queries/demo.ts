@@ -5,14 +5,14 @@ import {
   createQuery,
 } from "@gorth-com/primitive/utils/fetcher";
 import { useMutation } from "@gorth-com/primitive/cores/tanstack/query";
-import { callResponse } from "@gorth-com/primitive/utils/caller";
+import { transport } from "@gorth-com/primitive/utils/transport";
 import type { ParamRequest } from "@gorth-com/structure/utils/interface";
 import type { SearchRequest } from "@/utils/interface";
 
 export function useServiceHealth() {
   return useMutation({
     async mutationFn(url: `/external/${string}/health`) {
-      const response = await callResponse({ url, timeout: 15_000 });
+      const response = await transport({ url, timeout: 15_000 });
       const body = response.headers.get("content-type")?.includes("application/json")
         ? await response.json()
         : await response.text();

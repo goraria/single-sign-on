@@ -3,7 +3,6 @@
 import { OAuthConsentFilterForm } from "@/components/form/oauth-consent-filter";
 
 import { Modal } from "@/components/element/modal";
-import { TableLoading } from "@/features/shared/loading";
 
 import { useMemo, useState } from "react";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
@@ -159,8 +158,7 @@ export function OAuthConsents() {
       className="flex min-w-0 flex-col gap-4
         [&_[data-slot=card-header]]:flex-wrap
         [&_[data-slot=card-header]>div:last-child]:max-w-full
-        [&_[data-slot=card-header]>div:last-child]:flex-none
-        [&_tr>th]:px-6 [&_tr>td]:px-6"
+        [&_[data-slot=card-header]>div:last-child]:flex-none"
     >
       {pendingRevocation && (
         <Modal
@@ -186,6 +184,7 @@ export function OAuthConsents() {
         <p role="alert" className="text-destructive">{query.error.message}</p>
       )}
       <DataTable
+        inset
         render={grantFilters}
         columns={columns}
         data={query.data?.items ?? []}
@@ -201,7 +200,6 @@ export function OAuthConsents() {
         fluidColumn="clientName"
         enableRowSelection={false}
         loading={query.isLoading || query.isFetching}
-        loadingMessage={<TableLoading />}
         emptyMessage={query.error ? "Could not load consents." : "No consents found."}
         onReload={() => void query.refetch()}
       />

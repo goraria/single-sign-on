@@ -300,6 +300,8 @@ export interface DirectoryClient {
 export interface DirectoryResource {
   identifier: string;
   disabled: boolean;
+  allowedScopes?: string[] | null;
+  dpopBoundAccessTokensRequired?: boolean | null;
   metadata: unknown;
 }
 
@@ -344,6 +346,7 @@ export interface PlatformApplication {
 }
 
 export type PlatformApplicationChange =
+  | { sync: true }
   | { before: string[]; after: string[] }
   | { id: string; enabled?: boolean; machineEnabled?: boolean };
 

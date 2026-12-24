@@ -73,13 +73,13 @@ export const authOrbitData: OrbitData = {
       title: "Ecosystem",
       url: "",
       icon: Boxes,
-      description: "var(--professional-primary-2)",
+      description: "var(--professional-second)",
     },
     {
       title: "Service",
       url: "",
       icon: Server,
-      description: "var(--professional-primary-5)",
+      description: "var(--professional-fifth)",
     },
   ],
   navSecondary: [
@@ -87,37 +87,37 @@ export const authOrbitData: OrbitData = {
       title: "GorCer",
       url: "",
       icon: MessageCircle,
-      description: "var(--professional-secondary)",
+      description: "var(--professional-minor)",
     },
     {
       title: "GorBox",
       url: "",
       icon: Clapperboard,
-      description: "var(--professional-primary-4)",
+      description: "var(--professional-fourth)",
     },
     {
       title: "GorDex",
       url: "",
       icon: LibraryBig,
-      description: "var(--professional-primary-2)",
+      description: "var(--professional-second)",
     },
     {
       title: "GorMea",
       url: "",
       icon: SatelliteDish,
-      description: "var(--professional-primary-5)",
+      description: "var(--professional-fifth)",
     },
     {
       title: "GorTou",
       url: "",
       icon: ListTodo,
-      description: "var(--professional-primary-3)",
+      description: "var(--professional-third)",
     },
     {
       title: "GorSop",
       url: "",
       icon: Store,
-      description: "var(--professional-primary-1)",
+      description: "var(--professional-first)",
     },
   ],
   navSignal: [
@@ -137,7 +137,7 @@ export const authOrbitData: OrbitData = {
       title: "Discovery",
       url: "",
       icon: Search,
-      description: "var(--professional-secondary)",
+      description: "var(--professional-minor)",
     },
     {
       title: "Payment",
@@ -155,19 +155,19 @@ export const authOrbitData: OrbitData = {
       title: "Media",
       url: "",
       icon: Images,
-      description: "var(--professional-primary-1)",
+      description: "var(--professional-first)",
     },
     {
       title: "Insight",
       url: "",
       icon: ChartBar,
-      description: "var(--professional-primary-4)",
+      description: "var(--professional-fourth)",
     },
     {
       title: "Browser",
       url: "",
       icon: Zap,
-      description: "var(--professional-secondary)",
+      description: "var(--professional-minor)",
     },
     {
       title: "Launcher",
@@ -418,9 +418,17 @@ export const adminServices = [
 ] as const;
 
 export const adminPlaceholderNavigation = {
-  healthcare: { title: "Healthcare", url: "/admin/healthcare", icon: Stethoscope },
+  healthcare: {
+    title: "Healthcare",
+    url: "/admin/healthcare",
+    icon: Stethoscope,
+  },
   pos: { title: "POS", url: "/admin/pos", icon: ScanBarcode },
-  restaurant: { title: "Restaurant", url: "/admin/restaurant", icon: UtensilsCrossed },
+  restaurant: {
+    title: "Restaurant",
+    url: "/admin/restaurant",
+    icon: UtensilsCrossed,
+  },
   hotel: { title: "Hotel", url: "/admin/hotel", icon: Hotel },
 };
 
@@ -449,7 +457,11 @@ export const adminSidebar = {
     { title: "Logistics", url: "/admin/logistics", icon: Forklift },
     { title: "Infrastructure", url: "/admin/infrastructure", icon: Server },
     { title: "File Manager", url: "/admin/file-manager", icon: FolderOpen },
-    { title: "Patient Monitoring", url: "/admin/patient-monitoring", icon: HeartPulse },
+    {
+      title: "Patient Monitoring",
+      url: "/admin/patient-monitoring",
+      icon: HeartPulse,
+    },
     { title: "Crypto", url: "/admin/crypto", icon: Bitcoin },
     adminPlaceholderNavigation.healthcare,
     adminPlaceholderNavigation.pos,

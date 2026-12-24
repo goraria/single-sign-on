@@ -1,6 +1,5 @@
 "use client";
 
-import { TableLoading } from "@/features/shared/loading";
 
 import { useMemo, useState } from "react";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
@@ -172,10 +171,7 @@ export function AdminSessions() {
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-4
-        [&_tr>th:not(:last-child)]:px-6 [&_tr>td:not(:last-child)]:px-6
-        [&_tr>th:last-child]:px-1 [&_tr>td:last-child]:px-1
-        [&_tr>td:last-child]:text-center"
+      className="flex min-w-0 flex-col gap-4"
     >
       {error && (
         <p role="alert" className="text-destructive">
@@ -183,6 +179,8 @@ export function AdminSessions() {
         </p>
       )}
       <DataTable
+        inset
+        rowClassName="[&>td:last-child]:text-center"
         columns={columns}
         data={query.data?.items ?? []}
         rowCount={query.data?.total ?? 0}
@@ -197,7 +195,6 @@ export function AdminSessions() {
         fluidColumn="userName"
         enableRowSelection={false}
         loading={query.isLoading || query.isFetching}
-        loadingMessage={<TableLoading />}
         emptyMessage="No sessions found."
         onReload={() => void query.refetch()}
       />

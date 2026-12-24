@@ -6,7 +6,7 @@ import { Badge } from "@gorth-com/primitive/custom/badge";
 import type { DataTableFeatures } from "./activity-table-features";
 
 import { type AccountActivity, cryptoAssets } from "../_data/data";
-import { cryptoStatusVariants as statusVariants, cryptoActivityVariants as activityVariants } from "@/utils/renderer";
+import { cryptoStatusIntents as statusIntents, cryptoActivityIntents as activityIntents } from "@/utils/renderer";
 
 
 const quantityFormatter = new Intl.NumberFormat("en-US", {
@@ -66,7 +66,7 @@ export const activityColumns: ColumnDef<DataTableFeatures, AccountActivity>[] =
       accessorKey: "type",
       header: "Activity",
       cell: ({ row }) => (
-        <Badge variant={activityVariants[row.original.type]}>
+        <Badge variant="label" intent={activityIntents[row.original.type]}>
           {row.original.type}
         </Badge>
       ),
@@ -99,7 +99,7 @@ export const activityColumns: ColumnDef<DataTableFeatures, AccountActivity>[] =
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => (
-        <Badge variant={statusVariants[row.original.status]}>
+        <Badge variant="label" intent={statusIntents[row.original.status]}>
           {row.original.status}
         </Badge>
       ),
