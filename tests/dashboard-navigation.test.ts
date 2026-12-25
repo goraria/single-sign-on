@@ -11,7 +11,7 @@ vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useEffect: (effect: () => void) => state.effects.push(effect),
 }))
-import { DashboardNavigation } from "@/features/dashboard/role/navigation"
+import { DashboardNavigation } from "@/features/dashboard/components/navigation"
 
 it("starts a replace navigation after mount without clearing the page's persistent spinner", () => {
   expect(DashboardNavigation({ href: "/admin" })).toBeNull()

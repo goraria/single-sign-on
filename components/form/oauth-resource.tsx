@@ -39,7 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
-import { LoadingScreen } from "@/features/shared/loading";
+import { LoadingScreen } from "@/components/shared/loading";
 import { PlatformApplicationsTable } from "@/features/admin/oauth/resource/platform-application";
 import {
   useOAuthScopeRegistryQuery,

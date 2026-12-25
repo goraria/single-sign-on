@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { UserEditor } from "@/components/form/user"
+import { EditPage } from "@/features/admin/user/edit/[id]"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = {
@@ -14,5 +14,5 @@ export default async function EditUserPage({
   await requireAdminPageSession()
 
   const { id } = await params
-  return <UserEditor id={id} />
+  return <EditPage id={id} />
 }

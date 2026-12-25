@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { UserForm } from "@/components/form/user"
+import { CreatePage } from "@/features/admin/user/create"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = {
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export default async function CreateUserPage() {
   await requireAdminPageSession()
 
-  return <UserForm />
+  return <CreatePage />
 }

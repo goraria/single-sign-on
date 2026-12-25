@@ -86,7 +86,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@gorth-com/primitive/default/popover";
-import { LoadingScreen } from "@/features/shared/loading";
+import { LoadingScreen } from "@/components/shared/loading";
 import {
   useAdoptOAuthClientMutation,
   useOAuthScopeRegistryQuery,

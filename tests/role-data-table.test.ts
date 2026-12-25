@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { rolesColumns } from "@/features/admin/role/_components/roles-table/columns";
+import { rolesColumns } from "@/components/admin/roles/roles-table/columns";
 
 describe("shared role data-table", () => {
   it("uses plain headers without sorting for every role column", () => {
@@ -14,7 +14,7 @@ describe("shared role data-table", () => {
     const source = readFileSync(
       fileURLToPath(
         new URL(
-          "../features/admin/role/_components/roles.tsx",
+          "../components/admin/roles/roles.tsx",
           import.meta.url,
         ),
       ),
@@ -30,7 +30,7 @@ describe("shared role data-table", () => {
       existsSync(
         fileURLToPath(
           new URL(
-            "../features/admin/role/_components/roles-table/table.tsx",
+            "../components/admin/roles/roles-table/table.tsx",
             import.meta.url,
           ),
         ),

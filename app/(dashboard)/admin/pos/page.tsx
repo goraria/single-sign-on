@@ -1,7 +1,11 @@
-import { DashboardPlaceholder } from "@/features/dashboard/admin/placeholder";
+import { PointOfSale } from "@/features/admin/pos";
 import { requireAdminPageSession } from "@/layouts/guard";
 
-export const metadata = { title: "POS" };
+export const metadata = {
+  title: "Point of Sale",
+  description: "Browse products, manage held orders, and preview retail checkout with card, cash, and split payments.",
+  robots: { index: false, follow: true },
+};
 
 export default async function Page() {
   await requireAdminPageSession({
@@ -9,5 +13,5 @@ export default async function Page() {
     forbidden: "/dashboard",
   });
 
-  return <DashboardPlaceholder title={metadata.title} />;
+  return <PointOfSale />;
 }

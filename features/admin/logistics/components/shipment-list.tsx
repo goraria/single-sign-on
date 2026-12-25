@@ -1,0 +1,209 @@
+import { Search, SlidersHorizontal } from "@gorth-com/primitive/cores/lucide";
+
+import { Button } from "@gorth-com/primitive/custom/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@gorth-com/primitive/default/card";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@gorth-com/primitive/default/input-group";
+import { ScrollArea } from "@gorth-com/primitive/default/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+import { cn } from "@gorth-com/primitive/cores/cn";
+
+import type { Shipment } from "../data/shipment-data";
+import { getShipmentProgressRingClass, shipmentModeIcons } from "@/utils/renderer";
+
+type ShipmentCardProps = {
+  active?: boolean;
+  onSelectShipment: (shipmentId: Shipment["id"]) => void;
+  shipment: Shipment;
+};
+
+type ShipmentListProps = {
+  onSelectShipment: (shipmentId: Shipment["id"]) => void;
+  selectedShipmentId: Shipment["id"] | null;
+  shipments: Shipment[];
+};
+
+function ShipmentCard({
+  shipment,
+  active,
+  onSelectShipment,
+}: ShipmentCardProps) {
+  const angle = (shipment.progress / 100) * 360;
+  const Icon = shipmentModeIcons[shipment.mode];
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={(event) => {
+        event.currentTarget.blur();
+        onSelectShipment(shipment.id);
+      }}
+      className={cn(
+        "flex w-full flex-col gap-5 rounded-xl border p-3 text-left transition-colors",
+        "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        active && "border-primary bg-muted/50",
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <div>#{shipment.id}</div>
+
+        <div className="flex items-center gap-1">
+          <div
+            style={{ "--angle": `${angle}deg` } as React.CSSProperties}
+          className={getShipmentProgressRingClass(shipment.status)}
+          >
+            <div className="grid size-2 place-items-center rounded-full bg-card">
+              <div className="size-1 rounded-full bg-current" />
+            </div>
+          </div>
+          <div className="text-muted-foreground text-xs">{shipment.status}</div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <div
+            className={cn(
+              `flag:${shipment.origin.countryCode.toUpperCase()}`,
+              "rounded-xs text-3xl outline",
+            )}
+          />
+          <div className="flex flex-col gap-0.5">
+            <div className="font-medium text-xs leading-none">
+              {shipment.origin.country},
+            </div>
+            <div className="text-muted-foreground text-xs">
+              {shipment.origin.display}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-right">
+          <div className="flex flex-col gap-0.5">
+            <div className="font-medium text-xs leading-none">
+              {shipment.destination.country},
+            </div>
+            <div className="text-muted-foreground text-xs">
+              {shipment.destination.display}
+            </div>
+          </div>
+          <div
+            className={cn(
+              `flag:${shipment.destination.countryCode.toUpperCase()}`,
+              "rounded-xs text-3xl outline",
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-0.5">
+        <span
+          className="h-px min-w-0 border-foreground border-t border-dashed"
+          style={{ flexGrow: shipment.progress, flexBasis: 0 }}
+        />
+        <Icon
+          className={cn("size-3.5", shipment.mode === "air" && "rotate-45")}
+        />
+        <span
+          className="h-px min-w-0 border-border border-t border-dashed"
+          style={{ flexGrow: 100 - shipment.progress, flexBasis: 0 }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-muted-foreground text-xs leading-none">
+            Cargo
+          </div>
+          <div className="truncate text-sm tracking-tight">
+            {shipment.cargo}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-muted-foreground text-xs leading-none">ETA</div>
+          <div className="text-sm tabular-nums tracking-tight">
+            {shipment.eta}
+            {shipment.etaMeta && (
+              <span className="ml-1 font-normal text-muted-foreground text-xs">
+                {shipment.etaMeta}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+export function ShipmentList({
+  shipments,
+  selectedShipmentId,
+  onSelectShipment,
+}: ShipmentListProps) {
+  return (
+    <Card className="h-full min-h-0 overflow-hidden rounded-none ring-0">
+      <CardHeader>
+        <CardTitle className="font-normal text-xl">Shipments</CardTitle>
+        <CardAction>
+          <Button size="icon-sm" variant="ghost">
+            <SlidersHorizontal />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden px-0">
+        <Tabs defaultValue="all">
+          <TabsList className="w-full border-b px-4">
+            <TabsTrigger className="text-xs" value="all">
+              All (156)
+            </TabsTrigger>
+            <TabsTrigger className="text-xs" value="in-transit">
+              In Transit (32)
+            </TabsTrigger>
+            <TabsTrigger className="text-xs" value="delivered">
+              Delivered (98)
+            </TabsTrigger>
+            <TabsTrigger className="text-xs" value="delayed">
+              Delayed (9)
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className="px-4">
+          <InputGroup className="h-8">
+            <InputGroupInput
+              className="h-8"
+              aria-label="Search shipments"
+              placeholder="Search shipments..."
+            />
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
+
+        <ScrollArea className="h-0 flex-1">
+          <div className="flex flex-col gap-4 px-4">
+            {shipments.map((shipment) => (
+              <ShipmentCard
+                active={shipment.id === selectedShipmentId}
+                key={shipment.id}
+                shipment={shipment}
+                onSelectShipment={onSelectShipment}
+              />
+            ))}
+          </div>
+        </ScrollArea>
+      </CardContent>
+    </Card>
+  );
+}

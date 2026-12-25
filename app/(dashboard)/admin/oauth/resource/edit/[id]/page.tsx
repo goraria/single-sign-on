@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { OAuthResourceEditor } from "@/components/form/oauth-resource"
+import { EditPage } from "@/features/admin/oauth/resource/edit/[id]"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = { title: "Edit OAuth resource" }
@@ -11,5 +11,5 @@ export default async function EditOAuthResourcePage({
 }) {
   await requireAdminPageSession()
   const { id } = await params
-  return <OAuthResourceEditor id={id} />
+  return <EditPage id={id} />
 }

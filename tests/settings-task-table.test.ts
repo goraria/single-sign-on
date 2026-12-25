@@ -20,7 +20,7 @@ vi.mock("@gorth-com/primitive/custom/data-table", async (importOriginal) => ({
 vi.mock("@gorth-com/primitive/custom/toast", () => ({
   toast: { add: state.notify },
 }));
-import { Tasks } from "@/features/settings/tasks";
+import { Tasks } from "@/features/settings/task";
 
 it("uses the new shared nav and toolbar while retaining demo task filters", () => {
   const html = renderToStaticMarkup(createElement(Tasks));

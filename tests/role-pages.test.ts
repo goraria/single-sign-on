@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest"
 import { roleSidebars } from "@/utils/constant"
 
-vi.mock("@/features/admin/role/_components/roles", () => ({
+vi.mock("@/components/admin/roles/roles", () => ({
   Roles: () => null,
 }))
 
-import { RolesPage } from "@/features/admin/role"
+import { RolesPage } from "@/components/admin/roles"
 import UserRolePage from "@/app/(dashboard)/user/role/page"
 import ViceRolePage from "@/app/(dashboard)/vice/role/page"
 

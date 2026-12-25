@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { ApplicationEditor } from "@/components/form/oauth-client"
+import { EditPage } from "@/features/admin/oauth/client/edit/[id]"
 import { requireAdminPageSession } from "@/layouts/guard"
 
 export const metadata: Metadata = {
@@ -14,5 +14,5 @@ export default async function EditApplicationPage({
   await requireAdminPageSession()
 
   const { id } = await params
-  return <ApplicationEditor id={id} />
+  return <EditPage id={id} />
 }

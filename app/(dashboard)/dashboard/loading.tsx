@@ -1,4 +1,4 @@
-import { LoadingScreen } from "@/features/shared/loading"
+import { LoadingScreen } from "@/components/shared/loading"
 
 export default function Loading() {
   return <LoadingScreen />

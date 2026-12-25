@@ -1,4 +1,4 @@
-import { DashboardPlaceholder } from "@/features/dashboard/admin/placeholder";
+import { HotelPage } from "@/features/admin/hotel";
 import { requireAdminPageSession } from "@/layouts/guard";
 
 export const metadata = { title: "Hotel" };
@@ -9,5 +9,5 @@ export default async function Page() {
     forbidden: "/dashboard",
   });
 
-  return <DashboardPlaceholder title={metadata.title} />;
+  return <HotelPage />;
 }

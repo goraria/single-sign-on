@@ -4,12 +4,12 @@ import { expect, it, vi } from "vitest"
 import { defaultAuthRedirect } from "@/utils/constant"
 import { resolveInternalPath } from "@gorth-com/structure/utils/formatter"
 import { actAuthConfirm } from "@/controllers/auth-confirm"
-vi.mock("@/features/dashboard/role/redirect", () => ({
+vi.mock("@/features/dashboard/components/redirect", () => ({
   DashboardRedirect: () => null,
 }))
 import Page from "@/app/(dashboard)/dashboard/page"
 import Loading from "@/app/(dashboard)/dashboard/loading"
-import { LoadingScreen } from "@/features/shared/loading"
+import { LoadingScreen } from "@/components/shared/loading"
 
 it("shows the infinite spinner while dashboard session routing is pending", () => {
   const page = Page()

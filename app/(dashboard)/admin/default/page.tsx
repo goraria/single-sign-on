@@ -1,4 +1,4 @@
-import Dashboard from "@/features/dashboard/admin/default";
+import Dashboard from "@/features/admin/default";
 import { requireAdminPageSession } from "@/layouts/guard";
 
 export const metadata = { title: "Default" };

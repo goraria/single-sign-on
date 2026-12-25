@@ -1,0 +1,111 @@
+"use client";
+
+import type {
+  ReactTable,
+  RowData,
+} from "@gorth-com/primitive/cores/tanstack/table";
+import { cn } from "@gorth-com/primitive/cores/cn";
+import { ListFilter, X } from "@gorth-com/primitive/cores/lucide";
+
+import { Button } from "@gorth-com/primitive/custom/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@gorth-com/primitive/custom/dropdown";
+import type { DataTableFeatures } from "@/utils/renderer";
+
+import { taskPriorities as priorities } from "@/utils/renderer";
+
+interface TaskPriorityFilterProps<TData extends RowData> {
+  table: ReactTable<DataTableFeatures, TData>;
+}
+
+export function TaskPriorityFilter<TData extends RowData>({
+  table,
+}: TaskPriorityFilterProps<TData>) {
+  const column = table.getColumn("priority");
+
+  if (!column) {
+    return null;
+  }
+
+  const priorityColumn = column;
+  const selectedValues = new Set(priorityColumn.getFilterValue() as string[]);
+
+  function updateFilter(value: string) {
+    if (selectedValues.has(value)) {
+      selectedValues.delete(value);
+    } else {
+      selectedValues.add(value);
+    }
+
+    const filterValues = Array.from(selectedValues);
+    priorityColumn.setFilterValue(
+      filterValues.length ? filterValues : undefined,
+    );
+    table.setPageIndex(0);
+  }
+
+  function clearFilter() {
+    priorityColumn.setFilterValue(undefined);
+    table.setPageIndex(0);
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            className={cn(
+              "border-dashed",
+              selectedValues.size > 0 &&
+                "bg-muted text-foreground border-solid",
+            )}
+          />
+        }
+      >
+        <ListFilter data-icon="inline-start" />
+        Priority
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-50">
+        <DropdownMenuGroup>
+          {priorities.map((priority) => {
+            const isSelected = selectedValues.has(priority.value);
+
+            return (
+              <DropdownMenuCheckboxItem
+                key={priority.value}
+                checked={isSelected}
+                onCheckedChange={() => updateFilter(priority.value)}
+                onSelect={(event) => event.preventDefault()}
+              >
+                <priority.icon className="text-muted-foreground" />
+                {priority.label}
+              </DropdownMenuCheckboxItem>
+            );
+          })}
+        </DropdownMenuGroup>
+        {selectedValues.size > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                onSelect={clearFilter}
+                className="justify-center text-center"
+              >
+                <X />
+                Clear filters
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

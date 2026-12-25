@@ -29,7 +29,17 @@ export function DashboardShell({ children, section }: DashboardShellProps) {
   const isPlaceholder = Object.values(adminPlaceholderNavigation).some(
     ({ url }) => pathname === url,
   );
-  const fitViewport = pathname === "/admin/logistics" || isPlaceholder;
+  const fitViewport =
+    isPlaceholder ||
+    [
+      "/admin/logistics",
+      "/admin/pos",
+      "/admin/products",
+      "/admin/mail",
+      "/admin/chat",
+      "/admin/kanban",
+      "/admin/calendar",
+    ].includes(pathname);
   const auth = useAuth();
   const user = useUser();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -91,15 +101,19 @@ export function DashboardShell({ children, section }: DashboardShellProps) {
           addAccountHref: "/auth/add-account",
         }}
       />
-      <SidebarInset className={cn(
-        "min-h-0 min-w-0",
-        fitViewport ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
-      )}>
+      <SidebarInset
+        className={cn(
+          "min-h-0 min-w-0",
+          fitViewport ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
+        )}
+      >
         <Dashbar auth={auth} />
-        <main className={cn(
-          "flex min-w-0 flex-1 flex-col",
-          fitViewport ? "min-h-0 overflow-hidden" : "shrink-0",
-        )}>
+        <main
+          className={cn(
+            "flex min-w-0 flex-1 flex-col",
+            fitViewport ? "min-h-0 overflow-hidden" : "shrink-0",
+          )}
+        >
           <div className="container mx-auto flex min-h-0 w-full flex-1 flex-col p-6">
             {children}
           </div>

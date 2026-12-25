@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { TableLoading } from "@/features/shared/loading";
+import { TableLoading } from "@/components/shared/loading";
 import Loading from "@/app/(dashboard)/settings/task/loading";
 import { ProgressProvider } from "@gorth-com/primitive/cores/progress/react";
 import { DataTable } from "@gorth-com/primitive/custom/data-table";

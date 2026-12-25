@@ -1,4 +1,4 @@
-import HrDashboard from "@/features/dashboard/admin/hr";
+import HrDashboard from "@/features/admin/hr";
 import { requireAdminPageSession } from "@/layouts/guard";
 
 export const metadata = {

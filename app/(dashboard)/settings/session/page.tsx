@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
-import { AccountSessions } from "@/features/settings/sessions"
+import { AccountSessions } from "@/features/settings/session"
 import { rawGetSession } from "@/services/session"
 
 export const metadata: Metadata = { title: "Active sessions" }

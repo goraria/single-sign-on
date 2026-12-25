@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, it } from "vitest"
-import { shipments } from "@/features/dashboard/admin/logistics/_components/shipment-data"
-import { ShipmentRouteMap } from "@/features/dashboard/admin/logistics/_components/shipment-route-map"
+import { shipments } from "@/features/admin/logistics/data/shipment-data"
+import { ShipmentRouteMap } from "@/features/admin/logistics/components/shipment-route-map"
 
 const shipment = shipments[0]
 
@@ -42,17 +42,17 @@ it("confines logistics scrolling to the shipment list", () => {
   const source = (path: string) =>
     readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
   const logistics = source(
-    "features/dashboard/admin/logistics/_components/logistics.tsx"
+    "features/admin/logistics/components/logistics.tsx"
   )
   expect(logistics).not.toContain("--dashboard-header-height")
   expect(logistics).toContain("h-full min-h-0 flex-1 overflow-hidden")
   expect(logistics).toContain(">(shipments[0].id)")
   const details = source(
-    "features/dashboard/admin/logistics/_components/shipment-details.tsx"
+    "features/admin/logistics/components/shipment-details.tsx"
   )
   expect(details).not.toContain("overflow-auto")
   const list = source(
-    "features/dashboard/admin/logistics/_components/shipment-list.tsx"
+    "features/admin/logistics/components/shipment-list.tsx"
   )
   expect(list).toContain('<ScrollArea className="h-0 flex-1">')
 })

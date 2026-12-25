@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
-import { Tasks } from "@/features/settings/tasks"
+import { Tasks } from "@/features/settings/task"
 import { rawGetSession } from "@/services/session"
 
 export const metadata: Metadata = {

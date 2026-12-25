@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePickerInput } from "@/components/shared/date-picker"
 import { useId, useState } from "react";
 import Link from "next/link";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
@@ -211,15 +212,26 @@ export function AccountPreviewForm() {
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={id + name}>{label}</FieldLabel>
-                  <Input
-                    id={id + name}
-                    name={field.name}
-                    type={type}
-                    value={field.state.value}
-                    aria-invalid={invalid}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                  />
+                  {type === "date" ? (
+                    <DatePickerInput
+                      id={id + name}
+                      name={field.name}
+                      value={field.state.value}
+                      aria-invalid={invalid}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                    />
+                  ) : (
+                    <Input
+                      id={id + name}
+                      name={field.name}
+                      type={type}
+                      value={field.state.value}
+                      aria-invalid={invalid}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                    />
+                  )}
                   <FieldDescription>{description}</FieldDescription>
                   {invalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>

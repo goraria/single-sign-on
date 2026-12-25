@@ -1,4 +1,4 @@
-import CryptoDashboard from "@/features/dashboard/admin/crypto";
+import CryptoDashboard from "@/features/admin/crypto";
 import { requireAdminPageSession } from "@/layouts/guard";
 
 export const metadata = {

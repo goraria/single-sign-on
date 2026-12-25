@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import { rawGetSession } from "@/services/session"
-import { ProfilePage } from "@/features/settings/profile-template"
-import { profile as demoProfile } from "@/features/settings/profile-template/_components/profile-data"
+import { ProfilePage } from "@/features/settings"
+import { profile as demoProfile } from "@/features/settings/data/profile-data"
 
 export const metadata = { title: "Settings" }
 

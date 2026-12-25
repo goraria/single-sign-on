@@ -30,7 +30,7 @@ import {
 } from "@gorth-com/primitive/custom/select";
 import { toast } from "@gorth-com/primitive/custom/toast";
 import { Spinner } from "@gorth-com/primitive/pattern/spinner";
-import { LoadingScreen } from "@/features/shared/loading";
+import { LoadingScreen } from "@/components/shared/loading";
 import { useAuth } from "@/hooks/use-auth";
 import { useUser } from "@/hooks/use-user";
 import { authClient } from "@/lib/auth/client";

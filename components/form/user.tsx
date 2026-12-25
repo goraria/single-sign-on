@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePickerInput } from "@/components/shared/date-picker"
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { userCreateFormSchema, userEditFormSchema } from "@/schemas/user-form";
 
@@ -23,7 +24,7 @@ import {
   SelectValue,
 } from "@gorth-com/primitive/custom/select";
 import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
-import { LoadingScreen } from "@/features/shared/loading";
+import { LoadingScreen } from "@/components/shared/loading";
 import { userRoles } from "@/utils/renderer";
 import {
   useCreateUserMutation,
@@ -305,12 +306,12 @@ export function UserForm({ user }: { user?: AdminUser }) {
             <formApi.Field name="banExpires">
               {(field) => (
                 <TextField label="Ban expires" htmlFor="banExpires">
-                  <Input
+                  <DatePickerInput
                     id="banExpires"
-                    type="datetime-local"
+                    withTime
                     value={field.state.value}
                     onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
+                    onValueChange={(next) => field.handleChange(next)}
                   />
                   {(field.state.meta.isBlurred || field.state.meta.errorMap.onSubmit !== undefined) && !field.state.meta.isValid && (
                     <FieldError errors={field.state.meta.errors} />

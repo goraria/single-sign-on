@@ -31,8 +31,8 @@ vi.mock("@/queries/admin", () => {
     useRevokeOAuthConsentMutation: () => [vi.fn(), {}],
   };
 });
-import { Roles } from "@/features/admin/role/_components/roles";
-import { roles } from "@/features/admin/role/_components/roles-table/data";
+import { Roles } from "@/components/admin/roles/roles";
+import { roles } from "@/components/admin/roles/roles-table/data";
 import { AuditLogs } from "@/features/admin/audit-log";
 import { OAuthConsents } from "@/features/admin/oauth/consent";
 

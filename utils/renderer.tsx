@@ -1,3 +1,6 @@
+import {type LucideIcon,Paperclip,MessageSquare,ListTodo,Flame,Tags,CalendarDays,Package,Hash,Boxes,DollarSign,ShoppingBag,ChevronUp,Minus,CircleDashed,CircleDot,CircleEllipsis} from "@gorth-com/primitive/cores/lucide";
+import type {ColumnId,TaskTeam,TaskInsightLabel,TaskPriority} from "@/features/admin/kanban/components/types";
+import type {ProductStatus} from "@/features/admin/products/data/data";
 import { commerceBindingFormSchema } from "@/schemas/oauth-binding-form";
 import { oauthSigningAlgorithms } from "@/utils/oauth";
 import { cn } from "@gorth-com/primitive/cores/cn";
@@ -27,10 +30,10 @@ import {
   Truck,
   Ship,
 } from "@gorth-com/primitive/cores/lucide";
-import { type FileKind } from "@/features/dashboard/admin/file-manager/_components/data";
-import { type Shipment } from "../features/dashboard/admin/logistics/_components/shipment-data";
-import { type TrendKind } from "../features/dashboard/admin/patient-monitoring/_components/use-patient-vital-series";
-import { type WaveformKind } from "@/features/dashboard/admin/patient-monitoring/_components/vital-waveform";
+import { type FileKind } from "@/features/admin/file-manager/data/data";
+import { type Shipment } from "../features/admin/logistics/data/shipment-data";
+import { type TrendKind } from "../features/admin/patient-monitoring/components/use-patient-vital-series";
+import { type WaveformKind } from "@/features/admin/patient-monitoring/components/vital-waveform";
 
 import {
   ArrowDown,
@@ -987,4 +990,129 @@ export const overviewDocumentReviewerOptions = [
   { label: "Eddie Lake", value: "Eddie Lake" },
   { label: "Jamik Tashpulatov", value: "Jamik Tashpulatov" },
   { label: "Emily Whalen", value: "Emily Whalen" },
+];
+
+export const calendarViews = [
+  { value: "dayGridMonth", label: "Month" },
+  { value: "timeGridWeek", label: "Week" },
+  { value: "timeGridDay", label: "Day" },
+];
+
+export const calendarOptions = [
+  { value: "all", label: "All calendars" },
+  { value: "work", label: "Work" },
+  { value: "personal", label: "Personal" },
+  { value: "team", label: "Team" },
+  { value: "focus", label: "Focus time" },
+];
+
+export const statusIcons: Record<ColumnId, LucideIcon> = {
+  ideas: CircleDashed,
+  planned: Circle,
+  building: CircleDot,
+  qa: CircleEllipsis,
+  shipped: CircleCheck,
+};
+
+export const priorityBadgeConfig: Record<
+  TaskPriority,
+  { icon: LucideIcon; variant: "destructive" | "secondary"; className: string }
+> = {
+  High: {
+    icon: Flame,
+    variant: "destructive",
+    className: "border-transparent",
+  },
+  Low: {
+    icon: Minus,
+    variant: "secondary",
+    className:
+      "bg-slate-500/10 text-slate-700 dark:bg-slate-500/15 dark:text-slate-300",
+  },
+  Medium: {
+    icon: ChevronUp,
+    variant: "secondary",
+    className:
+      "bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+  },
+};
+
+export const tagTones: Record<TaskTeam, string> = {
+  Backend: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  Data: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  Design: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300",
+  Docs: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+  "Finance Ops": "bg-teal-500/10 text-teal-700 dark:text-teal-300",
+  Platform: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+  Product: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
+  QA: "bg-red-500/10 text-red-700 dark:text-red-300",
+  Security: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+};
+export const kanbanHeaderIcons: Record<string, typeof ListTodo> = {
+  title: ListTodo,
+  status: CircleCheck,
+  priority: Flame,
+  team: Tags,
+  owner: User,
+  dueDate: CalendarDays,
+};
+export const kanbanInsightIcons: Record<TaskInsightLabel, LucideIcon> = {
+  Attachments: Paperclip,
+  Comments: MessageSquare,
+  Documents: FileText,
+};
+export const productHeaderIcons: Record<string, typeof Package> = {
+  name: Package,
+  sku: Hash,
+  category: Tags,
+  status: CircleCheck,
+  stock: Boxes,
+  price: DollarSign,
+  sold: ShoppingBag,
+};
+export const productStatusColors: Record<ProductStatus, string> = {
+  Active:
+    "bg-emerald-200 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400",
+  Draft: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  Archived: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+};
+export const adminTaskLabels = [
+  {
+    value: "bug",
+    label: "Bug",
+  },
+  {
+    value: "feature",
+    label: "Feature",
+  },
+  {
+    value: "documentation",
+    label: "Documentation",
+  },
+];
+
+
+export const adminTaskStatusStyles: Record<string, string> = {
+  backlog: "border-muted-foreground/20 bg-muted text-muted-foreground",
+  todo: "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  "in progress":
+    "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  done: "border-green-500/20 bg-green-500/10 text-green-700 dark:text-green-300",
+  canceled: "border-muted-foreground/20 bg-muted text-muted-foreground",
+};
+export const invoiceDateFields: Array<{
+  id: string;
+  label: string;
+  name: "issuedDate" | "paymentDueDate";
+}> = [
+  {
+    id: "issued-date",
+    label: "Issued Date",
+    name: "issuedDate",
+  },
+  {
+    id: "payment-due-date",
+    label: "Due Date",
+    name: "paymentDueDate",
+  },
 ];

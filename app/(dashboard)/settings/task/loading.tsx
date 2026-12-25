@@ -1,4 +1,4 @@
-import { TableLoading } from "@/features/shared/loading"
+import { TableLoading } from "@/components/shared/loading"
 
 export default function Loading() {
   return <TableLoading />
