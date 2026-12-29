@@ -1,7 +1,7 @@
 import { LockKeyhole } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import type { ProfileRecord } from "@/utils/interface";
 
 export function PersonalDetails({ profile }: { profile: ProfileRecord }) {

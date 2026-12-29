@@ -8,16 +8,16 @@ const state = vi.hoisted(() => ({
   notify: vi.fn(),
   refetch: vi.fn(),
 }));
-vi.mock("@gorth-com/primitive/custom/data-table", async (importOriginal) => ({
+vi.mock("@gorth-com/primitive/base/data-table", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@gorth-com/primitive/custom/data-table")
+    typeof import("@gorth-com/primitive/base/data-table")
   >()),
   DataTable: (props: DataTableProps<Record<string, unknown>>) => {
     state.props = props;
     return null;
   },
 }));
-vi.mock("@gorth-com/primitive/custom/toast", () => ({
+vi.mock("@gorth-com/primitive/base/toast", () => ({
   toast: { add: state.notify },
 }));
 vi.mock("@/queries/admin", () => {

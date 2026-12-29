@@ -14,8 +14,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -23,7 +23,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { formatCurrency } from "@/utils/formatter";
 import { financeTransactionsChartConfig as chartConfig } from "@/utils/renderer";
 
@@ -94,7 +94,7 @@ export function TransactionsOverviewCard() {
         <CardTitle className="font-normal">Spending Overview</CardTitle>
         <CardAction>
           <Select defaultValue="weekly">
-            <SelectTrigger className="w-28" size="sm">
+            <SelectTrigger className="w-28" size="default">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

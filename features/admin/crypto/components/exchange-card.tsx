@@ -6,23 +6,23 @@ import { cn } from "@gorth-com/primitive/cores/cn";
 import { ArrowDownUp } from "@gorth-com/primitive/cores/lucide";
 
 import { SimpleIcon } from "@/components/dashboard/simple-icon";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import {
   InputGroup,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Select,
   SelectContent,
@@ -30,7 +30,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import {
   type CryptoAsset,
@@ -71,7 +71,7 @@ function ExchangeAssetSelect({
         if (selectedAsset) onChange(selectedAsset.symbol);
       }}
     >
-      <SelectTrigger size="sm" aria-label={label} className="bg-background">
+      <SelectTrigger size="default" aria-label={label} className="bg-background">
         <SelectValue>
           <SimpleIcon
             icon={asset.icon}
@@ -142,7 +142,7 @@ function ExchangeAmountField({
           onChange={onAssetChange}
         />
       </div>
-      <InputGroup className="h-8">
+      <InputGroup className="h-9">
         <InputGroupInput
           id={id}
           inputMode="decimal"
@@ -224,7 +224,7 @@ export function ExchangeCard() {
               <Button
                 type="button"
                 variant="secondary"
-                size="xs"
+                size="default"
                 onClick={() => setAmount(String(payAsset.amount / 2))}
               >
                 50%
@@ -232,7 +232,7 @@ export function ExchangeCard() {
               <Button
                 type="button"
                 variant="secondary"
-                size="xs"
+                size="default"
                 onClick={() => setAmount(String(payAsset.amount))}
               >
                 Max
@@ -242,7 +242,7 @@ export function ExchangeCard() {
           <div className="relative flex h-0 items-center justify-center">
             <Button
               type="button"
-              size="icon-xs"
+              size="icon"
               variant="outline"
               className="bg-card ring-card ring-4"
               aria-label="Swap exchange assets"

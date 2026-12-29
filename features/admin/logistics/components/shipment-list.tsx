@@ -1,20 +1,20 @@
 import { Search, SlidersHorizontal } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
-import { ScrollArea } from "@gorth-com/primitive/default/scroll-area";
-import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/input-group";
+import { ScrollArea } from "@gorth-com/primitive/base/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/base/tabs";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import type { Shipment } from "../data/shipment-data";
@@ -155,7 +155,7 @@ export function ShipmentList({
       <CardHeader>
         <CardTitle className="font-normal text-xl">Shipments</CardTitle>
         <CardAction>
-          <Button size="icon-sm" variant="ghost">
+          <Button size="icon" variant="ghost">
             <SlidersHorizontal />
           </Button>
         </CardAction>
@@ -179,9 +179,9 @@ export function ShipmentList({
         </Tabs>
 
         <div className="px-4">
-          <InputGroup className="h-8">
+          <InputGroup className="h-9">
             <InputGroupInput
-              className="h-8"
+              className="h-9"
               aria-label="Search shipments"
               placeholder="Search shipments..."
             />

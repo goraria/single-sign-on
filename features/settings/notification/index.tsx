@@ -2,19 +2,19 @@
 
 import { useState } from "react";
 import { BellRing, Save } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+} from "@gorth-com/primitive/base/card";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   NativeSelect,
   NativeSelectOption,
-} from "@gorth-com/primitive/default/native-select";
+} from "@gorth-com/primitive/base/native-select";
 
 const notificationRows = [
   "New products and offers",

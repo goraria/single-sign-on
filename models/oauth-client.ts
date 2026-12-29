@@ -202,12 +202,20 @@ export async function rawListSsoApplicationsManagement(
         )
         .limit(options.limit)
         .offset(offset),
-      database.select({ total: count() }).from(oauthClient).where(where),
+      database
+        .select({
+          total: count(),
+          enabled: count(sql`case when ${enabledClient()} then 1 end`),
+          publicClients: count(sql`case when ${oauthClient.public} then 1 end`),
+          pkce: count(sql`case when ${oauthClient.requirePKCE} is not false then 1 end`),
+        })
+        .from(oauthClient)
+        .where(where),
     ])
 
     return {
       items: applications.map(formatSsoApplication),
-      total: totals[0]?.total ?? 0,
+      ...totals[0],
       page: options.page,
       limit: options.limit,
     }

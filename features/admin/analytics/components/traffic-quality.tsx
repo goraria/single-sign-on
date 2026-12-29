@@ -15,8 +15,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import { analyticsTrafficQualityChartConfig as chartConfig } from "@/utils/renderer";
 
 

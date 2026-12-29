@@ -1,6 +1,6 @@
 import { TrendingUp } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Item,
   ItemActions,
@@ -8,7 +8,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@gorth-com/primitive/default/item";
+} from "@gorth-com/primitive/base/item";
 
 export function FinanceNotification() {
   return (
@@ -23,7 +23,7 @@ export function FinanceNotification() {
         </ItemDescription>
       </ItemContent>
       <ItemActions>
-        <Button size="sm" variant="outline">
+        <Button size="default" variant="outline">
           View details
         </Button>
       </ItemActions>

@@ -1,6 +1,6 @@
 import { Wallet } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Select,
   SelectContent,
@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import { AccountActivityTable } from "./components/account-activity";
 import { ExchangeAllocation } from "./components/exchange-allocation";
@@ -36,7 +36,7 @@ export default function CryptoDashboard() {
               label: currency,
             }))}
           >
-            <SelectTrigger size="sm" aria-label="Display currency">
+            <SelectTrigger size="default" aria-label="Display currency">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">
@@ -53,7 +53,7 @@ export default function CryptoDashboard() {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Button size="sm" type="button" disabled>
+          <Button size="default" type="button" disabled>
             <Wallet data-icon="inline-start" />
             Connect wallet
           </Button>

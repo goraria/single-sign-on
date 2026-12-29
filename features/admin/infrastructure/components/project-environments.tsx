@@ -16,13 +16,13 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 
 import { SimpleIcon } from "@/components/dashboard/simple-icon";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@gorth-com/primitive/custom/collapsible";
+} from "@gorth-com/primitive/base/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   Table,
   TableBody,
@@ -38,7 +38,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import type {
   InfrastructureEnvironment,
@@ -56,7 +56,7 @@ export function ProjectEnvironments({ group }: { group: InfrastructureGroup }) {
           render={
             <Button
               variant="ghost"
-              className="group -ml-2 h-auto w-full justify-start gap-2 px-2 py-1 hover:bg-transparent aria-expanded:bg-transparent sm:flex-1"
+              className="group -ml-2 h-9 w-full justify-start gap-2 px-2 py-1 hover:bg-transparent aria-expanded:bg-transparent sm:flex-1"
             />
           }
         >
@@ -71,13 +71,13 @@ export function ProjectEnvironments({ group }: { group: InfrastructureGroup }) {
           </div>
         </CollapsibleTrigger>
         <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
-          <Button variant="ghost" size="sm" className="-ml-1.5 sm:ml-0">
+          <Button variant="ghost" size="default" className="-ml-1.5 sm:ml-0">
             <Plus data-icon="inline-start" />
             Add Environment
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="icon-sm" />}
+              render={<Button variant="outline" size="icon" />}
             >
               <EllipsisVertical />
             </DropdownMenuTrigger>
@@ -256,7 +256,7 @@ function EnvironmentTable({ rows }: { rows: InfrastructureEnvironment[] }) {
                     render={
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon"
                         className="-mr-2"
                       />
                     }

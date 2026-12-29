@@ -8,9 +8,9 @@ import {
 import {
   AvatarGroup,
   AvatarGroupCount,
-} from "@gorth-com/primitive/custom/avatar";
+} from "@gorth-com/primitive/base/avatar";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -18,7 +18,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 const customerInitials = ["EM", "OW", "NO", "MM"] as const;
 
@@ -60,12 +60,12 @@ export function CustomerReviews() {
             <div className="flex gap-1">
               <Button
                 aria-label="Previous review"
-                size="icon-xs"
+                size="icon"
                 variant="outline"
               >
                 <ArrowLeft />
               </Button>
-              <Button aria-label="Next review" size="icon-xs" variant="outline">
+              <Button aria-label="Next review" size="icon" variant="outline">
                 <ArrowRight />
               </Button>
             </div>

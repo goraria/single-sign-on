@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { Asterisk, Loader2, LogIn } from "@gorth-com/primitive/cores/lucide";
 
-import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { PasswordInput } from "@gorth-com/primitive/base/input-password";
 import { SocialForm } from "@/components/auth/social-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
@@ -23,14 +23,14 @@ import {
 } from "@/utils/oauth";
 import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
 import { defaultAuthRedirect } from "@/utils/constant";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { StatusInput as Input } from "@gorth-com/primitive/base/input-status";
 import {
   Field,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 
 export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
   const [submitError, setSubmitError] = useState<string | null>(null);

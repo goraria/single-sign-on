@@ -46,10 +46,10 @@ import {
 } from "@gorth-com/primitive/cores/recharts";
 
 import { useIsMobile } from "@gorth-com/primitive/hooks/use-mobile";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   Drawer,
   DrawerClose,
@@ -59,7 +59,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@gorth-com/primitive/custom/drawer";
+} from "@gorth-com/primitive/base/drawer";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -68,15 +68,15 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Input } from "@gorth-com/primitive/default/input";
-import { Label } from "@gorth-com/primitive/default/label";
+} from "@gorth-com/primitive/base/dropdown";
+import { Input } from "@gorth-com/primitive/base/input";
+import { Label } from "@gorth-com/primitive/base/label";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/default/empty";
+} from "@gorth-com/primitive/base/empty";
 import {
   Select,
   SelectContent,
@@ -84,8 +84,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/select";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Table,
   TableBody,
@@ -93,13 +93,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import {
   GripVerticalIcon,
   CircleCheckIcon,
@@ -151,7 +151,7 @@ function DragHandle({ id }: { id: number }) {
       {...listeners}
       variant="ghost"
       size="icon"
-      className="size-7 text-muted-foreground hover:bg-transparent"
+      className="size-9 text-muted-foreground hover:bg-transparent"
     >
       <GripVerticalIcon />
       <span className="sr-only">Drag to reorder</span>
@@ -168,28 +168,22 @@ function createColumns(update: UpdateSection) {
     columnHelper.display({
       id: "select",
       header: ({ table }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
-              table.getIsSomePageRowsSelected() &&
-              !table.getIsAllPageRowsSelected()
-            }
-            onCheckedChange={(value) =>
-              table.toggleAllPageRowsSelected(!!value)
-            }
-            aria-label="Select all"
-          />
-        </div>
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected()}
+          indeterminate={
+            table.getIsSomePageRowsSelected() &&
+            !table.getIsAllPageRowsSelected()
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
       ),
       cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
-        </div>
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
       ),
       enableSorting: false,
       enableHiding: false,
@@ -256,7 +250,7 @@ function createColumns(update: UpdateSection) {
             >
               <SelectTrigger
                 className="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
-                size="sm"
+                size="default"
                 id={`${row.original.id}-reviewer`}
               >
                 <SelectValue placeholder="Assign reviewer" />
@@ -283,7 +277,7 @@ function createColumns(update: UpdateSection) {
             render={
               <Button
                 variant="ghost"
-                className="flex size-8 text-muted-foreground data-open:bg-muted"
+                className="flex size-9 text-muted-foreground data-open:bg-muted"
                 size="icon"
               />
             }
@@ -323,7 +317,7 @@ function SectionNumber({
     <Input
       aria-label={field === "target" ? "Target" : "Limit"}
       inputMode="numeric"
-      className="h-8 w-16 text-right"
+      className="h-9 w-16 text-right"
       defaultValue={section[field]}
       onBlur={(event) => {
         const value = event.currentTarget.value.trim();
@@ -441,7 +435,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
         >
           <SelectTrigger
             className="flex w-fit @4xl/main:hidden"
-            size="sm"
+            size="default"
             id="view-selector"
           >
             <SelectValue placeholder="Select a view" />
@@ -469,7 +463,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" />}
+              render={<Button variant="outline" size="default" />}
             >
               <Columns3Icon data-icon="inline-start" />
               Columns
@@ -501,7 +495,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" size="sm" disabled aria-label="Add section">
+          <Button variant="outline" size="default" disabled aria-label="Add section">
             <PlusIcon />
             <span className="hidden lg:inline">Add Section</span>
           </Button>
@@ -582,7 +576,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
                   value: `${pageSize}`,
                 }))}
               >
-                <SelectTrigger size="sm" className="w-20" id="rows-per-page">
+                <SelectTrigger size="default" className="w-20" id="rows-per-page">
                   <SelectValue placeholder={table.state.pagination.pageSize} />
                 </SelectTrigger>
                 <SelectContent side="top">
@@ -603,7 +597,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
             <div className="ml-auto flex items-center gap-2 lg:ml-0">
               <Button
                 variant="outline"
-                className="hidden h-8 w-8 p-0 lg:flex"
+                className="hidden h-9 w-9 p-0 lg:flex"
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
@@ -612,7 +606,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
               </Button>
               <Button
                 variant="outline"
-                className="size-8"
+                className="size-9"
                 size="icon"
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
@@ -622,7 +616,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
               </Button>
               <Button
                 variant="outline"
-                className="size-8"
+                className="size-9"
                 size="icon"
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
@@ -632,7 +626,7 @@ export function OverviewTable({ data: initialData }: { data: Section[] }) {
               </Button>
               <Button
                 variant="outline"
-                className="hidden size-8 lg:flex"
+                className="hidden size-9 lg:flex"
                 size="icon"
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}

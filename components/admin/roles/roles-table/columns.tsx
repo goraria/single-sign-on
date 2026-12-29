@@ -3,8 +3,8 @@
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { MoreVertical } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { Role } from "@/utils/interface";
 
 export const rolesColumns: DataTableProps<Role>["columns"] = (
@@ -123,7 +123,7 @@ export const rolesColumns: DataTableProps<Role>["columns"] = (
               render={
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Open actions"
                 />
               }

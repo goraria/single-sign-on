@@ -1,12 +1,12 @@
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Progress } from "@gorth-com/primitive/default/progress";
+} from "@gorth-com/primitive/base/card";
+import { Progress } from "@gorth-com/primitive/base/progress";
 
 export function WeeklySummaryCard() {
   return (
@@ -14,7 +14,7 @@ export function WeeklySummaryCard() {
       <CardHeader>
         <CardTitle>This Week</CardTitle>
         <CardAction>
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
+          <Button variant="ghost" size="default" className="text-muted-foreground">
             View all
           </Button>
         </CardAction>

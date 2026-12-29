@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Dialog,
   DialogClose,
@@ -9,8 +9,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@gorth-com/primitive/custom/dialog";
-import { FieldGroup } from "@gorth-com/primitive/custom/field";
+} from "@gorth-com/primitive/base/dialog";
+import { FieldGroup } from "@gorth-com/primitive/base/field";
 import { ProductFields, useProductForm } from "./product-fields";
 import type { Product } from "../data/data";
 interface ProductFormProps {

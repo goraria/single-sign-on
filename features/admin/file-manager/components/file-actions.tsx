@@ -6,7 +6,7 @@ import {
   Trash2,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { FileActionsProps } from "@/utils/interface";
 
 export function FileActions({ file, onToggleStar }: FileActionsProps) {
@@ -24,7 +24,7 @@ export function FileActions({ file, onToggleStar }: FileActionsProps) {
         render={
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={`Actions for ${file.name}`}
           />
         }

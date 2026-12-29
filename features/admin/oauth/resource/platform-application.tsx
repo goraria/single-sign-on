@@ -6,24 +6,24 @@ import {
   useDraggable,
   useDroppable,
 } from "@gorth-com/primitive/cores/dnd-kit/react/index";
-import { GripVertical } from "@gorth-com/primitive/cores/lucide";
+import { GripVertical, RotateCw } from "@gorth-com/primitive/cores/lucide";
 import { useQueryClient } from "@gorth-com/primitive/cores/tanstack/query";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { Button } from "@gorth-com/primitive/base/button";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
+import { toast } from "@gorth-com/primitive/base/toast";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Empty,
   EmptyContent,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/default/empty";
-import { Switch } from "@gorth-com/primitive/default/switch";
+} from "@gorth-com/primitive/base/empty";
+import { Switch } from "@gorth-com/primitive/base/switch";
 import { normalizeFetcherError } from "@gorth-com/primitive/utils/fetcher";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import {
@@ -248,9 +248,8 @@ export function PlatformApplicationsTable({ resourceId }: { resourceId: string }
           Sync bindings
         </Button>
       </div>
-      <DataTable
+      <DataTable inset
         nav={{ name: "Platform applications" }}
-        feat="icon"
         columns={columns}
         data={rows}
         rowCount={rows.length}
@@ -262,7 +261,18 @@ export function PlatformApplicationsTable({ resourceId }: { resourceId: string }
         enableRowSelection={false}
         emptyMessage="No applications configured"
         loading={applications.isPending}
-        onReload={changing ? undefined : () => void applications.refetch()}
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Reload"
+            disabled={disabled || applications.isPending}
+            onClick={() => void applications.refetch()}
+          >
+            <RotateCw aria-hidden="true" />
+          </Button>
+        }
       />
     </DragDropProvider>
   );

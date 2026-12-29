@@ -8,8 +8,8 @@ import {
   Field,
   FieldError,
   FieldLabel,
-} from "@gorth-com/primitive/custom/field";
-import { Input } from "@gorth-com/primitive/custom/input";
+} from "@gorth-com/primitive/base/field";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Select,
   SelectContent,
@@ -17,8 +17,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { Textarea } from "@gorth-com/primitive/custom/textarea";
+} from "@gorth-com/primitive/base/select";
+import { Textarea } from "@gorth-com/primitive/base/textarea";
 
 import { categories, statuses } from "../data/data";
 import { ProductImagesField } from "./product-images-field";

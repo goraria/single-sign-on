@@ -13,17 +13,17 @@ import {
   Avatar,
   AvatarBadge,
   AvatarFallback,
-} from "@gorth-com/primitive/custom/avatar";
-import { Button } from "@gorth-com/primitive/custom/button";
+} from "@gorth-com/primitive/base/avatar";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@gorth-com/primitive/custom/collapsible";
-import { ScrollArea } from "@gorth-com/primitive/custom/scroll-area";
-import { Separator } from "@gorth-com/primitive/custom/separator";
-import { useSidebar } from "@gorth-com/primitive/custom/sidebar";
-import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/collapsible";
+import { ScrollArea } from "@gorth-com/primitive/base/scroll-area";
+import { Separator } from "@gorth-com/primitive/base/separator";
+import { useSidebar } from "@gorth-com/primitive/base/sidebar";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/base/tabs";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import type { Conversation } from "./data";

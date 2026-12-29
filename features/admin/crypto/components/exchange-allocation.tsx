@@ -7,13 +7,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/chart";
 
 import { exchangeAllocations, portfolioBalanceUsd } from "../data/data";
 

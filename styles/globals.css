@@ -13,3 +13,13 @@
 @source "../lib";
 @source "../providers";
 @source "../utils";
+
+@layer utilities {
+  [data-slot="table"] :is(th, td):has(> [data-slot="checkbox"]) {
+    @apply w-12 min-w-12 px-0;
+  }
+
+  [data-slot="table"] :is(th, td) > [data-slot="checkbox"] {
+    @apply mx-auto;
+  }
+}

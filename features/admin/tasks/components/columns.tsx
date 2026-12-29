@@ -14,9 +14,9 @@ import {
   RotateCcw,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/custom/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +29,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { Task } from "./data";
@@ -109,7 +109,6 @@ export const columns: ColumnDef<DataTableFeatures, Task>[] = [
             }
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(value)}
             aria-label="Select all"
-            className="translate-y-0.5"
           />
         )}
       </Subscribe>
@@ -124,7 +123,6 @@ export const columns: ColumnDef<DataTableFeatures, Task>[] = [
             checked={checked}
             onCheckedChange={(value) => row.toggleSelected(value)}
             aria-label="Select row"
-            className="translate-y-0.5"
           />
         )}
       </Subscribe>

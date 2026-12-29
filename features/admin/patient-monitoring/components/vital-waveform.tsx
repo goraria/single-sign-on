@@ -5,7 +5,7 @@ import {
   YAxis,
 } from "@gorth-com/primitive/cores/recharts";
 
-import { ChartContainer } from "@gorth-com/primitive/default/chart";
+import { ChartContainer } from "@gorth-com/primitive/base/chart";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { getVerticalGridCoordinates } from "./chart-grid";

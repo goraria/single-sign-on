@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 export default function CareersPage() {
   return (

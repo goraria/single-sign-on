@@ -19,7 +19,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/auth/sign-in" }));
 vi.mock("@bprogress/next", () => ({
   useProgress: () => ({ start: fixture.start, stop: fixture.stop }),
 }));
-vi.mock("@gorth-com/primitive/custom/toast", () => ({
+vi.mock("@gorth-com/primitive/base/toast", () => ({
   toast: { add: fixture.toast },
 }));
 import { ProgressProvider, useProgress, type ProgressValue } from "@gorth-com/primitive/hooks/use-progress";

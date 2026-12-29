@@ -7,22 +7,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { Modal } from "@/components/element/modal";
 import { useRouter } from "next/navigation";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { Label } from "@gorth-com/primitive/default/label";
-import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+} from "@gorth-com/primitive/base/card";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { Label } from "@gorth-com/primitive/base/label";
+import { StatusInput as Input } from "@gorth-com/primitive/base/input-status";
 import {
   Field,
   FieldError,
   FieldGroup,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import { Info } from "@gorth-com/primitive/cores/lucide";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import {
@@ -30,7 +30,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@gorth-com/primitive/custom/tooltip";
+} from "@gorth-com/primitive/base/tooltip";
 import {
   Select,
   SelectGroup,
@@ -38,7 +38,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { LoadingScreen } from "@/components/shared/loading";
 import { PlatformApplicationsTable } from "@/features/admin/oauth/resource/platform-application";
 import {
@@ -74,13 +74,9 @@ function ResourceHelp({
   return (
     <Tooltip>
       <TooltipTrigger
-        render={
-          <button
-            type="button"
-            aria-label={`About ${label}`}
-            className="inline-flex shrink-0 text-muted-foreground"
-          />
-        }
+        type="button"
+        aria-label={`About ${label}`}
+        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Info className="size-4" aria-hidden="true" />
       </TooltipTrigger>
@@ -454,7 +450,7 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                     </TextField>
                   )}
                 </formApi.Field>
-                <div className="sm:col-span-2">
+                <div className="grid gap-4 sm:col-span-2">
                   <formApi.Field name="serviceKey">
                     {(field) => (
                       <TextField
@@ -507,31 +503,29 @@ export function OAuthResourceForm({ resource }: { resource?: OAuthResource }) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4">
-                <div className="flex items-center gap-2">
-                  <formApi.Field name="restrictScopes">
-                    {(field) => (
-                      <Field orientation="horizontal">
-                        <Checkbox
-                          id="resource-restrictScopes"
-                          name={field.name}
-                          checked={field.state.value}
-                          onBlur={field.handleBlur}
-                          onCheckedChange={(checked) =>
-                            field.handleChange(Boolean(checked))
-                          }
-                        />
-                        <Label htmlFor="resource-restrictScopes">
-                          Restrict allowed scopes
-                        </Label>
-                        <FieldError errors={field.state.meta.errors} />
-                      </Field>
-                    )}
-                  </formApi.Field>
-                  <ResourceHelp label="allowed scope restrictions">
-                    An empty restricted list denies all scopes. With the
-                    restriction off, provider and client policies still apply.
-                  </ResourceHelp>
-                </div>
+                <formApi.Field name="restrictScopes">
+                  {(field) => (
+                    <Field orientation="horizontal">
+                      <Checkbox
+                        id="resource-restrictScopes"
+                        name={field.name}
+                        checked={field.state.value}
+                        onBlur={field.handleBlur}
+                        onCheckedChange={(checked) =>
+                          field.handleChange(Boolean(checked))
+                        }
+                      />
+                      <Label htmlFor="resource-restrictScopes">
+                        Restrict allowed scopes
+                      </Label>
+                      <ResourceHelp label="allowed scope restrictions">
+                        An empty restricted list denies all scopes. With the
+                        restriction off, provider and client policies still apply.
+                      </ResourceHelp>
+                      <FieldError errors={field.state.meta.errors} />
+                    </Field>
+                  )}
+                </formApi.Field>
                 {form.restrictScopes ? (
                   <formApi.Field name="allowedScopes">
                     {(field) => (

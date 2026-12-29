@@ -2,21 +2,21 @@ import { ChevronRight } from "@gorth-com/primitive/cores/lucide";
 import { financeShortcutItems } from "@/utils/renderer";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Field } from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/card";
+import { Field } from "@gorth-com/primitive/base/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 
 const contacts = [
   { id: 1, initials: "AR" },
@@ -75,7 +75,7 @@ export function QuickActions() {
                   key={shortcut.id}
                   className="flex flex-col items-center gap-2.5"
                 >
-                  <Button variant="outline" className="size-12 rounded-full">
+                  <Button variant="outline" className="size-9 rounded-full">
                     <Icon className="size-5" />
                   </Button>
                   <span className="text-center text-muted-foreground text-xs">

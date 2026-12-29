@@ -13,7 +13,7 @@ import {
   UsersRound,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,8 +24,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+} from "@gorth-com/primitive/base/dropdown";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -38,11 +38,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/sidebar";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/custom/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { accounts, type MailNavItem, mailNavigation } from "./data";
@@ -141,7 +141,7 @@ export function MailSidebar() {
         </div>
 
         <Button
-          size={isCollapsed ? "icon-sm" : "sm"}
+          size={isCollapsed ? "icon" : "default"}
           variant="outline"
           className="group-data-[state=expanded]:w-full"
         >
@@ -177,7 +177,7 @@ function renderNavItem(nav: MailNavItem) {
     <SidebarMenuItem key={nav.id}>
       <SidebarMenuButton
         className="[&_svg]:size-3.5"
-        size="sm"
+        size="default"
         isActive={nav.isActive}
         tooltip={nav.title}
       >

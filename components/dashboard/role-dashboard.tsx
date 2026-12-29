@@ -5,9 +5,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+} from "@gorth-com/primitive/base/card";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import type { DashboardRole } from "@/utils/formatter";
 
 export function RoleDashboard({

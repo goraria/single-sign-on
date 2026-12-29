@@ -20,8 +20,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import { trafficConfig } from "@/utils/renderer";
 
 

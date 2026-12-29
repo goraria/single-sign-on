@@ -6,8 +6,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/custom/card";
-import { Empty, EmptyDescription } from "@gorth-com/primitive/custom/empty";
+} from "@gorth-com/primitive/base/card";
+import { Empty, EmptyDescription } from "@gorth-com/primitive/base/empty";
 import type { DataTableFeatures } from "@gorth-com/primitive/utils/interface";
 
 import type { AdminUser as UserRow } from "@/utils/interface";
@@ -17,7 +17,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@gorth-com/primitive/custom/avatar";
+} from "@gorth-com/primitive/base/avatar";
 import { formatUserInitials } from "@gorth-com/primitive/utils/formatter";
 import { renderUserStatus, renderUserRole } from "@/utils/renderer";
 import { formatDate } from "@/utils/formatter";

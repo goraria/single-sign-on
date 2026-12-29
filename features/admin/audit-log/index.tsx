@@ -1,27 +1,28 @@
 "use client";
 
+import { ManagementOverview } from "@/components/admin/management-overview";
 import { AuditDatesForm } from "@/components/form/audit-dates";
 
 
 import { useRef, useState } from "react";
 import { endOfDay, startOfDay } from "date-fns";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@gorth-com/primitive/default/dialog";
+} from "@gorth-com/primitive/base/dialog";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
@@ -182,6 +183,11 @@ export function AuditLogs() {
           {query.error.message}
         </p>
       )}
+      <ManagementOverview
+        section="audit"
+        data={query.data}
+        loading={query.isLoading}
+      />
       <DataTable
         inset
         rowClassName="[&>td:last-child]:text-center"

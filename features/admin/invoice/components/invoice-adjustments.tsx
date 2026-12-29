@@ -1,11 +1,11 @@
 import type { InvoiceFields } from "./invoice";
 
-import { Field, FieldLabel } from "@gorth-com/primitive/custom/field";
+import { Field, FieldLabel } from "@gorth-com/primitive/base/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import { invoiceTaxOptions } from "./data";
 
@@ -35,7 +35,7 @@ export function InvoiceAdjustments({ form }: { form: InvoiceFields }) {
                   if (v !== null) field.handleChange(v);
                 }}
               >
-                <SelectTrigger className="h-10 w-full">
+                <SelectTrigger className="h-9 w-full">
                   <SelectValue placeholder="Select tax" />
                 </SelectTrigger>
                 <SelectContent>
@@ -63,7 +63,7 @@ export function InvoiceAdjustments({ form }: { form: InvoiceFields }) {
                     if (v !== null) field.handleChange(v);
                   }}
                 >
-                  <SelectTrigger className="h-10 w-full">
+                  <SelectTrigger className="h-9 w-full">
                     <SelectValue placeholder="Discount type" />
                   </SelectTrigger>
                   <SelectContent>

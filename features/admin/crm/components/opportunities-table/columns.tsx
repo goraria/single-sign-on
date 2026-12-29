@@ -4,9 +4,9 @@ import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
 import { Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
 import { Pencil } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import type { DataTableFeatures } from "@/utils/renderer";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
@@ -137,7 +137,7 @@ export const opportunitiesColumns: ColumnDef<
         <Button
           variant="ghost"
           size="icon"
-          className="size-8 rounded-full text-muted-foreground hover:bg-transparent focus-visible:bg-transparent"
+          className="size-9 rounded-full text-muted-foreground hover:bg-transparent focus-visible:bg-transparent"
         >
           <Pencil />
           <span className="sr-only">Edit opportunity</span>

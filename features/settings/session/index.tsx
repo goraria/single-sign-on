@@ -1,14 +1,14 @@
 "use client";
 
 import { MonitorSmartphone, Trash2 } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/card";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { formatDateTime } from "@/utils/formatter";
 import {
   useAccountSessionsQuery,

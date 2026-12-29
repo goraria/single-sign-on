@@ -3,14 +3,14 @@
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { Flame, MoreVertical, Plus } from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@gorth-com/primitive/custom/collapsible";
+} from "@gorth-com/primitive/base/collapsible";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { tagTones } from "@/utils/renderer";

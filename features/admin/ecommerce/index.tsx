@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { Settings2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Select,
   SelectContent,
@@ -9,8 +9,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/select";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 import { CustomerReviews } from "./components/customer-reviews";
 import { Inventory } from "./components/inventory";
@@ -35,7 +35,7 @@ export default function Page() {
 
         <div className="flex flex-wrap items-end justify-end gap-2 lg:w-fit">
           <Select defaultValue="this-month">
-            <SelectTrigger className="w-34" id="ecommerce-period" size="sm">
+            <SelectTrigger className="w-34" id="ecommerce-period" size="default">
               <SelectValue placeholder="This Month" />
             </SelectTrigger>
             <SelectContent>
@@ -49,7 +49,7 @@ export default function Page() {
           </Select>
 
           <Select defaultValue="all-channels">
-            <SelectTrigger className="w-40" id="ecommerce-channel" size="sm">
+            <SelectTrigger className="w-40" id="ecommerce-channel" size="default">
               <SelectValue placeholder="All Channels" />
             </SelectTrigger>
             <SelectContent>
@@ -65,7 +65,7 @@ export default function Page() {
 
           <Separator orientation="vertical" />
 
-          <Button size="icon-sm" variant="outline">
+          <Button size="icon" variant="outline">
             <Settings2 />
           </Button>
         </div>

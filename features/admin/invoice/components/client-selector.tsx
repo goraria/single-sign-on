@@ -1,9 +1,9 @@
 import type { InvoiceFields } from "./invoice";
 import { Plus } from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Field, FieldLabel } from "@gorth-com/primitive/custom/field";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Field, FieldLabel } from "@gorth-com/primitive/base/field";
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { invoiceClients } from "./data";
@@ -46,7 +46,7 @@ export function ClientSelector({ form }: { form: InvoiceFields }) {
                   }
                 }}
               >
-                <SelectTrigger className="w-full data-[size=default]:h-auto">
+                <SelectTrigger className="w-full data-[size=default]:h-9">
                   <SelectValue placeholder="Select client">
                     <div className="flex items-center gap-1.5">
                       <Avatar className="after:rounded-md">

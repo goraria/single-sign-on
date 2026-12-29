@@ -6,7 +6,7 @@ import { oauthResourceSeeds } from "@/database/seeds/oauth-resources";
 import { adminServices } from "@/utils/constant";
 import type { OAuthResource } from "@/utils/interface";
 
-vi.mock("@gorth-com/primitive/default/dialog", () => {
+vi.mock("@gorth-com/primitive/base/dialog", () => {
   const element = ({ children }: { children: ReactNode }) =>
     createElement("div", null, children);
   return {

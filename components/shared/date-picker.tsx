@@ -3,19 +3,19 @@
 import { useId, useState, type ComponentProps } from "react"
 import { format, isValid, parse } from "@gorth-com/primitive/cores/date-fns"
 import { CalendarIcon } from "@gorth-com/primitive/cores/lucide"
-import { Calendar } from "@gorth-com/primitive/custom/calendar"
-import { Input } from "@gorth-com/primitive/custom/input"
+import { Calendar } from "@gorth-com/primitive/base/calendar"
+import { Input } from "@gorth-com/primitive/base/input"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group"
+} from "@gorth-com/primitive/base/input-group"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@gorth-com/primitive/custom/popover"
+} from "@gorth-com/primitive/base/popover"
 
 const displayFormat = "MMMM dd, yyyy"
 const storageFormat = "yyyy-MM-dd"
@@ -155,7 +155,7 @@ export function DatePickerInput({
             >
               <PopoverTrigger
                 render={
-                  <InputGroupButton
+                  <InputGroupButton className="size-9"
                     type="button"
                     variant="ghost"
                     size="icon-xs"

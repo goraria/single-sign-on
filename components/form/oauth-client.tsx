@@ -9,7 +9,7 @@ import { oauthClientFormSchema } from "@/schemas/oauth-client-form";
 
 import { Modal } from "@/components/element/modal";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,7 +17,7 @@ import {
   InputGroupInput,
   InputGroupAddon,
   InputGroupButton,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   forgetOAuthCredential,
   handoffOAuthCredential,
@@ -28,16 +28,16 @@ import {
   toSsoApplicationFormState,
   toSsoApplicationPayload,
 } from "@/utils/formatter";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+} from "@gorth-com/primitive/base/card";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { StatusInput as Input } from "@gorth-com/primitive/base/input-status";
 import {
   Field,
   FieldContent,
@@ -46,7 +46,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldTitle,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import {
   Select,
   SelectGroup,
@@ -54,7 +54,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -63,8 +63,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@gorth-com/primitive/default/alert-dialog";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+} from "@gorth-com/primitive/base/alert-dialog";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { useLayout } from "@gorth-com/primitive/providers/layout";
 import {
@@ -80,12 +80,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@gorth-com/primitive/custom/command";
+} from "@gorth-com/primitive/base/command";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@gorth-com/primitive/default/popover";
+} from "@gorth-com/primitive/base/popover";
 import { LoadingScreen } from "@/components/shared/loading";
 import {
   useAdoptOAuthClientMutation,
@@ -382,12 +382,12 @@ export function ApplicationForm({
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="border-t bg-muted/30 p-4">
-                <AlertDialogCancel size="sm" disabled={saving}>
+                <AlertDialogCancel disabled={saving}>
                   Cancel
                 </AlertDialogCancel>
                 <Button
                   type="button"
-                  size="sm"
+                  size="default"
                   disabled={saving}
                   onClick={async () => {
                     if (!application) return;
@@ -562,7 +562,7 @@ export function ApplicationForm({
                               />
                               <InputGroupAddon align="inline-end">
                                 {!application && (
-                                  <InputGroupButton
+                                  <InputGroupButton className="size-9"
                                     size="icon-xs"
                                     aria-label="Generate client ID"
                                     onClick={() =>
@@ -575,7 +575,7 @@ export function ApplicationForm({
                                     <RefreshCw className="size-4" />
                                   </InputGroupButton>
                                 )}
-                                <InputGroupButton
+                                <InputGroupButton className="size-9"
                                   size="icon-xs"
                                   aria-label={
                                     copied.id
@@ -619,7 +619,7 @@ export function ApplicationForm({
                                 "client_secret_post",
                               ].includes(application.tokenEndpointAuthMethod) &&
                               !createdCredential && (
-                                <InputGroupButton
+                                <InputGroupButton className="size-9"
                                   type="button"
                                   size="icon-xs"
                                   aria-label={
@@ -636,7 +636,7 @@ export function ApplicationForm({
                                   <RefreshCw data-icon="inline-start" />
                                 </InputGroupButton>
                               )}
-                            <InputGroupButton
+                            <InputGroupButton className="size-9"
                               size="icon-xs"
                               aria-label={
                                 copied.secret

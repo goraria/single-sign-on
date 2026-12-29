@@ -1,7 +1,7 @@
 import { Children, createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { TooltipContent } from "@gorth-com/primitive/custom/tooltip";
+import { TooltipContent } from "@gorth-com/primitive/base/tooltip";
 import {
   NavIdentity,
   NavProfile,

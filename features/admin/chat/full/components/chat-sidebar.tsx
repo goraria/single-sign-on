@@ -9,7 +9,7 @@ import {
 import { siFacebook, siInstagram, siWhatsapp } from "simple-icons";
 
 import { SimpleIcon } from "@/components/simple-icon";
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +18,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+} from "@gorth-com/primitive/base/dropdown";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -30,7 +30,7 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/sidebar";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { channelItems, currentUser, navItems, viewItems } from "./data";
@@ -54,7 +54,7 @@ export function ChatSidebar() {
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
                   className="[&_svg]:size-3.5"
-                  size="sm"
+                  size="default"
                   isActive={item.isActive}
                   tooltip={item.title}
                 >
@@ -80,7 +80,7 @@ export function ChatSidebar() {
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
                   className="[&_svg]:size-3.5"
-                  size="sm"
+                  size="default"
                   isActive={item.isActive}
                   tooltip={item.title}
                 >
@@ -114,7 +114,7 @@ export function ChatSidebar() {
               <SidebarMenuItem key={item.id}>
                 <SidebarMenuButton
                   className="[&_svg]:size-3.5"
-                  size="sm"
+                  size="default"
                   isActive={item.isActive}
                   tooltip={item.title}
                 >
@@ -140,7 +140,7 @@ export function ChatSidebar() {
               <DropdownMenuTrigger
                 render={
                   <SidebarMenuButton
-                    size="lg"
+                    size="default"
                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                   />
                 }

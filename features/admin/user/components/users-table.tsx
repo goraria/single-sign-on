@@ -1,4 +1,4 @@
-import { DataTableLoading } from "@gorth-com/primitive/custom/data-table";
+import { DataTableLoading } from "@gorth-com/primitive/base/data-table";
 import type { ReactTable } from "@gorth-com/primitive/cores/tanstack/table";
 
 import {
@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/custom/table";
+} from "@gorth-com/primitive/base/table";
 import type { DataTableFeatures } from "@gorth-com/primitive/utils/interface";
 
 import type { AdminUser as UserRow } from "@/utils/interface";

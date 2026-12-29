@@ -2,13 +2,13 @@
 
 import { useId } from "react";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Field,
   FieldError,
   FieldGroup,
-} from "@gorth-com/primitive/default/field";
-import { Input } from "@gorth-com/primitive/default/input";
+} from "@gorth-com/primitive/base/field";
+import { Input } from "@gorth-com/primitive/base/input";
 import { oauthConsentFilterFormSchema } from "@/schemas/oauth-consent-filter-form";
 
 export function OAuthConsentFilterForm({

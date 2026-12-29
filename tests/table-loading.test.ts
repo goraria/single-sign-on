@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { TableLoading } from "@/components/shared/loading";
 import Loading from "@/app/(dashboard)/settings/task/loading";
 import { ProgressProvider } from "@gorth-com/primitive/cores/progress/react";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
 
 it("uses an inline infinite spinner while waiting for the task route", () => {
   expect(Loading().type).toBe(TableLoading);

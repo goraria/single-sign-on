@@ -1,6 +1,6 @@
 import { type Row, Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
 
-import { Checkbox } from "@gorth-com/primitive/custom/checkbox";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import type { DataTableFeatures } from "@gorth-com/primitive/utils/interface";
 
 import type { AdminUser as UserRow } from "@/utils/interface";

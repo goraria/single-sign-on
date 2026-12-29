@@ -13,7 +13,7 @@ import {
   hasOAuthQuery,
   isExternalRedirect,
 } from "@/utils/oauth";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 export function SocialForm({

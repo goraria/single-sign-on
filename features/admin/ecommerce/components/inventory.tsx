@@ -10,9 +10,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer } from "@gorth-com/primitive/default/chart";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer } from "@gorth-com/primitive/base/chart";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   ecommerceInventoryChartConfig as chartConfig,
   inventorySummaryItems,

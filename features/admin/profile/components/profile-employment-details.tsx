@@ -1,4 +1,4 @@
-import { Separator } from "@gorth-com/primitive/custom/separator";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 import type { ProfileRecord } from "./profile-data";
 

@@ -1,6 +1,6 @@
 "use client";
 import { SelectionProvider } from "./components/use-chat";
-import { SidebarProvider } from "@gorth-com/primitive/custom/sidebar";
+import { SidebarProvider } from "@gorth-com/primitive/base/sidebar";
 
 import { ChatHeader } from "./components/chat-header";
 import { ChatSidebar } from "./components/chat-sidebar";

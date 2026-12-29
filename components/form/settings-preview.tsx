@@ -4,17 +4,17 @@ import { DatePickerInput } from "@/components/shared/date-picker"
 import { useId, useState } from "react";
 import Link from "next/link";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import { Input } from "@gorth-com/primitive/default/input";
-import { NativeSelect } from "@gorth-com/primitive/default/native-select";
-import { Textarea } from "@gorth-com/primitive/default/textarea";
+} from "@gorth-com/primitive/base/field";
+import { Input } from "@gorth-com/primitive/base/input";
+import { NativeSelect } from "@gorth-com/primitive/base/native-select";
+import { Textarea } from "@gorth-com/primitive/base/textarea";
 import {
   accountPreviewFormSchema,
   profilePreviewFormSchema,

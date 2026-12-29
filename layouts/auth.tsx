@@ -11,7 +11,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import type { AuthLayoutProps } from "@/utils/interface";
 

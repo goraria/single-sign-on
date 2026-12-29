@@ -1,8 +1,8 @@
 import { Users } from "@gorth-com/primitive/cores/lucide";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import type { ProfileComponentProps } from "@/utils/interface";
 
 export function ProfileOverview({ profile }: ProfileComponentProps) {
@@ -79,7 +79,7 @@ export function ProfileOverview({ profile }: ProfileComponentProps) {
             </h2>
             <p className="text-muted-foreground text-sm">Direct manager</p>
           </div>
-          <Button size="sm" variant="outline">
+          <Button size="default" variant="outline">
             <Users data-icon="inline-start" />
             Org chart
           </Button>

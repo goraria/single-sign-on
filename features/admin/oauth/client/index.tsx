@@ -1,5 +1,6 @@
 "use client";
 
+import { ManagementOverview } from "@/components/admin/management-overview";
 import { Modal } from "@/components/element/modal";
 import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@/hooks/use-table";
@@ -8,20 +9,20 @@ import { Link as LinkIcon, MoreHorizontal } from "@gorth-com/primitive/cores/luc
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-com/primitive/custom/data-table";
+} from "@gorth-com/primitive/base/data-table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@gorth-com/primitive/custom/tooltip";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@gorth-com/primitive/base/tooltip";
 import { isAbsoluteHttpUrl } from "@gorth-com/structure/utils/formatter";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   useDeleteSsoApplicationMutation,
   useSsoApplicationsQuery,
@@ -88,7 +89,6 @@ export function Applications() {
               table.toggleAllPageRowsSelected(Boolean(value))
             }
             aria-label="Select all"
-            className="ml-2 size-4"
           />
         ),
         cell: ({ row }) => (
@@ -96,7 +96,6 @@ export function Applications() {
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
             aria-label="Select row"
-            className="ml-2 size-4"
           />
         ),
         enableSorting: false,
@@ -129,7 +128,7 @@ export function Applications() {
                 render={
                   <Button
                     variant="outline"
-                    size="sm"
+                    size="default"
                     nativeButton={false}
                     render={<a href={url} target="_blank" rel="noopener noreferrer" />}
                     aria-label={`Open ${row.original.name} homepage in a new tab`}
@@ -239,7 +238,12 @@ export function Applications() {
           onConfirm={() => void remove(pendingDeletion)}
         />
       )}
-      <DataTable
+      <ManagementOverview
+        section="client"
+        data={applicationsQuery.data}
+        loading={applicationsQuery.isLoading}
+      />
+      <DataTable inset
         columns={columns}
         data={applications}
         rowCount={applicationsQuery.data?.total ?? 0}

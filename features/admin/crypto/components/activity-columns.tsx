@@ -2,7 +2,7 @@ import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { SimpleIcon } from "@/components/dashboard/simple-icon";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import type { DataTableFeatures } from "./activity-table-features";
 
 import { type AccountActivity, cryptoAssets } from "../data/data";

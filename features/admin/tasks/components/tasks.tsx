@@ -20,7 +20,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/custom/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Select,
   SelectContent,
@@ -28,7 +28,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Table,
   TableBody,
@@ -36,7 +36,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/custom/table";
+} from "@gorth-com/primitive/base/table";
 import { dataTableFeatures } from "@/utils/renderer";
 
 import { columns } from "./columns";
@@ -170,7 +170,7 @@ export function Tasks({ data }: TasksProps) {
                 table.setPageSize(Number(value));
               }}
             >
-              <SelectTrigger className="h-8 w-18">
+              <SelectTrigger className="h-9 w-18">
                 <SelectValue placeholder={table.state.pagination.pageSize} />
               </SelectTrigger>
               <SelectContent side="top">

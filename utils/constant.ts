@@ -472,6 +472,8 @@ export const adminSidebar = {
     { title: "HR", url: "/admin/hr", icon: ContactRound },
     adminPlaceholderNavigation.restaurant,
     adminPlaceholderNavigation.hotel,
+  ],
+  navSub: [
     {
       title: "OAuth",
       url: "#",
@@ -495,8 +497,6 @@ export const adminSidebar = {
       icon: ClipboardList,
       isActive: true,
     },
-  ],
-  navSub: [
     { title: "Products", url: "/admin/products", icon: Package },
     { title: "Email", url: "/admin/mail", icon: Mail },
     { title: "Chat", url: "/admin/chat", icon: MessageSquare },

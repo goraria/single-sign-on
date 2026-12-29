@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, LogOut, UserPlus } from "@gorth-com/primitive/cores/lucide";
-import { Card, CardContent } from "@gorth-com/primitive/default/card";
+import { Card, CardContent } from "@gorth-com/primitive/base/card";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
 import { defaultAuthRedirect } from "@/utils/constant";

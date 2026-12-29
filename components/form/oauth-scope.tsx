@@ -2,15 +2,15 @@
 
 import { useId } from "react";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { DialogClose, DialogFooter } from "@gorth-com/primitive/default/dialog";
+import { Button } from "@gorth-com/primitive/base/button";
+import { DialogClose, DialogFooter } from "@gorth-com/primitive/base/dialog";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import { Input } from "@gorth-com/primitive/default/input";
+} from "@gorth-com/primitive/base/field";
+import { Input } from "@gorth-com/primitive/base/input";
 import { oauthScopeFormSchema } from "@/schemas/oauth-registry";
 
 export function AddOAuthScopeForm({

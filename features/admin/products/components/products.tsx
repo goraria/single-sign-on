@@ -5,12 +5,12 @@ import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@gorth-com/primitive/cores/tanstack/table";
 import { Search } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Select,
   SelectContent,
@@ -18,8 +18,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/select";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { dataTableFeatures } from "@/utils/renderer";
 
 import {
@@ -97,12 +97,12 @@ export function Products() {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 md:px-6">
-        <InputGroup className="h-7 w-full rounded-[min(var(--radius-md),10px)] sm:w-64">
+        <InputGroup className="h-9 w-full rounded-[min(var(--radius-md),10px)] sm:w-64">
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>
           <InputGroupInput
-            className="h-7"
+            className="h-9"
             type="text"
             aria-label="Search products"
             placeholder="Search products…"
@@ -123,7 +123,7 @@ export function Products() {
             }}
           >
             <SelectTrigger
-              size="sm"
+              size="default"
               aria-label="Filter product status"
               className="w-36"
             >
@@ -149,7 +149,7 @@ export function Products() {
             }}
           >
             <SelectTrigger
-              size="sm"
+              size="default"
               aria-label="Filter product category"
               className="w-44"
             >

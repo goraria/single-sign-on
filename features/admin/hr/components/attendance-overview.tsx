@@ -17,8 +17,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -26,7 +26,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import { attendanceData } from "../data/data";
 import { hrAttendanceChartConfig as chartConfig, attendancePeriodOptions } from "@/utils/renderer";
@@ -50,7 +50,7 @@ export function AttendanceOverview() {
               if (value !== null) setPeriod(value);
             }}
           >
-            <SelectTrigger size="sm" aria-label="Attendance period">
+            <SelectTrigger size="default" aria-label="Attendance period">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">

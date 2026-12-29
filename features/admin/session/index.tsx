@@ -1,26 +1,27 @@
 "use client";
 
+import { ManagementOverview } from "@/components/admin/management-overview";
 
 import { useMemo, useState } from "react";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@gorth-com/primitive/default/dialog";
+} from "@gorth-com/primitive/base/dialog";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useTable } from "@/hooks/use-table";
 import { formatDateTime } from "@/utils/formatter";
@@ -178,6 +179,11 @@ export function AdminSessions() {
           {error.message}
         </p>
       )}
+      <ManagementOverview
+        section="session"
+        data={query.data}
+        loading={query.isLoading}
+      />
       <DataTable
         inset
         rowClassName="[&>td:last-child]:text-center"

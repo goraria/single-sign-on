@@ -4,10 +4,10 @@ import { expect, it, vi } from "vitest";
 import {
   DropdownMenu,
   DropdownMenuItem,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import { AccountSwitcherItems } from "@gorth-com/primitive/dashboard/account-switcher";
 
-import { SidebarProvider } from "@gorth-com/primitive/custom/sidebar";
+import { SidebarProvider } from "@gorth-com/primitive/base/sidebar";
 import { NavAccount } from "@gorth-com/primitive/dashboard/nav-user";
 import type { BrowserAccount } from "@/utils/interface";
 

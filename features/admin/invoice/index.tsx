@@ -1,6 +1,6 @@
 import { Save, Send } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 import { Invoice } from "./components/invoice";
 

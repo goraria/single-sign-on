@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { Star } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -12,7 +12,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 
@@ -44,7 +44,7 @@ export function FileGridView({ files }: { files: FileManagerFile[] }) {
                 />
                 <Button
                   variant="secondary"
-                  size="icon-sm"
+                  size="icon"
                   className={cn(
                     "absolute top-2 right-2 opacity-0 focus-visible:opacity-100 group-hover/file:opacity-100",
                     file.starred && "opacity-100",

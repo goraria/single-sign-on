@@ -17,8 +17,8 @@ import type {
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { GripVertical } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
-import { TableCell, TableRow } from "@gorth-com/primitive/custom/table";
+import { Button } from "@gorth-com/primitive/base/button";
+import { TableCell, TableRow } from "@gorth-com/primitive/base/table";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { TaskTableRow } from "./kanban-table-columns";

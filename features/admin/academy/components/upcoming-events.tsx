@@ -1,14 +1,14 @@
 import { addDays, format } from "date-fns";
 import { ArrowRight } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 const upcomingEvents = [
   {

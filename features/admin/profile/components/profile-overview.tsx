@@ -1,8 +1,8 @@
 import { Users } from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 import type { ProfileRecord } from "./profile-data";
 

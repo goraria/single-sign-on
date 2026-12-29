@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 export function LogoutButton() {
   const { logout } = useAuth();

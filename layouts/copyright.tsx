@@ -1,4 +1,4 @@
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   AtSign,
   CodeXml,

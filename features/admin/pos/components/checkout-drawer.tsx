@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { ShoppingBag, X } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Drawer,
   DrawerClose,
@@ -11,7 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@gorth-com/primitive/custom/drawer";
+} from "@gorth-com/primitive/base/drawer";
 
 import { Checkout, type CheckoutProps } from "./checkout";
 import { formatCurrency } from "./utils";

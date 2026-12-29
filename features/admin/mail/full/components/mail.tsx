@@ -7,13 +7,13 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
-} from "@gorth-com/primitive/custom/drawer";
+} from "@gorth-com/primitive/base/drawer";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@gorth-com/primitive/custom/resizable";
-import { useSidebar } from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/resizable";
+import { useSidebar } from "@gorth-com/primitive/base/sidebar";
 
 import type { Mail } from "./data";
 import { MailInbox } from "./mail-inbox";

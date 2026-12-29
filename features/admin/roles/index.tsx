@@ -7,8 +7,8 @@ import {
   FileUp,
   Search,
 } from "@gorth-com/primitive/cores/lucide";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Pagination,
   PaginationContent,
@@ -16,7 +16,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/custom/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Select,
   SelectContent,
@@ -24,30 +24,30 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/tabs";
+import { toast } from "@gorth-com/primitive/base/toast";
 import {
   Alert,
   AlertAction,
   AlertDescription,
   AlertTitle,
-} from "@gorth-com/primitive/default/alert";
+} from "@gorth-com/primitive/base/alert";
 import {
   Empty,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/default/empty";
+} from "@gorth-com/primitive/base/empty";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Table,
   TableBody,
@@ -55,7 +55,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import { useLocalDataTable } from "@/hooks/use-local-data-table";
 import type { Role } from "@/utils/interface";
 import { rolesColumns } from "@/components/admin/roles/roles-table/columns";
@@ -125,11 +125,11 @@ export function RoleManagement({ roles }: { roles: Role[] }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={previewAction}>
+          <Button size="default" variant="outline" onClick={previewAction}>
             <FileUp data-icon="inline-start" />
             Import JSON
           </Button>
-          <Button size="sm" onClick={previewAction}>
+          <Button size="default" onClick={previewAction}>
             Create role
           </Button>
         </div>
@@ -152,7 +152,7 @@ export function RoleManagement({ roles }: { roles: Role[] }) {
                 Sample data for the SSO role dashboard.
               </AlertDescription>
               <AlertAction>
-                <Button variant="link" size="sm" onClick={previewAction}>
+                <Button variant="link" size="default" onClick={previewAction}>
                   Review changes
                   <ChevronRight data-icon="inline-end" />
                 </Button>
@@ -192,7 +192,7 @@ export function RoleManagement({ roles }: { roles: Role[] }) {
                             onValueChange(next ? [next] : [])
                           }
                         >
-                          <SelectTrigger size="sm" aria-label={title}>
+                          <SelectTrigger size="default" aria-label={title}>
                             <span className="text-muted-foreground">
                               {title}:
                             </span>
@@ -318,7 +318,7 @@ export function RoleManagement({ roles }: { roles: Role[] }) {
                     if (value) table.setPageSize(Number(value));
                   }}
                 >
-                  <SelectTrigger size="sm" aria-label="Rows per page">
+                  <SelectTrigger size="default" aria-label="Rows per page">
                     <span className="text-muted-foreground">Rows per page</span>
                     <SelectValue />
                   </SelectTrigger>

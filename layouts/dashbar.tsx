@@ -5,8 +5,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@gorth-com/primitive/default/tooltip";
-import { SidebarTrigger } from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/tooltip";
+import { SidebarTrigger } from "@gorth-com/primitive/base/sidebar";
 import { HeaderActions } from "@/components/dashboard/header-actions";
 import { mainHeader } from "@/utils/constant";
 import type { AuthContextProps } from "@/utils/interface";

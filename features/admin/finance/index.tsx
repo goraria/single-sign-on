@@ -5,13 +5,13 @@ import {
   Settings2,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 
 import { BalanceDistributionCard } from "./components/balance-distribution-card";
 import { FinanceNotification } from "./components/finance-notification";
@@ -45,11 +45,11 @@ export default function Page() {
               <RotateCw className="size-4" />
               <span>Updated 5 min ago</span>
             </div>
-            <Button size="sm" variant="outline">
+            <Button size="default" variant="outline">
               <Settings2 />
               Settings
             </Button>
-            <Button size="sm" variant="outline">
+            <Button size="default" variant="outline">
               <Download data-icon="inline-start" />
               Export
             </Button>

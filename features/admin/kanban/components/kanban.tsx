@@ -27,29 +27,29 @@ import {
   Upload,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   ButtonGroup,
   ButtonGroupSeparator,
-} from "@gorth-com/primitive/custom/button-group";
+} from "@gorth-com/primitive/base/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 
 import { columnIds, columns } from "./data";
 import { KanbanColumn } from "./kanban-column";

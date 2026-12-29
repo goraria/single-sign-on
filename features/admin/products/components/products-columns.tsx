@@ -11,16 +11,16 @@ import {
   Pencil,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/custom/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import { currency, number, type Product } from "../data/data";
@@ -93,7 +93,7 @@ export function createProductsColumns(
         <button
           type="button"
           onClick={() => onEdit(row.original)}
-          className="hover:text-primary focus-visible:ring-ring max-w-72 truncate rounded-sm text-left outline-none focus-visible:ring-2"
+          className="h-9 hover:text-primary focus-visible:ring-ring max-w-72 truncate rounded-sm text-left outline-none focus-visible:ring-2"
         >
           {row.original.name}
         </button>

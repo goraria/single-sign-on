@@ -9,8 +9,8 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 
 import { NavProfile } from "@gorth-com/primitive/dashboard/nav-user";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { ProfileComponentProps } from "@/utils/interface";
 
 export function ProfileHeader({ profile }: ProfileComponentProps) {

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft } from "@gorth-com/primitive/cores/lucide";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardHeader,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { formatDateTime } from "@/utils/formatter";
 import { renderUserRole, renderUserStatus } from "@/utils/renderer";
 import { useUserQuery } from "@/queries/admin";

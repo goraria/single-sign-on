@@ -4,8 +4,8 @@ import {
   LockKeyhole,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/custom/table";
+} from "@gorth-com/primitive/base/table";
 
 import type { ProfileDocument } from "./profile-data";
 

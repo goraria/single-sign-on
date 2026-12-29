@@ -4,7 +4,7 @@ import {
   Clock3,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Separator } from "@gorth-com/primitive/custom/separator";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 import type { ProfileRecord } from "./profile-data";
 

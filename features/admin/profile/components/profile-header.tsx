@@ -11,9 +11,9 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@gorth-com/primitive/custom/avatar";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+} from "@gorth-com/primitive/base/avatar";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 
 import type { ProfileRecord } from "./profile-data";
 
@@ -107,7 +107,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
         <Button
           nativeButton={false}
           render={<a href={`mailto:${profile.workEmail}`} />}
-          size="sm"
+          size="default"
           variant="outline"
         >
           <Mail data-icon="inline-start" />

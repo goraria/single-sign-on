@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Star } from "@gorth-com/primitive/cores/lucide";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 
@@ -55,8 +55,8 @@ export function FileListView({ files }: { files: FileManagerFile[] }) {
                   <FileIcon className="size-5 shrink-0 text-muted-foreground" />
                   <Button
                     variant="link"
-                    size="sm"
-                    className="h-auto max-w-72 justify-start px-0"
+                    size="default"
+                    className="h-9 max-w-72 justify-start px-0"
                   >
                     <span className="truncate">{file.name}</span>
                   </Button>
@@ -80,7 +80,7 @@ export function FileListView({ files }: { files: FileManagerFile[] }) {
                 <div className="flex items-center justify-end">
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon"
                     aria-label={
                       file.starred ? `Unstar ${file.name}` : `Star ${file.name}`
                     }

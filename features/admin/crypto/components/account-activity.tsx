@@ -15,19 +15,19 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/default/empty";
+} from "@gorth-com/primitive/base/empty";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
-import { Label } from "@gorth-com/primitive/default/label";
+} from "@gorth-com/primitive/base/input-group";
+import { Label } from "@gorth-com/primitive/base/label";
 import {
   Pagination,
   PaginationContent,
@@ -35,7 +35,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/custom/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Select,
   SelectContent,
@@ -43,7 +43,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Table,
   TableBody,
@@ -51,11 +51,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/default/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 import { dataTableFeatures } from "./activity-table-features";
 
 import { accountActivities } from "../data/data";
@@ -111,7 +111,7 @@ export function AccountActivityTable() {
       <CardHeader>
         <CardTitle>Account activity</CardTitle>
         <CardAction className="flex max-w-full flex-wrap items-center gap-2 max-sm:col-start-1 max-sm:row-start-2 max-sm:justify-self-start">
-          <InputGroup className="h-7 w-full sm:w-48">
+          <InputGroup className="h-9 w-full sm:w-48">
             <InputGroupAddon>
               <Search />
             </InputGroupAddon>
@@ -126,7 +126,7 @@ export function AccountActivityTable() {
             />
           </InputGroup>
           <ToggleGroup
-            size="sm"
+            size="default"
             variant="outline"
             spacing={0}
             value={[range]}
@@ -217,7 +217,7 @@ export function AccountActivityTable() {
                 if (value) table.setPageSize(Number(value));
               }}
             >
-              <SelectTrigger id="activity-page-size" size="sm" className="w-16">
+              <SelectTrigger id="activity-page-size" size="default" className="w-16">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">
@@ -239,7 +239,6 @@ export function AccountActivityTable() {
               <PaginationItem>
                 <PaginationPrevious
                   type="button"
-                  size="sm"
                   disabled={!table.getCanPreviousPage()}
                   onClick={() => table.previousPage()}
                 />
@@ -248,7 +247,6 @@ export function AccountActivityTable() {
                 <PaginationItem key={pageIndex}>
                   <PaginationLink
                     type="button"
-                    size="icon-sm"
                     aria-label={`Go to page ${pageIndex + 1}`}
                     isActive={pagination.pageIndex === pageIndex}
                     onClick={() => table.setPageIndex(pageIndex)}
@@ -260,7 +258,6 @@ export function AccountActivityTable() {
               <PaginationItem>
                 <PaginationNext
                   type="button"
-                  size="sm"
                   disabled={!table.getCanNextPage()}
                   onClick={() => table.nextPage()}
                 />

@@ -4,13 +4,13 @@ import { useLayoutEffect, useRef } from "react";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { Camera, RotateCcw, Save } from "@gorth-com/primitive/cores/lucide";
 import { NavProfile } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@gorth-com/primitive/default/accordion";
+} from "@gorth-com/primitive/base/accordion";
 import {
   Card,
   CardContent,
@@ -18,8 +18,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Input } from "@gorth-com/primitive/default/input";
+} from "@gorth-com/primitive/base/card";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Select,
   SelectContent,
@@ -27,8 +27,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/select";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 import { LoadingScreen } from "@/components/shared/loading";
 import { useAuth } from "@/hooks/use-auth";
@@ -51,7 +51,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 
 function AccountDetail({ label, value }: { label: string; value: string }) {
   return (

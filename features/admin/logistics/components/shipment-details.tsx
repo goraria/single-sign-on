@@ -4,17 +4,17 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@gorth-com/primitive/default/alert";
+} from "@gorth-com/primitive/base/alert";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import type { Shipment } from "../data/shipment-data";
@@ -57,7 +57,7 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
           <h1 className="font-medium text-lg tabular-nums tracking-tight sm:text-xl">
             #{shipment.id}
           </h1>
-          <Button variant="ghost" size="icon-sm" aria-label="Copy shipment ID">
+          <Button variant="ghost" size="icon" aria-label="Copy shipment ID">
             <Copy />
           </Button>
         </div>
@@ -116,7 +116,7 @@ function ShipmentOverview({ shipment }: { shipment: Shipment }) {
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-medium">Cargo details</h2>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="default">
             <ContactIcon data-icon="inline-start" />
             {contactLabel}
           </Button>

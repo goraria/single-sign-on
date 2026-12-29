@@ -5,7 +5,7 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 
 import { SimpleIcon } from "@/components/dashboard/simple-icon";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -13,7 +13,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 import { cryptoAssets, portfolioBalanceUsd } from "../data/data";
 
@@ -57,16 +57,16 @@ export function PortfolioHoldings() {
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Button size="sm" type="button" disabled>
+              <Button size="default" type="button" disabled>
                 <ArrowDownToLine data-icon="inline-start" />
                 Deposit
               </Button>
-              <Button size="sm" variant="outline" type="button" disabled>
+              <Button size="default" variant="outline" type="button" disabled>
                 <ArrowUpFromLine data-icon="inline-start" />
                 Withdraw
               </Button>
               <Button
-                size="sm"
+                size="default"
                 variant="outline"
                 nativeButton={false}
                 render={<a href="#crypto-activity" />}

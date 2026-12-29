@@ -9,10 +9,10 @@ import {
   Sparkles,
   Dot,
 } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Card } from "@gorth-com/primitive/default/card";
+import { Card } from "@gorth-com/primitive/base/card";
 
 const features = [
   {

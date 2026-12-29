@@ -2,20 +2,20 @@
 
 import { faker } from "@faker-js/faker";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
-import { toast } from "@gorth-com/primitive/custom/toast";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { toast } from "@gorth-com/primitive/base/toast";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-com/primitive/custom/data-table";
+} from "@gorth-com/primitive/base/data-table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useLocalDataTable } from "@/hooks/use-local-data-table";
 import {
@@ -55,7 +55,6 @@ const columns: DataTableProps<Task>["columns"] = [
           table.toggleAllPageRowsSelected(Boolean(value))
         }
         aria-label="Select all"
-        className="ml-2 size-4"
       />
     ),
     cell: ({ row }) => (
@@ -63,7 +62,6 @@ const columns: DataTableProps<Task>["columns"] = [
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
         aria-label="Select row"
-        className="ml-2 size-4"
       />
     ),
     enableSorting: false,
@@ -156,7 +154,7 @@ export function Tasks() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6">
-      <DataTable
+      <DataTable inset
         {...table.props}
         feat="default"
         nav={{

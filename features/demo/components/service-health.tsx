@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge } from "@gorth-com/primitive/default/badge";
-import { Button } from "@gorth-com/primitive/default/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import { useHealthServicesQuery, useServiceHealth } from "@/queries/demo";
 
 interface HealthResult {

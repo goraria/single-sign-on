@@ -5,12 +5,12 @@ import {
   Settings,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
+} from "@gorth-com/primitive/base/input-group";
 
 export function ChatHeader() {
   return (
@@ -18,9 +18,9 @@ export function ChatHeader() {
       <div className="flex h-full w-full items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <h1 className="text-base font-medium text-nowrap">Studio Chat</h1>
-          <InputGroup className="h-7 w-full max-w-sm">
+          <InputGroup className="h-9 w-full max-w-sm">
             <InputGroupInput
-              className="h-7"
+              className="h-9"
               placeholder="Search conversations..."
             />
             <InputGroupAddon>

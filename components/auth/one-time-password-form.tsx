@@ -31,13 +31,13 @@ import {
   isExternalRedirect,
 } from "@/utils/oauth";
 import { oneTimePasswordSchema } from "@/schemas/auth";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Field,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import { InputOTP } from "@gorth-com/primitive/custom/input-otp";
+} from "@gorth-com/primitive/base/field";
+import { InputOTP } from "@gorth-com/primitive/base/input-otp";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 const resendDelay = 120;

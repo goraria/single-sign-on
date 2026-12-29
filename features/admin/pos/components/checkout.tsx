@@ -5,8 +5,8 @@ import Image from "next/image";
 
 import { ArrowRight, Banknote, CreditCard, Minus, Plus, RotateCcw, Split, Tag, Trash2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Dialog,
   DialogContent,
@@ -14,10 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@gorth-com/primitive/custom/dialog";
-import { Empty, EmptyHeader, EmptyTitle } from "@gorth-com/primitive/custom/empty";
-import { Item } from "@gorth-com/primitive/custom/item";
-import { ToggleGroup, ToggleGroupItem } from "@gorth-com/primitive/custom/toggle-group";
+} from "@gorth-com/primitive/base/dialog";
+import { Empty, EmptyHeader, EmptyTitle } from "@gorth-com/primitive/base/empty";
+import { Item } from "@gorth-com/primitive/base/item";
+import { ToggleGroup, ToggleGroupItem } from "@gorth-com/primitive/base/toggle-group";
 
 import type { Order, OrderItem, Product } from "../data/data";
 import { type calculateOrderTotals, formatCurrency } from "./utils";

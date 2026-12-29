@@ -1,14 +1,14 @@
 import { format } from "date-fns";
 import { Network, Printer, Volume2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@gorth-com/primitive/default/tooltip";
+} from "@gorth-com/primitive/base/tooltip";
 
 import { patients } from "./data/data";
 import { PatientMonitoring } from "./components/patient-monitoring";
@@ -62,7 +62,7 @@ export default function Page() {
       <PatientMonitoring patients={patients} />
 
       <Separator />
-      <footer className="flex flex-wrap gap-2 p-2 *:data-[slot=button]:h-11 *:data-[slot=button]:min-w-32 *:data-[slot=button]:flex-1 *:data-[slot=button]:rounded-none">
+      <footer className="flex flex-wrap gap-2 p-2 *:data-[slot=button]:h-9 *:data-[slot=button]:min-w-32 *:data-[slot=button]:flex-1 *:data-[slot=button]:rounded-none">
         <Button variant="outline">Main screen</Button>
         <Button variant="outline">Patient setup</Button>
         <Button variant="outline">Alarm review</Button>

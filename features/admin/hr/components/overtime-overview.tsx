@@ -17,8 +17,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -26,7 +26,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 
 import { hrOvertimeChartConfig as chartConfig, overtimeIndicatorClasses as indicatorClasses, overtimePeriods } from "@/utils/renderer";
@@ -57,7 +57,7 @@ export function OvertimeOverview() {
               if (value !== null) setPeriod(value);
             }}
           >
-            <SelectTrigger size="sm" aria-label="Overtime period">
+            <SelectTrigger size="default" aria-label="Overtime period">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">

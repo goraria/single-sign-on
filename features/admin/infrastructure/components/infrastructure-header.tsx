@@ -9,14 +9,14 @@ import {
   Settings,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
-import { Kbd } from "@gorth-com/primitive/default/kbd";
+} from "@gorth-com/primitive/base/input-group";
+import { Kbd } from "@gorth-com/primitive/base/kbd";
 
 export function InfrastructureHeader() {
   return (
@@ -38,10 +38,10 @@ export function InfrastructureHeader() {
               Last updated: 30s ago
             </span>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon-sm">
+              <Button variant="outline" size="icon">
                 <RefreshCw />
               </Button>
-              <Button variant="outline" size="icon-sm">
+              <Button variant="outline" size="icon">
                 <Settings data-icon="inline-start" />
               </Button>
             </div>

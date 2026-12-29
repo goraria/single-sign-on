@@ -1,14 +1,14 @@
 import { format, isToday, isYesterday, subDays } from "date-fns";
 import { BookOpen, FileText } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 const today = new Date();
 
@@ -47,7 +47,7 @@ export function RecentNotesCard() {
       <CardHeader>
         <CardTitle>Recent Notes</CardTitle>
         <CardAction>
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
+          <Button variant="ghost" size="default" className="text-muted-foreground">
             View all
           </Button>
         </CardAction>

@@ -22,14 +22,14 @@ import {
   Avatar,
   AvatarBadge,
   AvatarFallback,
-} from "@gorth-com/primitive/custom/avatar";
+} from "@gorth-com/primitive/base/avatar";
 import {
   Bubble,
   BubbleContent,
   BubbleGroup,
   BubbleReactions,
-} from "@gorth-com/primitive/custom/bubble";
-import { Button } from "@gorth-com/primitive/custom/button";
+} from "@gorth-com/primitive/base/bubble";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,20 +37,20 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupTextarea,
-} from "@gorth-com/primitive/custom/input-group";
-import { Marker, MarkerContent } from "@gorth-com/primitive/custom/marker";
+} from "@gorth-com/primitive/base/input-group";
+import { Marker, MarkerContent } from "@gorth-com/primitive/base/marker";
 import {
   Message,
   MessageAvatar,
   MessageContent,
   MessageFooter,
-} from "@gorth-com/primitive/custom/message";
+} from "@gorth-com/primitive/base/message";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -58,19 +58,19 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@gorth-com/primitive/custom/message-scroller";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+} from "@gorth-com/primitive/base/message-scroller";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@gorth-com/primitive/custom/tooltip";
+} from "@gorth-com/primitive/base/tooltip";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { type Message as ChatMessage, type Contact, currentUser } from "./data";
@@ -295,27 +295,27 @@ function MessageComposer({ placeholder }: { placeholder: string }) {
           className="min-h-14 px-3 py-2.5 text-sm ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:aria-invalid:ring-0"
         />
         <InputGroupAddon align="block-end">
-          <InputGroupButton aria-label="Format" type="button" size="icon-sm">
+          <InputGroupButton className="size-9" aria-label="Format" type="button" size="icon-sm">
             <Type />
           </InputGroupButton>
-          <InputGroupButton aria-label="Emoji" type="button" size="icon-sm">
+          <InputGroupButton className="size-9" aria-label="Emoji" type="button" size="icon-sm">
             <Smile />
           </InputGroupButton>
-          <InputGroupButton
+          <InputGroupButton className="size-9"
             aria-label="Attach file"
             type="button"
             size="icon-sm"
           >
             <Paperclip />
           </InputGroupButton>
-          <InputGroupButton
+          <InputGroupButton className="size-9"
             aria-label="Insert link"
             type="button"
             size="icon-sm"
           >
             <Link />
           </InputGroupButton>
-          <InputGroupButton
+          <InputGroupButton className="size-9"
             aria-label="AI assist"
             type="button"
             size="icon-sm"
@@ -327,7 +327,7 @@ function MessageComposer({ placeholder }: { placeholder: string }) {
             type="submit"
             variant="default"
             size="icon-sm"
-            className="ml-auto"
+            className="size-9 ml-auto"
           >
             <Send />
             <span className="sr-only">Send</span>

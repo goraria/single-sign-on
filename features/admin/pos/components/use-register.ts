@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 
 import { initialOrder, type Order, type Product, products } from "../data/data";
 import { calculateOrderTotals, countUnitsBySku, formatCurrency } from "./utils";

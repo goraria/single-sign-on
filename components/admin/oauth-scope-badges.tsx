@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import { countVisibleScopes } from "@/utils/oauth";
 
 export function OAuthScopeBadges({ scopes }: { scopes: readonly string[] }) {

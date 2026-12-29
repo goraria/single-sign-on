@@ -8,13 +8,13 @@ import { Asterisk, Loader2, Send } from "@gorth-com/primitive/cores/lucide";
 import { authClient } from "@/lib/auth/client";
 import { setPendingVerification } from "@/lib/auth/client/flow";
 import { forgotPasswordSchema } from "@/schemas/auth";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+import { Button } from "@gorth-com/primitive/base/button";
+import { StatusInput as Input } from "@gorth-com/primitive/base/input-status";
 import {
   Field,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 export function ForgotPasswordForm() {

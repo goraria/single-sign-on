@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "@gorth-com/primitive/cores/progress/next";
-import { Button } from "@gorth-com/primitive/default/button";
-import { Badge } from "@gorth-com/primitive/default/badge";
-import { Input } from "@gorth-com/primitive/default/input";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Input } from "@gorth-com/primitive/base/input";
 import { cn } from "@gorth-com/primitive/cores/cn";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { useHealthQuery, useParamQuery, useSearchQuery } from "@/queries/demo";
 import { useAuth } from "@/hooks/use-auth";
 import { IconDefault } from "@/assets/icon/brand/icon-default";
@@ -192,7 +192,7 @@ export default function DemoPage() {
           {/*/>*/}
           <IconDefault />
 
-          <Button variant="default" size="lg" onClick={() => {}}>
+          <Button variant="default" size="default" onClick={() => {}}>
             Hello world Japtor
           </Button>
           <Badge variant="default">Hello world Japtor</Badge>

@@ -8,8 +8,8 @@ import {
   Share2,
   Waypoints,
 } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/default/input";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Select,
   SelectGroup,
@@ -17,12 +17,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Card,
   CardContent,
   CardHeader,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { compareText, matchesSearchQuery } from "@/utils/formatter";
 import { appConnection } from "@/utils/constant";
 

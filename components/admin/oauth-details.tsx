@@ -1,14 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@gorth-com/primitive/default/dialog";
+} from "@gorth-com/primitive/base/dialog";
 import type { OAuthResource, SsoApplication } from "@/utils/interface";
 import { ServiceOverview } from "@/features/admin/oauth/resource/service-overview";
 import { getOAuthResourceService } from "@/utils/oauth";

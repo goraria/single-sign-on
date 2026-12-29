@@ -3,7 +3,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 import { kpiMetrics } from "../data/data";
 
@@ -46,4 +46,4 @@ export function KpiCards() {
     </section>
   );
 }
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";

@@ -7,7 +7,7 @@ import type {
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { Settings2, X } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -16,8 +16,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Input } from "@gorth-com/primitive/custom/input";
+} from "@gorth-com/primitive/base/dropdown";
+import { Input } from "@gorth-com/primitive/base/input";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import { TaskPriorityFilter } from "./task-priority-filter";

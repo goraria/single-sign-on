@@ -8,7 +8,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@gorth-com/primitive/custom/sheet";
+} from "@gorth-com/primitive/base/sheet";
 
 import { shipments } from "../data/shipment-data";
 import { ShipmentDetails } from "./shipment-details";

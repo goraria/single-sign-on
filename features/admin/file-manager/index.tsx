@@ -7,11 +7,11 @@ import {
   Upload,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/default/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 
 import { type FileManagerView, files, folders } from "./data/data";
 import { FileGridView } from "./components/file-grid-view";
@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: FileManagerPageProps) {
           <h2 className="font-medium text-lg">All files</h2>
           <ToggleGroup
             variant="outline"
-            size="sm"
+            size="default"
             spacing={0}
             value={[activeView]}
             aria-label="File view"

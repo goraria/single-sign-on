@@ -2,7 +2,7 @@
 
 import { Download } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 
 import customersData from "../data/data.json";
 import type { RecentCustomerRow } from "./recent-customers-table/schema";
@@ -28,7 +28,7 @@ export function SubscriberOverview() {
           activity.
         </CardDescription>
         <CardAction>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="default">
             <Download />
             Export
           </Button>

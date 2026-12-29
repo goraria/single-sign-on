@@ -2,8 +2,7 @@
 
 import { Modal } from "@/components/element/modal";
 import { useId, useMemo } from "react";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
@@ -11,27 +10,26 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/card";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@gorth-com/primitive/custom/command";
-import { StatusInput as Input } from "@gorth-com/primitive/custom/input-status";
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@gorth-com/primitive/base/combobox";
+import { StatusInput as Input } from "@gorth-com/primitive/base/input-status";
 import {
   Field,
   FieldError,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@gorth-com/primitive/default/popover";
+} from "@gorth-com/primitive/base/field";
 import {
   Table,
   TableBody,
@@ -39,15 +37,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
-import { Textarea } from "@gorth-com/primitive/default/textarea";
-import {
-  Check,
-  ChevronDown,
-  Plus,
-  Trash2,
-  X,
-} from "@gorth-com/primitive/cores/lucide";
+} from "@gorth-com/primitive/base/table";
+import { Textarea } from "@gorth-com/primitive/base/textarea";
+import { Plus, Trash2 } from "@gorth-com/primitive/cores/lucide";
 
 export function TextField({
   fieldErrors,
@@ -126,101 +118,64 @@ export function MultiSelectField({
   onChange: (value: string[]) => void;
   onBlur?: () => void;
 }) {
+  const id = useId();
+  const anchor = useComboboxAnchor();
   const allOptions = useMemo(
     () => Array.from(new Set([...options, ...value])),
     [options, value],
   );
 
-  function toggle(option: string) {
-    onChange(
-      value.includes(option)
-        ? value.filter((item) => item !== option)
-        : [...value, option],
-    );
-  }
+  const invalid = Boolean(fieldErrors?.length);
 
   return (
-    <Field data-invalid={Boolean(fieldErrors?.length)}>
-      <FieldLabel>{label}</FieldLabel>
-      <Popover onOpenChange={(open) => {
-        if (!open) onBlur?.();
-      }}>
-        <PopoverTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              className="h-auto min-h-10 w-full justify-between px-2 py-1.5 font-normal"
-            />
-          }
-        >
-          <span className="flex min-w-0 flex-1 flex-wrap gap-1">
-            {value.length ? (
-              value.map((item) => (
-                <Badge key={item} variant="secondary" className="gap-1">
-                  {optionLabels?.[item] ?? item}
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Remove ${optionLabels?.[item] ?? item}`}
-                    className="cursor-pointer hover:text-destructive"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      toggle(item);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        toggle(item);
-                      }
-                    }}
+    <Field data-invalid={invalid}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Combobox
+        multiple
+        autoHighlight
+        items={allOptions}
+        value={value}
+        onValueChange={onChange}
+        itemToStringLabel={(option) => optionLabels?.[option] ?? option}
+        onOpenChange={(open) => {
+          if (!open) onBlur?.();
+        }}
+      >
+        <ComboboxChips ref={anchor} className="w-full min-w-0 py-1">
+          <ComboboxValue>
+            {(values) => (
+              <>
+                {values.map((option: string) => (
+                  <ComboboxChip
+                    key={option}
+                    className="h-auto max-w-full whitespace-normal wrap-anywhere"
                   >
-                    <X className="size-3" />
-                  </span>
-                </Badge>
-              ))
-            ) : (
-              <span className="px-1 text-muted-foreground">{placeholder}</span>
+                    {optionLabels?.[option] ?? option}
+                  </ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  id={id}
+                  placeholder={values.length ? undefined : placeholder}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? `${id}-error` : undefined}
+                  onBlur={onBlur}
+                />
+              </>
             )}
-          </span>
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-(--anchor-width) p-0">
-          <Command className="p-0">
-            <CommandInput placeholder={`Search ${label.toLowerCase()}...`} />
-            <CommandList>
-              <CommandEmpty>No options found.</CommandEmpty>
-              <CommandGroup>
-                {allOptions.map((option) => {
-                  const selected = value.includes(option);
-                  return (
-                    <CommandItem
-                      key={option}
-                      value={optionLabels?.[option] ?? option}
-                      showCheck={false}
-                      onSelect={() => toggle(option)}
-                    >
-                      <span
-                        className={`flex size-4 items-center justify-center rounded-sm border ${
-                          selected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-input"
-                        }`}
-                      >
-                        {selected ? <Check className="size-3" /> : null}
-                      </span>
-                      {optionLabels?.[option] ?? option}
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
-      {Boolean(fieldErrors?.length) && <FieldError errors={fieldErrors} />}
+          </ComboboxValue>
+        </ComboboxChips>
+        <ComboboxContent anchor={anchor}>
+          <ComboboxEmpty>No options found.</ComboboxEmpty>
+          <ComboboxList>
+            {(option: string) => (
+              <ComboboxItem key={option} value={option}>
+                {optionLabels?.[option] ?? option}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      {invalid ? <FieldError id={`${id}-error`} errors={fieldErrors} /> : null}
     </Field>
   );
 }

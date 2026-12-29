@@ -1,6 +1,6 @@
 import type { InvoiceFields } from "./invoice";
-import { Separator } from "@gorth-com/primitive/custom/separator";
-import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+import { Separator } from "@gorth-com/primitive/base/separator";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/base/tabs";
 
 import { ClientSelector } from "./client-selector";
 import { InvoiceAdjustments } from "./invoice-adjustments";

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SidebarProvider } from "@gorth-com/primitive/custom/sidebar";
+import { SidebarProvider } from "@gorth-com/primitive/base/sidebar";
 import { Footer } from "@gorth-com/primitive/layouts/footer";
 import { Header } from "@gorth-com/primitive/layouts/header";
 import gorthLogo from "/public/logo/gorth.png";

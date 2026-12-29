@@ -11,7 +11,7 @@ import {
 } from "@gorth-com/primitive/cores/tanstack/table";
 import { ChevronDownIcon, ListFilter } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -19,15 +19,15 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Input } from "@gorth-com/primitive/default/input";
+} from "@gorth-com/primitive/base/dropdown";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Pagination,
   PaginationContent,
@@ -36,7 +36,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/default/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Table,
   TableBody,
@@ -44,7 +44,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import { dataTableFeatures, opportunityStageOptions as stageOptions, opportunityHealthOptions as healthOptions } from "@/utils/renderer";
 
 import { opportunitiesColumns } from "./opportunities-table/columns";
@@ -52,12 +52,6 @@ import opportunitiesData from "../data/opportunities-table/data.json";
 import { opportunitiesSchema } from "./opportunities-table/schema";
 
 const opportunities = opportunitiesSchema.parse(opportunitiesData);
-
-function preventPaginationNavigation(
-  event: React.MouseEvent<HTMLAnchorElement>,
-) {
-  event.preventDefault();
-}
 
 export function OpportunitiesSection() {
   const [rowSelection, setRowSelection] = React.useState({});
@@ -114,7 +108,7 @@ export function OpportunitiesSection() {
           <CardAction>
             <div className="flex items-center gap-2">
               <Input
-                className="h-7 w-44 md:w-52"
+                className="h-9 w-44 md:w-52"
                 placeholder="Search deals..."
                 value={searchQuery}
                 onChange={(event) => {
@@ -124,7 +118,7 @@ export function OpportunitiesSection() {
               />
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="outline" size="sm" />}
+                  render={<Button variant="outline" size="default" />}
                 >
                   <ListFilter data-icon="inline-start" />
                   Stage
@@ -150,7 +144,7 @@ export function OpportunitiesSection() {
               </DropdownMenu>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="outline" size="sm" />}
+                  render={<Button variant="outline" size="default" />}
                 >
                   <ListFilter data-icon="inline-start" />
                   Health
@@ -232,16 +226,8 @@ export function OpportunitiesSection() {
               <PaginationContent className="gap-1.5">
                 <PaginationItem>
                   <PaginationPrevious
-                    href="#"
-                    className={
-                      !table.getCanPreviousPage()
-                        ? "pointer-events-none opacity-50"
-                        : undefined
-                    }
-                    onClick={(event) => {
-                      preventPaginationNavigation(event);
-                      table.previousPage();
-                    }}
+                    disabled={!table.getCanPreviousPage()}
+                    onClick={() => table.previousPage()}
                   />
                 </PaginationItem>
                 {pageNumbers[0] > 1 ? (
@@ -252,14 +238,10 @@ export function OpportunitiesSection() {
                 {pageNumbers.map((pageNumber) => (
                   <PaginationItem key={`page-${pageNumber}`}>
                     <PaginationLink
-                      href="#"
                       isActive={
                         table.state.pagination.pageIndex === pageNumber - 1
                       }
-                      onClick={(event) => {
-                        preventPaginationNavigation(event);
-                        table.setPageIndex(pageNumber - 1);
-                      }}
+                      onClick={() => table.setPageIndex(pageNumber - 1)}
                     >
                       {pageNumber}
                     </PaginationLink>
@@ -272,16 +254,8 @@ export function OpportunitiesSection() {
                 ) : null}
                 <PaginationItem>
                   <PaginationNext
-                    href="#"
-                    className={
-                      !table.getCanNextPage()
-                        ? "pointer-events-none opacity-50"
-                        : undefined
-                    }
-                    onClick={(event) => {
-                      preventPaginationNavigation(event);
-                      table.nextPage();
-                    }}
+                    disabled={!table.getCanNextPage()}
+                    onClick={() => table.nextPage()}
                   />
                 </PaginationItem>
               </PaginationContent>

@@ -1,4 +1,4 @@
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 
 export function showSubmittedData(
   data: unknown,

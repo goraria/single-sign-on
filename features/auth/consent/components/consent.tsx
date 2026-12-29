@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AuthLayout } from "@/layouts/auth";
 import { authClient } from "@/lib/auth/client";
 import { parseSpaceSeparatedValues } from "@/utils/formatter";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 export default function ConsentPage() {
   const searchParams = useSearchParams();

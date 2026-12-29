@@ -1,4 +1,4 @@
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import type { ContentSectionProps } from "@/utils/interface";
 
 export function ContentSection({

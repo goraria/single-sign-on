@@ -9,7 +9,7 @@ import {
   SheetContent,
   SheetDescription,
   SheetTitle,
-} from "@gorth-com/primitive/custom/sheet";
+} from "@gorth-com/primitive/base/sheet";
 import { useMediaQuery } from "@gorth-com/primitive/hooks/use-media-query";
 import { useIsMobile } from "@gorth-com/primitive/hooks/use-mobile";
 

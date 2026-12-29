@@ -111,12 +111,20 @@ export async function rawListOAuthResourcesManagement(options: AdminOAuthResourc
         )
         .limit(options.limit)
         .offset(offset),
-      database.select({ total: count() }).from(oauthResource).where(where),
+      database
+        .select({
+          total: count(),
+          enabled: count(sql`case when ${oauthResource.disabled} = false then 1 end`),
+          restricted: count(oauthResource.allowedScopes),
+          dpop: count(sql`case when ${oauthResource.dpopBoundAccessTokensRequired} then 1 end`),
+        })
+        .from(oauthResource)
+        .where(where),
     ])
 
     return {
       items,
-      total: totals[0]?.total ?? 0,
+      ...totals[0],
       page: options.page,
       limit: options.limit,
     }

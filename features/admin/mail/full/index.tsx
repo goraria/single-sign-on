@@ -1,6 +1,6 @@
 "use client";
 import { SelectionProvider } from "./components/use-mail";
-import { SidebarProvider } from "@gorth-com/primitive/custom/sidebar";
+import { SidebarProvider } from "@gorth-com/primitive/base/sidebar";
 
 import { MailSidebar } from "./components/mail-sidebar";
 

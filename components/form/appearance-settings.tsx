@@ -3,10 +3,10 @@
 import { useId } from "react";
 import { useTheme } from "next-themes";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { RadioGroup, RadioGroupItem } from "@gorth-com/primitive/custom/radio";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { Switch } from "@gorth-com/primitive/default/switch";
+import { Button } from "@gorth-com/primitive/base/button";
+import { RadioGroup, RadioGroupItem } from "@gorth-com/primitive/base/radio";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { Switch } from "@gorth-com/primitive/base/switch";
 import {
   Field,
   FieldContent,
@@ -14,8 +14,8 @@ import {
   FieldGroup,
   FieldLabel,
   FieldTitle,
-} from "@gorth-com/primitive/default/field";
-import { NativeSelect } from "@gorth-com/primitive/default/native-select";
+} from "@gorth-com/primitive/base/field";
+import { NativeSelect } from "@gorth-com/primitive/base/native-select";
 import { ContentSection } from "@/components/preference/content-section";
 import {
   appearanceFormSchema,

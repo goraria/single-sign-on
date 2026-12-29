@@ -10,8 +10,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { ScrollArea } from "@gorth-com/primitive/default/scroll-area";
+} from "@gorth-com/primitive/base/select";
+import { ScrollArea } from "@gorth-com/primitive/base/scroll-area";
 import type { PreferenceNavItem } from "@/utils/interface";
 
 export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
@@ -27,7 +27,7 @@ export function SidebarNav({ items }: { items: PreferenceNavItem[] }) {
             if (value) router.push(value);
           }}
         >
-          <SelectTrigger className="h-12 sm:w-48">
+          <SelectTrigger className="h-9 sm:w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

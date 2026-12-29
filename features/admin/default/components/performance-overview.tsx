@@ -9,7 +9,7 @@ import {
   XAxis,
 } from "@gorth-com/primitive/cores/recharts";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -17,8 +17,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -27,7 +27,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { defaultPerformanceChartConfig as chartConfig, performancePeriodItems, performanceSegmentItems } from "@/utils/renderer";
 
 
@@ -238,7 +238,7 @@ export function PerformanceOverview() {
         </CardDescription>
         <CardAction className="flex items-center gap-2">
           <Select defaultValue="quarter" items={performancePeriodItems}>
-            <SelectTrigger size="sm" className="w-28">
+            <SelectTrigger size="default" className="w-28">
               <SelectValue placeholder="3 months" />
             </SelectTrigger>
             <SelectContent>
@@ -254,7 +254,7 @@ export function PerformanceOverview() {
           </Select>
 
           <Select defaultValue="all" items={performanceSegmentItems}>
-            <SelectTrigger size="sm" className="w-32">
+            <SelectTrigger size="default" className="w-32">
               <SelectValue placeholder="All segments" />
             </SelectTrigger>
             <SelectContent>
@@ -269,7 +269,7 @@ export function PerformanceOverview() {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="default">
             View report
           </Button>
         </CardAction>

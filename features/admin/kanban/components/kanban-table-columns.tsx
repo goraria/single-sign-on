@@ -4,8 +4,8 @@ import type { ColumnDef } from "@gorth-com/primitive/cores/tanstack/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import {} from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import type { DataTableFeatures } from "@/utils/renderer";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
@@ -98,7 +98,7 @@ export function createTaskTableColumns(
             }}
           >
             <SelectTrigger
-              size="sm"
+              size="default"
               className="w-fit gap-1.5 border-transparent bg-transparent px-0 shadow-none"
               aria-label={`Change status for ${row.original.title}`}
             >

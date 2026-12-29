@@ -15,8 +15,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -24,11 +24,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/default/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 import { overviewTrafficChartConfig as chartConfig, overviewVisitorRangeOptions } from "@/utils/renderer";
 
 
@@ -183,7 +183,7 @@ export function ChartAreaInteractive() {
           >
             <SelectTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
-              size="sm"
+              size="default"
               aria-label="Visitor date range"
             >
               <SelectValue placeholder="Last 3 months" />

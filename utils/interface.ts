@@ -42,6 +42,15 @@ export interface PageResult<Item> extends Pagination {
   total: number;
 }
 
+export interface AdminStatistics {
+  client: { total: number; enabled: number; publicClients: number; pkce: number };
+  resource: { total: number; enabled: number; restricted: number; dpop: number };
+  consent: { total: number; users: number; clients: number; multipleScopes: number };
+  session: { total: number; active: number; users: number; expiring: number };
+  audit: { total: number; successful: number; failed: number; actors: number };
+  scope: { total: number; read: number; write: number; other: number };
+}
+
 export interface UpdateRequest<Payload> {
   id: string;
   payload: Payload;

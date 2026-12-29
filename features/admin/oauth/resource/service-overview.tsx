@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { adminServices } from "@/utils/constant";
 import type { ServiceOverviewProps } from "@/utils/interface";
 

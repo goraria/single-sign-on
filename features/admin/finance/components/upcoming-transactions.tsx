@@ -10,7 +10,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Item,
   ItemActions,
@@ -19,7 +19,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@gorth-com/primitive/default/item";
+} from "@gorth-com/primitive/base/item";
 
 const transactions = [
   {

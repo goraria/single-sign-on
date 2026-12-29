@@ -1,5 +1,6 @@
 "use client";
 
+import { ManagementOverview } from "@/components/admin/management-overview";
 import { Modal } from "@/components/element/modal";
 import { useCallback, useMemo, useState } from "react";
 import { useTable } from "@/hooks/use-table";
@@ -7,19 +8,19 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
 import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   DataTable,
   DataTableColumnHeader,
-} from "@gorth-com/primitive/custom/data-table";
+} from "@gorth-com/primitive/base/data-table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { formatDate } from "@/utils/formatter";
 import {
@@ -91,7 +92,6 @@ export function OAuthResources() {
               table.toggleAllPageRowsSelected(Boolean(value))
             }
             aria-label="Select all"
-            className="ml-2 size-4"
           />
         ),
         cell: ({ row }) => (
@@ -99,7 +99,6 @@ export function OAuthResources() {
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
             aria-label="Select resource"
-            className="ml-2 size-4"
           />
         ),
         enableSorting: false,
@@ -249,7 +248,12 @@ export function OAuthResources() {
           onConfirm={() => void remove(pendingDeletion)}
         />
       )}
-      <DataTable
+      <ManagementOverview
+        section="resource"
+        data={resourcesQuery.data}
+        loading={resourcesQuery.isLoading}
+      />
+      <DataTable inset
         columns={columns}
         data={resources}
         rowCount={resourcesQuery.data?.total ?? 0}

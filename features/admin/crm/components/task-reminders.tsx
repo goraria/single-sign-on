@@ -1,13 +1,13 @@
 import { CalendarDays, CalendarRange } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 const proposalSent = 12;
@@ -35,7 +35,7 @@ export function TaskReminders() {
         <CardHeader>
           <CardTitle>Upcoming Meetings</CardTitle>
           <CardAction>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="default">
               <CalendarDays data-icon="inline-start" />
               View Calendar
             </Button>

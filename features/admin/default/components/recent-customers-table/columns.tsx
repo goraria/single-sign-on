@@ -11,8 +11,8 @@ import {
 } from "date-fns";
 
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { RecentCustomerRow } from "./schema";
@@ -27,39 +27,35 @@ export const recentCustomersColumns: ColumnDef<
   {
     id: "select",
     header: ({ table }) => (
-      <div className="flex items-center justify-center">
-        <Subscribe source={table.atoms.rowSelection}>
-          {() => (
-            <Checkbox
-              checked={table.getIsAllPageRowsSelected()}
-              indeterminate={
-                !table.getIsAllPageRowsSelected() &&
-                table.getIsSomePageRowsSelected()
-              }
-              onCheckedChange={(value) =>
-                table.toggleAllPageRowsSelected(value)
-              }
-              aria-label="Select all customers on this page"
-            />
-          )}
-        </Subscribe>
-      </div>
+      <Subscribe source={table.atoms.rowSelection}>
+        {() => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={
+              !table.getIsAllPageRowsSelected() &&
+              table.getIsSomePageRowsSelected()
+            }
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(value)
+            }
+            aria-label="Select all customers on this page"
+          />
+        )}
+      </Subscribe>
     ),
     cell: ({ row }) => (
-      <div className="flex items-center justify-center">
-        <Subscribe
-          source={row.table.atoms.rowSelection}
-          selector={(selection) => Boolean(selection?.[row.id])}
-        >
-          {(checked) => (
-            <Checkbox
-              checked={checked}
-              onCheckedChange={(value) => row.toggleSelected(value)}
-              aria-label={`Select ${row.original.name}`}
-            />
-          )}
-        </Subscribe>
-      </div>
+      <Subscribe
+        source={row.table.atoms.rowSelection}
+        selector={(selection) => Boolean(selection?.[row.id])}
+      >
+        {(checked) => (
+          <Checkbox
+            checked={checked}
+            onCheckedChange={(value) => row.toggleSelected(value)}
+            aria-label={`Select ${row.original.name}`}
+          />
+        )}
+      </Subscribe>
     ),
     enableHiding: false,
   },

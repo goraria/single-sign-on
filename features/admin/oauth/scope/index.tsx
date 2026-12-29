@@ -1,22 +1,24 @@
 "use client";
 
+import { ManagementOverview } from "@/components/admin/management-overview";
+import { getScopeStatistics } from "@/utils/renderer";
 import { Modal } from "@/components/element/modal";
 import { useState } from "react";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemTitle,
-} from "@gorth-com/primitive/default/item";
+} from "@gorth-com/primitive/base/item";
 import {
   Table,
   TableHeader,
@@ -24,18 +26,18 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import {
   InputGroup,
   InputGroupInput,
   InputGroupAddon,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 import {
   Search,
   Plus,
@@ -44,14 +46,14 @@ import {
   Rows3,
   Grid3X3,
 } from "@gorth-com/primitive/cores/lucide";
-import { Spinner } from "@gorth-com/primitive/default/spinner";
+import { Spinner } from "@gorth-com/primitive/base/spinner";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@gorth-com/primitive/default/dialog";
+} from "@gorth-com/primitive/base/dialog";
 import { AddOAuthScopeForm } from "@/components/form/oauth-scope";
 import { oidcScopes, getOAuthScopeGroups } from "@/utils/oauth";
 
@@ -59,7 +61,7 @@ import {
   useOAuthScopeRegistryQuery,
   usePublishOAuthScopeMutation,
 } from "@/queries/admin";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
   const registry = useOAuthScopeRegistryQuery();
@@ -124,6 +126,11 @@ export function OAuthScopes({ canPublish }: { canPublish: boolean }) {
     ) : null;
   return (
     <div className="flex flex-col gap-4">
+      <ManagementOverview
+        section="scope"
+        data={registry.data ? getScopeStatistics(registry.data.active.scopes) : undefined}
+        loading={registry.isLoading}
+      />
       <Tabs defaultValue="list">
         <Card className="flex flex-col gap-0">
           <CardHeader className="flex flex-col pb-6 gap-2 xl:flex-row xl:items-center xl:justify-between">

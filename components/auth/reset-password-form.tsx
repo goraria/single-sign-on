@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { Asterisk, KeyRound, Loader2 } from "@gorth-com/primitive/cores/lucide";
 
-import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { PasswordInput } from "@gorth-com/primitive/base/input-password";
 import { authClient } from "@/lib/auth/client";
 import {
   clearPendingVerification,
@@ -13,12 +13,12 @@ import {
 } from "@/lib/auth/client/flow";
 import { getFormErrorMessage } from "@/utils/formatter";
 import { resetPasswordSchema } from "@/schemas/auth";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Field,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 export function ResetPasswordForm() {

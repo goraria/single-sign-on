@@ -4,13 +4,13 @@ import type { ReactTable } from "@gorth-com/primitive/cores/tanstack/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { ChevronLeft, ChevronRight } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/custom/empty";
+} from "@gorth-com/primitive/base/empty";
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Table,
   TableBody,
@@ -26,7 +26,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/custom/table";
+} from "@gorth-com/primitive/base/table";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { Product } from "../data/data";
@@ -169,7 +169,7 @@ export function ProductsTable({
                 table.setPageIndex(0);
               }}
             >
-              <SelectTrigger id="products-page-size" size="sm" className="w-16">
+              <SelectTrigger id="products-page-size" size="default" className="w-16">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">

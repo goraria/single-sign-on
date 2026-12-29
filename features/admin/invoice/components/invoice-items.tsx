@@ -12,8 +12,8 @@ import {
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { GripVertical, Plus, Trash2 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Input } from "@gorth-com/primitive/custom/input";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Input } from "@gorth-com/primitive/base/input";
 import { formatCurrency } from "@/utils/formatter";
 
 import { getLineAmount, type InvoiceLineItem } from "./data";

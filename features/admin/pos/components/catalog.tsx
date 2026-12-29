@@ -5,13 +5,13 @@ import Image from "next/image";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { LayoutGrid, List, Plus, ScanBarcode, Search, SlidersHorizontal, X } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gorth-com/primitive/custom/dialog";
-import { Empty, EmptyHeader, EmptyTitle } from "@gorth-com/primitive/custom/empty";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@gorth-com/primitive/custom/input-group";
-import { Item } from "@gorth-com/primitive/custom/item";
-import { ToggleGroup, ToggleGroupItem } from "@gorth-com/primitive/custom/toggle-group";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gorth-com/primitive/base/dialog";
+import { Empty, EmptyHeader, EmptyTitle } from "@gorth-com/primitive/base/empty";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@gorth-com/primitive/base/input-group";
+import { Item } from "@gorth-com/primitive/base/item";
+import { ToggleGroup, ToggleGroupItem } from "@gorth-com/primitive/base/toggle-group";
 
 import { type Product, products } from "../data/data";
 import { formatCurrency } from "./utils";
@@ -74,7 +74,7 @@ export function Catalog({ available, add }: CatalogProps) {
           </InputGroupAddon>
           {query && (
             <InputGroupAddon align="inline-end">
-              <InputGroupButton
+              <InputGroupButton className="size-9"
                 size="icon-xs"
                 aria-label="Clear search"
                 onClick={() => {
@@ -100,7 +100,7 @@ export function Catalog({ available, add }: CatalogProps) {
         <div className="-ml-1 min-w-0 overflow-x-auto p-1">
           <ToggleGroup
             variant="outline"
-            size="sm"
+            size="default"
             aria-label="Product category"
             value={[category]}
             onValueChange={([value]) => value && setCategory(value)}
@@ -120,7 +120,7 @@ export function Catalog({ available, add }: CatalogProps) {
         </div>
         <ToggleGroup
           variant="outline"
-          size="sm"
+          size="default"
           aria-label="Catalog layout"
           className="shrink-0"
           spacing={0}

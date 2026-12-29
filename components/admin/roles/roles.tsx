@@ -5,17 +5,17 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@gorth-com/primitive/default/alert";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/alert";
+import { Button } from "@gorth-com/primitive/base/button";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { useLocalDataTable } from "@/hooks/use-local-data-table";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import { rolesColumns } from "./roles-table/columns";
 import type { Role } from "@/utils/interface";
 import { roleGroupOptions, roleStatusOptions } from "@/utils/renderer";
@@ -64,7 +64,7 @@ export function Roles({
                 Demo only. This screen does not change SSO access permissions.
               </AlertDescription>
             </Alert>
-            <DataTable
+            <DataTable inset
               {...table.props}
               nav={{
                 name: "Roles & Permissions",

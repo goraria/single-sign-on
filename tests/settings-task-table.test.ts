@@ -7,9 +7,9 @@ const state = vi.hoisted(() => ({
   props: null as DataTableProps<{ id: string; title: string }> | null,
   notify: vi.fn(),
 }));
-vi.mock("@gorth-com/primitive/custom/data-table", async (importOriginal) => ({
+vi.mock("@gorth-com/primitive/base/data-table", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@gorth-com/primitive/custom/data-table")
+    typeof import("@gorth-com/primitive/base/data-table")
   >()),
   DataTable: (props: DataTableProps<{ id: string; title: string }>) => {
     state.props = props;
@@ -17,7 +17,7 @@ vi.mock("@gorth-com/primitive/custom/data-table", async (importOriginal) => ({
   },
   DataTableColumnHeader: () => null,
 }));
-vi.mock("@gorth-com/primitive/custom/toast", () => ({
+vi.mock("@gorth-com/primitive/base/toast", () => ({
   toast: { add: state.notify },
 }));
 import { Tasks } from "@/features/settings/task";

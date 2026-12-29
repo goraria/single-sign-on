@@ -23,33 +23,33 @@ import {
   ChevronRight,
   Plus,
 } from "@gorth-com/primitive/cores/lucide";
-import { Calendar } from "@gorth-com/primitive/custom/calendar";
+import { Calendar } from "@gorth-com/primitive/base/calendar";
 import {
   Field,
   FieldGroup,
   FieldLabel,
   FieldError,
-} from "@gorth-com/primitive/custom/field";
-import { Input } from "@gorth-com/primitive/custom/input";
+} from "@gorth-com/primitive/base/field";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Dialog,
   DialogTitle,
   DialogContent,
   DialogDescription,
-} from "@gorth-com/primitive/custom/dialog";
+} from "@gorth-com/primitive/base/dialog";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-} from "@gorth-com/primitive/custom/popover";
+} from "@gorth-com/primitive/base/popover";
 import {
   calendarViews as views,
   calendarOptions as calendars,
 } from "@/utils/renderer";
 import { eventSchema } from "@/schemas/admin-event";
 import { demoEvents } from "./data/events";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { ButtonGroup } from "@gorth-com/primitive/custom/button-group";
+import { Button } from "@gorth-com/primitive/base/button";
+import { ButtonGroup } from "@gorth-com/primitive/base/button-group";
 import {
   Select,
   SelectContent,
@@ -57,7 +57,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 type Entry = {
   title: string;

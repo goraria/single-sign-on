@@ -5,7 +5,7 @@ import {
   createQuery,
   type FetcherError,
 } from "@gorth-com/primitive/utils/fetcher";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 import type {
   SsoApplication,
   SsoApplicationPayload,
@@ -20,6 +20,7 @@ import type {
   OAuthConsent,
   AdminSecurityRequest,
   AdminAuditLog,
+  AdminStatistics,
   OAuthScopeRegistry,
   AdminUserPatch,
   PageResult,
@@ -47,7 +48,7 @@ function notifyOAuthQueryError(error: FetcherError) {
 }
 
 export const useSsoApplicationsQuery = createQuery<
-  PageResult<SsoApplication>,
+  PageResult<SsoApplication> & AdminStatistics["client"],
   SsoApplicationsRequest
 >({
   queryKey: (request) => [...ssoApplicationListKey, request] as const,
@@ -142,7 +143,7 @@ export const useUpdateUserMutation = createMutation<
 });
 
 export const useAdminSessionsQuery = createQuery<
-  PageResult<AdminSession>,
+  PageResult<AdminSession> & AdminStatistics["session"],
   AdminSecurityRequest
 >({
   queryKey: (request) => [...sessionsQueryKey, request],
@@ -156,7 +157,7 @@ export const useAdminSessionsQuery = createQuery<
 });
 
 export const useOAuthResourcesQuery = createQuery<
-  PageResult<OAuthResource>,
+  PageResult<OAuthResource> & AdminStatistics["resource"],
   OAuthResourcesRequest
 >({
   queryKey: (request) => [...oauthResourceListKey, request] as const,
@@ -236,7 +237,7 @@ export const useDeleteOAuthResourceMutation = createMutation<
 });
 
 export const useOAuthConsentsQuery = createQuery<
-  PageResult<OAuthConsent>,
+  PageResult<OAuthConsent> & AdminStatistics["consent"],
   AdminSecurityRequest
 >({
   queryKey: (request) => [...oauthConsentsQueryKey, request],
@@ -251,7 +252,7 @@ export const useOAuthConsentsQuery = createQuery<
 });
 
 export const useAuditLogsQuery = createQuery<
-  PageResult<AdminAuditLog>,
+  PageResult<AdminAuditLog> & AdminStatistics["audit"],
   AdminSecurityRequest
 >({
   queryKey: (request) => [...auditLogsQueryKey, request],

@@ -7,16 +7,16 @@ import {
   AlertAction,
   AlertDescription,
   AlertTitle,
-} from "@gorth-com/primitive/default/alert";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/alert";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { PatientCard } from "./patient-card";
@@ -92,7 +92,7 @@ export function PatientMonitoring({ patients }: PatientMonitoringProps) {
                 className="rounded-none"
                 disabled={acknowledged}
                 onClick={() => acknowledgePatient(selectedPatient.id)}
-                size="sm"
+                size="default"
                 variant="secondary"
               >
                 {acknowledged ? "Acknowledged" : "Acknowledge"}

@@ -4,8 +4,8 @@ import * as React from "react";
 
 import { Download, Printer } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
-import { ButtonGroup } from "@gorth-com/primitive/custom/button-group";
+import { Button } from "@gorth-com/primitive/base/button";
+import { ButtonGroup } from "@gorth-com/primitive/base/button-group";
 
 import {
   INVOICE_PAPER_HEIGHT,

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm"
+import { and, count, countDistinct, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { auditLog } from "@/database/schema"
 import { adminAuditSelection, type AdminAuditQuery } from "@/schemas/admin-security"
@@ -35,11 +35,19 @@ export async function rawListAuditLogsManagement(options: AdminAuditQuery) {
       .orderBy(desc(auditLog.createdAt), desc(auditLog.id))
       .limit(options.limit)
       .offset((options.page - 1) * options.limit),
-    database.select({ total: count() }).from(auditLog).where(where),
+    database
+      .select({
+        total: count(),
+        successful: count(sql`case when ${auditLog.outcome} = 'success' then 1 end`),
+        failed: count(sql`case when ${auditLog.outcome} = 'failure' then 1 end`),
+        actors: countDistinct(auditLog.actorUserId),
+      })
+      .from(auditLog)
+      .where(where),
   ])
   return {
     items,
-    total: totals[0]?.total ?? 0,
+    ...totals[0],
     page: options.page,
     limit: options.limit,
   }

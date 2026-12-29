@@ -5,8 +5,8 @@ import * as React from "react";
 import { startOfMonth, startOfToday } from "date-fns";
 import { enGB } from "date-fns/locale";
 
-import { Calendar } from "@gorth-com/primitive/default/calendar";
-import { Card, CardContent } from "@gorth-com/primitive/default/card";
+import { Calendar } from "@gorth-com/primitive/base/calendar";
+import { Card, CardContent } from "@gorth-com/primitive/base/card";
 
 export function CalendarPanel() {
   const today = startOfToday();

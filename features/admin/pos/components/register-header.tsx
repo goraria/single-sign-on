@@ -1,7 +1,7 @@
 import { History, Monitor, Pause } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import { registers, type useRegister } from "./use-register";
 import { calculateOrderTotals, formatCurrency } from "./utils";
@@ -33,7 +33,7 @@ export function RegisterHeader({ register, setRegister, held, switchOrder, hasIt
       <h1 className="text-3xl font-normal tracking-tight">Point of Sale</h1>
       <div className="flex flex-wrap items-center gap-2">
         <Select value={register} onValueChange={(value) => value && setRegister(value)}>
-          <SelectTrigger size="sm" aria-label="Register">
+          <SelectTrigger size="default" aria-label="Register">
             <Monitor />
             <SelectValue />
           </SelectTrigger>

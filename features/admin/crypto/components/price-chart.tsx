@@ -21,12 +21,12 @@ import {
   Card,
   CardContent,
   CardHeader,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/default/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 
 import { type ChartRange, type CryptoAsset, chartRanges, cryptoAssets, generateMarketCandles, type MarketCandle } from "../data/data";
 import { cryptoPriceChartConfig as chartConfig, chartColors } from "@/utils/renderer";
@@ -237,7 +237,7 @@ export function PriceChart() {
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
           <div className="max-w-full overflow-x-auto">
             <ToggleGroup
-              size="sm"
+              size="default"
               variant="outline"
               spacing={0}
               value={[asset.symbol]}
@@ -268,7 +268,7 @@ export function PriceChart() {
             </ToggleGroup>
           </div>
           <ToggleGroup
-            size="sm"
+            size="default"
             variant="outline"
             spacing={0}
             value={[rangeValue]}

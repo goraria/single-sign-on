@@ -7,14 +7,14 @@ import {
   SlidersHorizontal,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
-import { Separator } from "@gorth-com/primitive/custom/separator";
-import { SidebarTrigger } from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/input-group";
+import { Separator } from "@gorth-com/primitive/base/separator";
+import { SidebarTrigger } from "@gorth-com/primitive/base/sidebar";
 
 import type { Mail } from "./data";
 import { MailList } from "./mail-list";
@@ -57,8 +57,8 @@ export function MailInbox({ mails, onSelectMail }: MailInboxProps) {
       </div>
 
       <div className="px-2">
-        <InputGroup className="h-7 w-full rounded-md">
-          <InputGroupInput className="h-7" placeholder="Search..." />
+        <InputGroup className="h-9 w-full rounded-md">
+          <InputGroupInput className="h-9" placeholder="Search..." />
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>

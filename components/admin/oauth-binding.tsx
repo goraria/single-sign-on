@@ -1,11 +1,11 @@
 "use client";
-import { toast } from "@gorth-com/primitive/custom/toast";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { Modal } from "@/components/element/modal";
 import { useState } from "react";
 import Link from "next/link";
-import { DataTable } from "@gorth-com/primitive/custom/data-table";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { DataTable } from "@gorth-com/primitive/base/data-table";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import type { PaginationState } from "@gorth-com/primitive/cores/tanstack/table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
@@ -15,7 +15,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   useOAuthResourcesQuery,
   useOAuthBindingsQuery,

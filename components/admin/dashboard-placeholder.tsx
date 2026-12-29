@@ -1,4 +1,4 @@
-import { Skeleton } from "@gorth-com/primitive/default/skeleton";
+import { Skeleton } from "@gorth-com/primitive/base/skeleton";
 
 export function DashboardPlaceholder({ title }: { title: string }) {
   return (

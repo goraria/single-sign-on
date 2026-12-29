@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ExternalLink } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 export default function Page() {
   return (

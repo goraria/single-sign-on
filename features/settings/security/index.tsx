@@ -1,10 +1,10 @@
 "use client";
 
 import { ShieldCheck, Trash2 } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@gorth-com/primitive/default/card";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { Toaster } from "@gorth-com/primitive/custom/toast";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@gorth-com/primitive/base/card";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { Toaster } from "@gorth-com/primitive/base/toast";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { ProfileForm } from "@/components/form/profile";
 

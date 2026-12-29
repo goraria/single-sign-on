@@ -3,9 +3,9 @@ import { Subscribe } from "@gorth-com/primitive/cores/tanstack/table";
 import { format, parseISO } from "date-fns";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import type { DataTableFeatures } from "@/utils/renderer";
 
 import type { OrderRow } from "./schema";
@@ -89,39 +89,35 @@ export const recentOrdersColumns: ColumnDef<DataTableFeatures, OrderRow>[] = [
   {
     id: "select",
     header: ({ table }) => (
-      <div className="w-10">
-        <Subscribe source={table.atoms.rowSelection}>
-          {() => (
-            <Checkbox
-              aria-label="Select all orders"
-              checked={table.getIsAllPageRowsSelected()}
-              indeterminate={
-                !table.getIsAllPageRowsSelected() &&
-                table.getIsSomePageRowsSelected()
-              }
-              onCheckedChange={(value) =>
-                table.toggleAllPageRowsSelected(value)
-              }
-            />
-          )}
-        </Subscribe>
-      </div>
+      <Subscribe source={table.atoms.rowSelection}>
+        {() => (
+          <Checkbox
+            aria-label="Select all orders"
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={
+              !table.getIsAllPageRowsSelected() &&
+              table.getIsSomePageRowsSelected()
+            }
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(value)
+            }
+          />
+        )}
+      </Subscribe>
     ),
     cell: ({ row }) => (
-      <div className="w-10">
-        <Subscribe
-          source={row.table.atoms.rowSelection}
-          selector={(selection) => Boolean(selection?.[row.id])}
-        >
-          {(checked) => (
-            <Checkbox
-              aria-label={`Select order ${row.original.id}`}
-              checked={checked}
-              onCheckedChange={(value) => row.toggleSelected(value)}
-            />
-          )}
-        </Subscribe>
-      </div>
+      <Subscribe
+        source={row.table.atoms.rowSelection}
+        selector={(selection) => Boolean(selection?.[row.id])}
+      >
+        {(checked) => (
+          <Checkbox
+            aria-label={`Select order ${row.original.id}`}
+            checked={checked}
+            onCheckedChange={(value) => row.toggleSelected(value)}
+          />
+        )}
+      </Subscribe>
     ),
     enableHiding: false,
     enableSorting: false,
@@ -206,7 +202,7 @@ export const recentOrdersColumns: ColumnDef<DataTableFeatures, OrderRow>[] = [
             render={
               <Button
                 aria-label="Open order actions"
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
               />
             }

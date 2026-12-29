@@ -7,7 +7,7 @@ import {
   UserCog,
   Wrench,
 } from "@gorth-com/primitive/cores/lucide";
-import { Separator } from "@gorth-com/primitive/default/separator";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import { SidebarNav } from "./sidebar-nav";
 import type { PreferenceNavItem } from "@/utils/interface";
 

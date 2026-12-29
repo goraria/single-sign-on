@@ -11,13 +11,13 @@ import { useTable } from "@gorth-com/primitive/cores/tanstack/table";
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { ChevronLeft, ChevronRight } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@gorth-com/primitive/custom/empty";
+} from "@gorth-com/primitive/base/empty";
 import {
   Select,
   SelectContent,
@@ -25,7 +25,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Table,
   TableBody,
@@ -33,7 +33,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/custom/table";
+} from "@gorth-com/primitive/base/table";
 import { dataTableFeatures } from "@/utils/renderer";
 
 import { columnIds } from "./data";
@@ -190,7 +190,7 @@ export function KanbanTable({
                 table.setPageIndex(0);
               }}
             >
-              <SelectTrigger id="kanban-page-size" size="sm" className="w-16">
+              <SelectTrigger id="kanban-page-size" size="default" className="w-16">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">

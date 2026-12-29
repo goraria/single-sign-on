@@ -4,7 +4,7 @@ import {
   SlidersHorizontal,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,12 +17,12 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/default/input-group";
+} from "@gorth-com/primitive/base/input-group";
 
 export function FileManagerToolbar() {
   return (
@@ -38,7 +38,7 @@ export function FileManagerToolbar() {
       </InputGroup>
       <div className="flex flex-1 flex-wrap items-center gap-2 xl:justify-end">
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+          <DropdownMenuTrigger render={<Button variant="outline" size="default" />}>
             <SlidersHorizontal data-icon="inline-start" />
             Filter & sort
           </DropdownMenuTrigger>

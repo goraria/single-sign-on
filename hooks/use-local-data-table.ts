@@ -12,7 +12,7 @@ import {
   type RowData,
   type SortingState,
 } from "@gorth-com/primitive/cores/tanstack/table";
-import { dataTableFeatures } from "@gorth-com/primitive/custom/data-table";
+import { dataTableFeatures } from "@gorth-com/primitive/base/data-table";
 import type {
   DataTableFilter,
   DataTableFilterOption,

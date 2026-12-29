@@ -3,10 +3,10 @@
 import { cn } from "@gorth-com/primitive/cores/cn";
 import { BadgeCheck, CalendarDays } from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Progress } from "@gorth-com/primitive/custom/progress";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Progress } from "@gorth-com/primitive/base/progress";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import { tagTones } from "@/utils/renderer";

@@ -17,11 +17,11 @@ import {
   X,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Separator } from "@gorth-com/primitive/custom/separator";
-import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/custom/tabs";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Separator } from "@gorth-com/primitive/base/separator";
+import { Tabs, TabsList, TabsTrigger } from "@gorth-com/primitive/base/tabs";
 import { formatUserInitials as getInitials } from "@gorth-com/primitive/utils/formatter";
 
 import type { Contact } from "./data";

@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@gorth-com/primitive/default/alert-dialog";
+} from "@gorth-com/primitive/base/alert-dialog";
 
 interface ModalProps {
   title: string;

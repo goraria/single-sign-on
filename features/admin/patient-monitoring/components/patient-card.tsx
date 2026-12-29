@@ -1,4 +1,4 @@
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import { cn } from "@gorth-com/primitive/cores/cn";
 
 import { usePatientWaveformSeries } from "./use-patient-vital-series";

@@ -3,7 +3,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 
 import { AnalyticsKpiStrip } from "./components/analytics-kpi-strip";
 import { AnalyticsToolbar } from "./components/analytics-toolbar";

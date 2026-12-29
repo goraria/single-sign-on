@@ -3,8 +3,8 @@ import { differenceInDays } from "@gorth-com/primitive/cores/date-fns";
 import { format } from "@gorth-com/primitive/cores/date-fns";
 import { formatDistanceToNow } from "@gorth-com/primitive/cores/date-fns";
 
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { ScrollArea } from "@gorth-com/primitive/custom/scroll-area";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { ScrollArea } from "@gorth-com/primitive/base/scroll-area";
 
 import type { Mail } from "./data";
 import { useMail } from "./use-mail";

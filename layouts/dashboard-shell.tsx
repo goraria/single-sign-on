@@ -6,7 +6,7 @@ import { cn } from "@gorth-com/primitive/cores/cn";
 import {
   SidebarInset,
   SidebarProvider,
-} from "@gorth-com/primitive/custom/sidebar";
+} from "@gorth-com/primitive/base/sidebar";
 import { Footer } from "@gorth-com/primitive/layouts/footer";
 import { AppSidebar } from "@gorth-com/primitive/dashboard/app-sidebar";
 import type { SwitcherAccount } from "@gorth-com/primitive/dashboard/account-switcher";

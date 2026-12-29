@@ -2,23 +2,23 @@
 
 import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { Asterisk, KeyRound } from "@gorth-com/primitive/cores/lucide";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Field,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
-import { toast } from "@gorth-com/primitive/custom/toast";
+} from "@gorth-com/primitive/base/field";
+import { toast } from "@gorth-com/primitive/base/toast";
 import { Spinner } from "@gorth-com/primitive/pattern/spinner";
 
-import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+import { PasswordInput } from "@gorth-com/primitive/base/input-password";
 import { authClient } from "@/lib/auth/client";
 import { accountPasswordSchema } from "@/schemas/auth";
 

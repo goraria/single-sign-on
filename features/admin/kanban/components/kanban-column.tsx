@@ -10,7 +10,7 @@ import {
   Plus,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 import { SortableTaskCard } from "./sortable-task-card";
 import type { Column, Task } from "./types";

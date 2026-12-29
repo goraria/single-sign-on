@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or } from "drizzle-orm"
+import { and, count, countDistinct, desc, eq, ilike, or, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { session, user } from "@/database/schema"
 import { authServer } from "@/lib/auth/server/index"
@@ -28,14 +28,20 @@ export async function rawListSessionsManagement(options: AdminSessionQuery) {
       .limit(options.limit)
       .offset((options.page - 1) * options.limit),
     database
-      .select({ total: count() })
+      .select({
+        total: count(),
+        active: count(sql`case when ${session.expiresAt} > now() then 1 end`),
+        users: countDistinct(session.userId),
+        expiring: count(sql`case when ${session.expiresAt} > now()
+          and ${session.expiresAt} <= now() + interval '24 hours' then 1 end`),
+      })
       .from(session)
       .innerJoin(user, eq(session.userId, user.id))
       .where(where),
   ])
   return {
     items,
-    total: totals[0]?.total ?? 0,
+    ...totals[0],
     page: options.page,
     limit: options.limit,
   }

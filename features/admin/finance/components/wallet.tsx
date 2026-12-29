@@ -12,8 +12,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/card";
+import { Separator } from "@gorth-com/primitive/base/separator";
 
 const walletCards = [
   {

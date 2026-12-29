@@ -4,7 +4,7 @@ import {
   Plus,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 
 import { AssignmentStatus } from "./components/assignment-status";
 import { ClassSchedule } from "./components/class-schedule";
@@ -25,15 +25,15 @@ export default function Page() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:w-fit">
-          <Button size="sm">
+          <Button size="default">
             <Megaphone />
             New Announcement
           </Button>
-          <Button size="sm" variant="outline">
+          <Button size="default" variant="outline">
             <BookOpenCheck />
             Gradebook
           </Button>
-          <Button size="sm" variant="outline">
+          <Button size="default" variant="outline">
             <Plus />
             Add Assignment
           </Button>

@@ -1,6 +1,6 @@
 import { Clock, Folder, MoreVertical } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -8,21 +8,21 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@gorth-com/primitive/default/empty";
+} from "@gorth-com/primitive/base/empty";
 import type { FileManagerFolder } from "@/utils/interface";
 
 export function FoldersSection({ folders }: { folders: FileManagerFolder[] }) {
@@ -60,7 +60,7 @@ export function FoldersSection({ folders }: { folders: FileManagerFolder[] }) {
                       render={
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           aria-label={`Actions for ${folder.name}`}
                         />
                       }

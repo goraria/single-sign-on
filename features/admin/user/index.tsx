@@ -23,14 +23,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/custom/card";
+} from "@gorth-com/primitive/base/card";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
-import { Kbd } from "@gorth-com/primitive/custom/kbd";
-import { Label } from "@gorth-com/primitive/custom/label";
+} from "@gorth-com/primitive/base/input-group";
+import { Kbd } from "@gorth-com/primitive/base/kbd";
+import { Label } from "@gorth-com/primitive/base/label";
 import {
   Select,
   SelectContent,
@@ -38,12 +38,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/custom/toggle-group";
-import { dataTableFeatures } from "@gorth-com/primitive/custom/data-table";
+} from "@gorth-com/primitive/base/toggle-group";
+import { dataTableFeatures } from "@gorth-com/primitive/base/data-table";
 
 import { SelectAll } from "./components/select-all";
 
@@ -51,7 +51,7 @@ import { UsersGrid } from "./components/users-grid";
 import { UsersPagination } from "./components/users-pagination";
 import { UsersTable } from "./components/users-table";
 
-import { Skeleton } from "@gorth-com/primitive/custom/skeleton";
+import { Skeleton } from "@gorth-com/primitive/base/skeleton";
 import { useCallback, useState } from "react";
 import { useTable as usePaging } from "@/hooks/use-table";
 import Link from "next/link";
@@ -59,8 +59,8 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "@gorth-com/primitive/cores/lucide";
 import type { SortingState } from "@gorth-com/primitive/cores/tanstack/table";
 import { NavIdentity } from "@gorth-com/primitive/dashboard/nav-user";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/custom/checkbox";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,8 +68,8 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { DataTableColumnHeader } from "@gorth-com/primitive/custom/data-table";
+} from "@gorth-com/primitive/base/dropdown";
+import { DataTableColumnHeader } from "@gorth-com/primitive/base/data-table";
 import type { DataTableProps } from "@gorth-com/primitive/utils/interface";
 import { useUsersQuery } from "@/queries/admin";
 import type { AdminUser } from "@/utils/interface";
@@ -94,7 +94,6 @@ const columns: DataTableProps<AdminUser>["columns"] = [
           table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
         }
         aria-label="Select all"
-        className="ml-2 size-4"
       />
     ),
     cell: ({ row }) => (
@@ -102,7 +101,6 @@ const columns: DataTableProps<AdminUser>["columns"] = [
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
         aria-label="Select row"
-        className="ml-2 size-4"
       />
     ),
     enableSorting: false,
@@ -432,7 +430,7 @@ export function Users() {
 
           <ToggleGroup
             variant="outline"
-            size="sm"
+            size="default"
             spacing={0}
             value={[view]}
             onValueChange={([value]) => {

@@ -16,7 +16,7 @@ import {
   MoreHorizontal,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Card,
   CardAction,
@@ -24,7 +24,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
+} from "@gorth-com/primitive/base/card";
 import {
   Pagination,
   PaginationContent,
@@ -33,7 +33,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/default/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Table,
   TableBody,
@@ -41,11 +41,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@gorth-com/primitive/default/toggle-group";
+} from "@gorth-com/primitive/base/toggle-group";
 import { dataTableFeatures } from "@/utils/renderer";
 
 import { recentOrdersColumns } from "./recent-orders-table/columns";
@@ -53,7 +53,6 @@ import recentOrdersData from "../data/recent-orders-table/data.json";
 import {
   formatOrderCount,
   formatSelectedOrderCount,
-  preventPaginationNavigation,
 } from "./recent-orders-table/formatters";
 import {
   type OrderFilter,
@@ -116,13 +115,13 @@ export function RecentOrders() {
           {orderCountDescription}
         </CardDescription>
         <CardAction className="flex items-center gap-1">
-          <Button aria-label="Open orders" size="icon-sm" variant="outline">
+          <Button aria-label="Open orders" size="icon" variant="outline">
             <ArrowUpRight />
           </Button>
-          <Button aria-label="Download orders" size="icon-sm" variant="outline">
+          <Button aria-label="Download orders" size="icon" variant="outline">
             <Download />
           </Button>
-          <Button size="icon-sm" variant="outline">
+          <Button size="icon" variant="outline">
             <MoreHorizontal />
           </Button>
         </CardAction>
@@ -140,7 +139,7 @@ export function RecentOrders() {
                 ?.setFilterValue(filter === "All" ? undefined : filter);
               table.setPageIndex(0);
             }}
-            size="sm"
+            size="default"
             spacing={1}
             value={[activeFilter]}
           >
@@ -152,7 +151,7 @@ export function RecentOrders() {
           </ToggleGroup>
 
           <Button
-            size="icon-sm"
+            size="icon"
             variant="outline"
             onClick={() =>
               table
@@ -219,16 +218,8 @@ export function RecentOrders() {
             <PaginationContent className="gap-1.5">
               <PaginationItem>
                 <PaginationPrevious
-                  className={
-                    !table.getCanPreviousPage()
-                      ? "pointer-events-none opacity-50"
-                      : undefined
-                  }
-                  href="#"
-                  onClick={(event) => {
-                    preventPaginationNavigation(event);
-                    table.previousPage();
-                  }}
+                  disabled={!table.getCanPreviousPage()}
+                  onClick={() => table.previousPage()}
                 />
               </PaginationItem>
               {pageNumbers[0] > 1 ? (
@@ -239,14 +230,10 @@ export function RecentOrders() {
               {pageNumbers.map((pageNumber) => (
                 <PaginationItem key={`page-${pageNumber}`}>
                   <PaginationLink
-                    href="#"
                     isActive={
                       table.state.pagination.pageIndex === pageNumber - 1
                     }
-                    onClick={(event) => {
-                      preventPaginationNavigation(event);
-                      table.setPageIndex(pageNumber - 1);
-                    }}
+                    onClick={() => table.setPageIndex(pageNumber - 1)}
                   >
                     {pageNumber}
                   </PaginationLink>
@@ -259,16 +246,8 @@ export function RecentOrders() {
               ) : null}
               <PaginationItem>
                 <PaginationNext
-                  className={
-                    !table.getCanNextPage()
-                      ? "pointer-events-none opacity-50"
-                      : undefined
-                  }
-                  href="#"
-                  onClick={(event) => {
-                    preventPaginationNavigation(event);
-                    table.nextPage();
-                  }}
+                  disabled={!table.getCanNextPage()}
+                  onClick={() => table.nextPage()}
                 />
               </PaginationItem>
             </PaginationContent>

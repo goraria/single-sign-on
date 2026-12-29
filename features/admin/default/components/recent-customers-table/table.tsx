@@ -21,16 +21,16 @@ import {
   UsersRound,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
-import { Input } from "@gorth-com/primitive/default/input";
-import { Label } from "@gorth-com/primitive/default/label";
+} from "@gorth-com/primitive/base/dropdown";
+import { Input } from "@gorth-com/primitive/base/input";
+import { Label } from "@gorth-com/primitive/base/label";
 import {
   Select,
   SelectContent,
@@ -38,7 +38,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import {
   Table,
   TableBody,
@@ -46,7 +46,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import { dataTableFeatures, customerStatusOptions as statusOptions, customerBillingOptions as billingOptions, customerJoinedDateOptions as joinedDateOptions, customerSortOptions as sortOptions } from "@/utils/renderer";
 
 import { recentCustomersColumns } from "./columns";
@@ -134,7 +134,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
           <div className="relative w-full lg:w-80">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="h-7 rounded-[min(var(--radius-md),12px)] pl-8"
+              className="h-9 rounded-[min(var(--radius-md),12px)] pl-8"
               placeholder="Search customers..."
               value={searchQuery}
               onChange={(event) => {
@@ -147,7 +147,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" />}
+              render={<Button variant="outline" size="default" />}
             >
               <UsersRound />
               Status
@@ -175,7 +175,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" />}
+              render={<Button variant="outline" size="default" />}
             >
               <CalendarDays />
               Joined date
@@ -205,7 +205,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center xl:w-auto">
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" />}
+              render={<Button variant="outline" size="default" />}
             >
               <CreditCard />
               Billing
@@ -233,7 +233,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" />}
+              render={<Button variant="outline" size="default" />}
             >
               <ArrowUpDown />
               Sort
@@ -331,7 +331,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
               items={pageSizeItems}
             >
               <SelectTrigger
-                size="sm"
+                size="default"
                 className="w-20"
                 id="recent-customers-rows-per-page"
               >
@@ -355,7 +355,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <Button
               variant="outline"
-              className="hidden size-8 lg:flex"
+              className="hidden size-9 lg:flex"
               size="icon"
               onClick={() => table.setPageIndex(0)}
               disabled={!table.getCanPreviousPage()}
@@ -365,7 +365,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
             </Button>
             <Button
               variant="outline"
-              className="size-8"
+              className="size-9"
               size="icon"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
@@ -375,7 +375,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
             </Button>
             <Button
               variant="outline"
-              className="size-8"
+              className="size-9"
               size="icon"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
@@ -385,7 +385,7 @@ export function RecentCustomersTable({ data }: { data: RecentCustomerRow[] }) {
             </Button>
             <Button
               variant="outline"
-              className="hidden size-8 lg:flex"
+              className="hidden size-9 lg:flex"
               size="icon"
               onClick={() => table.setPageIndex(table.getPageCount() - 1)}
               disabled={!table.getCanNextPage()}

@@ -1,6 +1,6 @@
 import { Plus } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Select,
   SelectContent,
@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 
 import { AttendanceOverview } from "./components/attendance-overview";
 import { EmployeeTenure } from "./components/employee-tenure";
@@ -40,7 +40,7 @@ export default function HrDashboard() {
               })),
             ]}
           >
-            <SelectTrigger size="sm" aria-label="Department">
+            <SelectTrigger size="default" aria-label="Department">
               <SelectValue />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">
@@ -54,7 +54,7 @@ export default function HrDashboard() {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Button type="button" size="sm" disabled>
+          <Button type="button" size="default" disabled>
             <Plus data-icon="inline-start" />
             Add employee
           </Button>

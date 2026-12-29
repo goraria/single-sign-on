@@ -2,7 +2,7 @@
 
 import { PackagePlus, X } from "@gorth-com/primitive/cores/lucide";
 
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Drawer,
   DrawerClose,
@@ -12,11 +12,11 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@gorth-com/primitive/custom/drawer";
+} from "@gorth-com/primitive/base/drawer";
 import {
   FieldGroup,
   FieldDescription,
-} from "@gorth-com/primitive/custom/field";
+} from "@gorth-com/primitive/base/field";
 import { ProductFields, useProductForm } from "./product-fields";
 export function AddProductDrawer() {
   const form = useProductForm();

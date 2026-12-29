@@ -20,7 +20,7 @@ describe("shared role data-table", () => {
       ),
       "utf8",
     );
-    expect(source).toContain('from "@gorth-com/primitive/custom/data-table"');
+    expect(source).toContain('from "@gorth-com/primitive/base/data-table"');
     expect(source).toContain("<DataTable");
     expect(source).toContain("{...table.props}");
     expect(source).not.toContain("RolesTable");

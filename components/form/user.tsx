@@ -5,16 +5,16 @@ import { useForm } from "@gorth-com/primitive/cores/tanstack/form";
 import { userCreateFormSchema, userEditFormSchema } from "@/schemas/user-form";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@gorth-com/primitive/custom/button";
-import { Checkbox } from "@gorth-com/primitive/default/checkbox";
-import { Label } from "@gorth-com/primitive/default/label";
-import { Input } from "@gorth-com/primitive/default/input";
+import { Button } from "@gorth-com/primitive/base/button";
+import { Checkbox } from "@gorth-com/primitive/base/checkbox";
+import { Label } from "@gorth-com/primitive/base/label";
+import { Input } from "@gorth-com/primitive/base/input";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@gorth-com/primitive/default/field";
+} from "@gorth-com/primitive/base/field";
 import {
   Select,
   SelectGroup,
@@ -22,8 +22,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
+} from "@gorth-com/primitive/base/select";
+import { PasswordInput } from "@gorth-com/primitive/base/input-password";
 import { LoadingScreen } from "@/components/shared/loading";
 import { userRoles } from "@/utils/renderer";
 import {

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or } from "drizzle-orm"
+import { and, count, countDistinct, desc, eq, ilike, or, sql } from "drizzle-orm"
 import { database } from "@/database"
 import { oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken, user } from "@/database/schema"
 import { rawCreateServiceError } from "@/models/index"
@@ -28,7 +28,12 @@ export async function rawListOAuthConsentsManagement(options: AdminConsentQuery)
       .limit(options.limit)
       .offset((options.page - 1) * options.limit),
     database
-      .select({ total: count() })
+      .select({
+        total: count(),
+        users: countDistinct(oauthConsent.userId),
+        clients: countDistinct(oauthConsent.clientId),
+        multipleScopes: count(sql`case when cardinality(${oauthConsent.scopes}) > 1 then 1 end`),
+      })
       .from(oauthConsent)
       .leftJoin(oauthClient, eq(oauthConsent.clientId, oauthClient.clientId))
       .leftJoin(user, eq(oauthConsent.userId, user.id))
@@ -36,7 +41,7 @@ export async function rawListOAuthConsentsManagement(options: AdminConsentQuery)
   ])
   return {
     items,
-    total: totals[0]?.total ?? 0,
+    ...totals[0],
     page: options.page,
     limit: options.limit,
   }

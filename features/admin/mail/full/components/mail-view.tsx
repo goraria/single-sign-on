@@ -22,13 +22,13 @@ import {
 } from "@gorth-com/primitive/cores/lucide";
 
 import { SimpleIcon } from "@/components/simple-icon";
-import { Avatar, AvatarFallback } from "@gorth-com/primitive/custom/avatar";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Avatar, AvatarFallback } from "@gorth-com/primitive/base/avatar";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@gorth-com/primitive/custom/collapsible";
+} from "@gorth-com/primitive/base/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,19 +36,19 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@gorth-com/primitive/custom/dropdown";
+} from "@gorth-com/primitive/base/dropdown";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@gorth-com/primitive/custom/input-group";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+} from "@gorth-com/primitive/base/input-group";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@gorth-com/primitive/custom/tooltip";
+} from "@gorth-com/primitive/base/tooltip";
 
 import type { Mail } from "./data";
 import { useMail } from "./use-mail";
@@ -330,13 +330,13 @@ export function MailView({ mail, onClose }: MailDisplayProps) {
                   placeholder={`Reply ${mail.from.name}...`}
                 />
                 <InputGroupAddon className="gap-1" align="inline-end">
-                  <InputGroupButton variant="ghost">
+                  <InputGroupButton className="h-9" variant="ghost">
                     <Smile />
                   </InputGroupButton>
-                  <InputGroupButton variant="ghost">
+                  <InputGroupButton className="h-9" variant="ghost">
                     <Paperclip />
                   </InputGroupButton>
-                  <InputGroupButton variant="ghost">
+                  <InputGroupButton className="h-9" variant="ghost">
                     <Send />
                   </InputGroupButton>
                 </InputGroupAddon>

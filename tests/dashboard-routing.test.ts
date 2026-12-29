@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { adminServices, adminSidebar, oauthAdminPaths } from "@/utils/constant";
 import { canAccessDashboard, getDashboardPath } from "@/utils/formatter";
 import { NavDropdownItem } from "@gorth-com/primitive/dashboard/nav-user";
-import { DropdownMenu } from "@gorth-com/primitive/custom/dropdown";
+import { DropdownMenu } from "@gorth-com/primitive/base/dropdown";
 import { LayoutDashboard } from "@gorth-com/primitive/cores/lucide";
 import { LayoutProvider } from "@gorth-com/primitive/providers/layout";
 
@@ -85,7 +85,7 @@ describe("server dashboard routing", () => {
 it("groups OAuth management under admin and replaces static service pages with resource details", () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
   expect(adminServices).toHaveLength(7);
-  const oauth = adminSidebar.navMain.find((item) => item.title === "OAuth");
+  const oauth = adminSidebar.navSub.find((item) => item.title === "OAuth");
   expect(
     oauth && "items" in oauth
       ? (oauth.items ?? []).map((item) => item.url)
@@ -122,7 +122,7 @@ it("groups OAuth management under admin and replaces static service pages with r
       true,
     );
     expect(
-      adminSidebar.navMain.some(
+      (path === "session" || path === "audit-log" ? adminSidebar.navSub : adminSidebar.navMain).some(
         (item) => item.title === title && item.url === `/admin/${path}`,
       ),
     ).toBe(true);
@@ -240,6 +240,8 @@ it("makes the whole Dashboard dropdown row a single link", () => {
 
 it("keeps the admin apps in their own ordered sidebar group", () => {
   const paths = [
+    "session",
+    "audit-log",
     "products",
     "mail",
     "chat",
@@ -251,10 +253,13 @@ it("keeps the admin apps in their own ordered sidebar group", () => {
     "user",
     "roles",
   ];
-  expect(adminSidebar.navSub.map((item) => item.url)).toEqual(
+  expect(adminSidebar.navSub[0].title).toBe("OAuth");
+  expect(adminSidebar.navMain.some((item) => item.title === "OAuth")).toBe(false);
+  const links = adminSidebar.navSub.slice(1);
+  expect(links.map((item) => item.url)).toEqual(
     paths.map((path) => "/admin/" + path),
   );
-  for (const { url } of adminSidebar.navSub) {
+  for (const { url } of links) {
     expect(adminSidebar.navMain.some((item) => item.url === url)).toBe(false);
     expect(
       existsSync(

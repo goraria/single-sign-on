@@ -4,8 +4,8 @@ import {
   LockKeyhole,
 } from "@gorth-com/primitive/cores/lucide";
 
-import { Badge } from "@gorth-com/primitive/custom/badge";
-import { Button } from "@gorth-com/primitive/custom/button";
+import { Badge } from "@gorth-com/primitive/base/badge";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@gorth-com/primitive/default/table";
+} from "@gorth-com/primitive/base/table";
 import type { ProfileDocument } from "@/utils/interface";
 
 export function ProfileDocuments({
@@ -26,7 +26,7 @@ export function ProfileDocuments({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-heading font-medium text-base">Documents</h2>
-        <Button size="sm">
+        <Button size="default">
           <FileText data-icon="inline-start" />
           Add document
         </Button>
@@ -74,7 +74,7 @@ export function ProfileDocuments({
                 ) : (
                   <Button
                     aria-label={`Download ${document.name}`}
-                    size="icon-sm"
+                    size="icon"
                     variant="ghost"
                   >
                     <Download />

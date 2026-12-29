@@ -1,6 +1,6 @@
 import type { ReactTable } from "@gorth-com/primitive/cores/tanstack/table";
 
-import { Label } from "@gorth-com/primitive/custom/label";
+import { Label } from "@gorth-com/primitive/base/label";
 import {
   Pagination,
   PaginationContent,
@@ -9,7 +9,7 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@gorth-com/primitive/custom/pagination";
+} from "@gorth-com/primitive/base/pagination";
 import {
   Select,
   SelectContent,
@@ -17,8 +17,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
-import { Separator } from "@gorth-com/primitive/custom/separator";
+} from "@gorth-com/primitive/base/select";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import type { DataTableFeatures } from "@gorth-com/primitive/utils/interface";
 
 import type { AdminUser as UserRow } from "@/utils/interface";
@@ -65,7 +65,7 @@ export function UsersPagination({
               onValueChange={(value) => table.setPageSize(Number(value))}
             >
               <SelectTrigger
-                size="sm"
+                size="default"
                 className="w-20"
                 id="users-rows-per-page"
               >

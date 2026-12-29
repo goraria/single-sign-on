@@ -14,9 +14,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
-import { Progress } from "@gorth-com/primitive/default/progress";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
+import { Progress } from "@gorth-com/primitive/base/progress";
 import {
   Select,
   SelectContent,
@@ -24,7 +24,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { pipelineChartConfig, pipelineRangeItems } from "@/utils/renderer";
 
 
@@ -70,7 +70,7 @@ export function PipelineActivity() {
           <CardTitle>Qualified Lead Flow</CardTitle>
           <CardAction>
             <Select defaultValue="last-12-months" items={pipelineRangeItems}>
-              <SelectTrigger size="sm" className="min-w-40">
+              <SelectTrigger size="default" className="min-w-40">
                 <SelectValue placeholder="Select range" />
               </SelectTrigger>
               <SelectContent>

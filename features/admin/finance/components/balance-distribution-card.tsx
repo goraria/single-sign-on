@@ -10,8 +10,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@gorth-com/primitive/default/card";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/default/chart";
+} from "@gorth-com/primitive/base/card";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@gorth-com/primitive/base/chart";
 import {
   Select,
   SelectContent,
@@ -19,7 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gorth-com/primitive/custom/select";
+} from "@gorth-com/primitive/base/select";
 import { formatCurrency } from "@/utils/formatter";
 import { financeBalanceChartConfig as chartConfig, balanceCurrencyOptions as currencies } from "@/utils/renderer";
 
@@ -90,7 +90,7 @@ export function BalanceDistributionCard() {
             onValueChange={(value) => setCurrency(value as Currency)}
             value={currency}
           >
-            <SelectTrigger className="w-36" size="sm">
+            <SelectTrigger className="w-36" size="default">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

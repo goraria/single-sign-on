@@ -4,9 +4,19 @@ import type {ProductStatus} from "@/features/admin/products/data/data";
 import { commerceBindingFormSchema } from "@/schemas/oauth-binding-form";
 import { oauthSigningAlgorithms } from "@/utils/oauth";
 import { cn } from "@gorth-com/primitive/cores/cn";
-import { type ChartConfig } from "@gorth-com/primitive/default/chart";
+import { type ChartConfig } from "@gorth-com/primitive/base/chart";
 import {
   CircleCheckIcon,
+  AppWindow,
+  ClipboardCheck,
+  ClipboardList,
+  Database,
+  Eye,
+  Globe,
+  KeyRound,
+  MonitorSmartphone,
+  Pencil,
+  Users,
   LoaderIcon,
   CircleAlertIcon,
   Clock3Icon,
@@ -50,7 +60,7 @@ import {
   Timer,
   User,
 } from "@gorth-com/primitive/cores/lucide";
-import { Badge } from "@gorth-com/primitive/custom/badge";
+import { Badge } from "@gorth-com/primitive/base/badge";
 import type { User as SsoUser } from "@/schemas/user";
 import {
   columnFacetingFeature,
@@ -74,7 +84,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@gorth-com/primitive/cores/tanstack/table";
-import type { AdminAuditLog, AdminSession, RenderAuthStateMeta } from "@/utils/interface";
+import type { AdminAuditLog, AdminSession, AdminStatistics, RenderAuthStateMeta } from "@/utils/interface";
 import { formatDateTime } from "@/utils/formatter";
 import { format } from "date-fns";
 import type { AuditDateRange } from "@/schemas/audit-dates-form";
@@ -884,6 +894,59 @@ export function getShipmentProgressRingClass(status: Shipment["status"]) {
     "grid size-3 place-items-center rounded-full p-[0.5px] bg-[conic-gradient(currentColor_0deg_var(--angle),transparent_var(--angle)_360deg)]",
     shipmentProgressRingClasses[status],
   );
+}
+
+export const adminMetricCards: {
+  [K in keyof AdminStatistics]: {
+    key: keyof AdminStatistics[K];
+    label: string;
+    description: string;
+    icon: LucideIcon;
+    intent?: "success" | "info" | "warning" | "danger" | "default";
+  }[];
+} = {
+  client: [
+    { key: "total", label: "OAuth clients", description: "Registered applications", icon: AppWindow },
+    { key: "enabled", label: "Enabled", description: "Clients available for OAuth", icon: CircleCheck, intent: "success" },
+    { key: "publicClients", label: "Public clients", description: "Clients without a secret", icon: Globe, intent: "info" },
+    { key: "pkce", label: "PKCE required", description: "Clients requiring a code challenge", icon: ShieldCheck, intent: "default" },
+  ],
+  resource: [
+    { key: "total", label: "Resources", description: "Registered OAuth audiences", icon: Database },
+    { key: "enabled", label: "Enabled", description: "Available token audiences", icon: CircleCheck, intent: "success" },
+    { key: "restricted", label: "Restricted scopes", description: "Resources with a scope allowlist", icon: ListTodo, intent: "info" },
+    { key: "dpop", label: "DPoP required", description: "Resources requiring proof of possession", icon: ShieldCheck, intent: "default" },
+  ],
+  scope: [
+    { key: "total", label: "Active scopes", description: "Published in the active revision", icon: KeyRound },
+    { key: "read", label: "Read scopes", description: "Names ending in :read", icon: Eye, intent: "info" },
+    { key: "write", label: "Write scopes", description: "Names ending in :write", icon: Pencil, intent: "warning" },
+    { key: "other", label: "Other scopes", description: "All other published names", icon: Tags, intent: "default" },
+  ],
+  consent: [
+    { key: "total", label: "Consents", description: "Stored consent records", icon: ClipboardCheck },
+    { key: "users", label: "Users", description: "Distinct consenting accounts", icon: Users },
+    { key: "clients", label: "Clients", description: "Distinct applications with consent", icon: AppWindow },
+    { key: "multipleScopes", label: "Multiple scopes", description: "Consents covering two or more scopes", icon: Tags, intent: "info" },
+  ],
+  session: [
+    { key: "total", label: "Sessions", description: "All matching session records", icon: MonitorSmartphone },
+    { key: "active", label: "Unexpired", description: "Sessions still within their lifetime", icon: CircleCheck, intent: "success" },
+    { key: "expiring", label: "Expiring soon", description: "Sessions ending in the next 24 hours", icon: Timer, intent: "warning" },
+    { key: "users", label: "Users", description: "Distinct accounts across sessions", icon: Users },
+  ],
+  audit: [
+    { key: "total", label: "Audit events", description: "Events matching the current filters", icon: ClipboardList },
+    { key: "successful", label: "Successful", description: "Events recorded as successful", icon: CircleCheck, intent: "success" },
+    { key: "failed", label: "Failed", description: "Events recorded as failures", icon: CircleAlertIcon, intent: "danger" },
+    { key: "actors", label: "Actors", description: "Distinct users who performed actions", icon: Users },
+  ],
+};
+
+export function getScopeStatistics(scopes: string[]): AdminStatistics["scope"] {
+  const read = scopes.filter((scope) => scope.endsWith(":read")).length;
+  const write = scopes.filter((scope) => scope.endsWith(":write")).length;
+  return { total: scopes.length, read, write, other: scopes.length - read - write };
 }
 
 export function getAuditLogDetails(log: AdminAuditLog) {

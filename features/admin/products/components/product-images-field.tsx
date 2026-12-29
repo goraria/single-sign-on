@@ -15,14 +15,14 @@ import {
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
-} from "@gorth-com/primitive/custom/attachment";
-import { Button } from "@gorth-com/primitive/custom/button";
+} from "@gorth-com/primitive/base/attachment";
+import { Button } from "@gorth-com/primitive/base/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@gorth-com/primitive/custom/field";
+} from "@gorth-com/primitive/base/field";
 
 import {
   productImageTypes,

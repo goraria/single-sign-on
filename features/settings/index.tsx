@@ -6,14 +6,14 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@gorth-com/primitive/default/breadcrumb";
-import { Separator } from "@gorth-com/primitive/default/separator";
+} from "@gorth-com/primitive/base/breadcrumb";
+import { Separator } from "@gorth-com/primitive/base/separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@gorth-com/primitive/custom/tabs";
+} from "@gorth-com/primitive/base/tabs";
 
 import { ProfileDocuments } from "./components/profile-documents";
 import { EmploymentDetails } from "./components/profile-employment-details";
