@@ -12,7 +12,7 @@ import { Separator } from "@gorth-com/primitive/default/separator";
 import { resolveInternalPath } from "@gorth-com/structure/utils/formatter";
 import { defaultAuthRedirect } from "@/utils/constant";
 import { hasOAuthQuery } from "@/utils/oauth";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 import {
   changeBrowserAccount,
   continueAccountSelection,
@@ -30,7 +30,7 @@ export function BrowserAccounts() {
   const { pending: busy, start, fail } = useProgress();
   const [error, setError] = useState<string | null>(null);
   const chooser = `/auth/select-account${oauth ? `?${query}` : ""}`;
-  const addAccount = `/auth/add-account?${oauth ? query : new URLSearchParams({ redirect: chooser }).toString()}`;
+  const addAccount = `/auth/add-account?${oauth ? query : new URLSearchParams({ return_to: chooser }).toString()}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,7 +66,7 @@ export function BrowserAccounts() {
           window.location.replace(
             operation === "switch"
               ? resolveInternalPath(
-                  searchParams.get("redirect"),
+                  searchParams.get("return_to"),
                   defaultAuthRedirect,
                 )
               : chooser,

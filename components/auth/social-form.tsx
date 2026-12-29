@@ -14,7 +14,7 @@ import {
   isExternalRedirect,
 } from "@/utils/oauth";
 import { Button } from "@gorth-com/primitive/custom/button";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 export function SocialForm({
   className,
@@ -24,7 +24,7 @@ export function SocialForm({
   const [error, setError] = useState<string | null>(null);
   const { pending: isLoading, start, fail } = useProgress();
   const searchParams = useSearchParams();
-  const next = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const next = searchParams.get("return_to") ?? defaultAuthRedirect;
   const oauthQuery = new URLSearchParams(searchParams.toString());
   const getCallbackURL = () => {
     if (hasOAuthQuery(oauthQuery)) {

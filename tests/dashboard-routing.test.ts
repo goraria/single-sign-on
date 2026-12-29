@@ -1,5 +1,7 @@
 vi.mock("server-only", () => ({}));
 import { existsSync } from "node:fs";
+import { NextRequest } from "next/server";
+import { proxy } from "@/proxy";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { fileURLToPath } from "node:url";
@@ -35,6 +37,13 @@ beforeEach(() => {
 });
 
 describe("server dashboard routing", () => {
+  it("preserves the protected path and query in one return_to parameter", async () => {
+    const target = "/admin/oauth/client?page=2&search=a%2Bb";
+    const response = await proxy(new NextRequest(`https://sso.example${target}`));
+    const location = new URL(response.headers.get("location")!);
+    expect(location.pathname).toBe("/auth/sign-in");
+    expect([...location.searchParams]).toEqual([["return_to", target]]);
+  });
   it.each([
     ["user", "/user"],
     ["vice", "/vice"],
@@ -49,7 +58,7 @@ describe("server dashboard routing", () => {
   it("requires an authenticated session", async () => {
     mocks.getSession.mockResolvedValue(null);
     expect((await DashboardPage()).props.href).toBe(
-      "/auth/sign-in?redirect=%2Fdashboard",
+      "/auth/sign-in?return_to=%2Fdashboard",
     );
   });
   it("never turns an unknown role into an arbitrary redirect or elevated access", () => {

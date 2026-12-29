@@ -6,7 +6,7 @@ export const metadata = { title: "Roles" };
 
 export default async function Page() {
   await requireAdminPageSession({
-    unauthenticated: "/auth/sign-in?redirect=%2Fadmin%2Froles",
+    unauthenticated: "/auth/sign-in?return_to=%2Fadmin%2Froles",
     forbidden: "/dashboard",
   });
   return <RoleManagement roles={roles} />;

@@ -39,7 +39,7 @@ function props(
     error: null,
     onSelect: vi.fn(),
     onRetry: vi.fn(),
-    addAccountHref: "/auth/add-account?redirect=%2Fsettings",
+    addAccountHref: "/auth/add-account?return_to=%2Fsettings",
     ...overrides,
   };
 }
@@ -107,7 +107,7 @@ it("lists every signed-in account, marks the active one and ends with add-accoun
   expect(html).toContain("Second account");
   expect(html).toContain("second@example.test");
   expect(html).toContain('aria-label="Active account"');
-  expect(html).toContain('href="/auth/add-account?redirect=%2Fsettings"');
+  expect(html).toContain('href="/auth/add-account?return_to=%2Fsettings"');
   const items = html.match(/<[^>]+data-slot="dropdown-menu-item"[^>]*>/g);
   expect(items).toHaveLength(3);
   expect(

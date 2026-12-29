@@ -9,7 +9,7 @@ import { Asterisk, Loader2, LogIn } from "@gorth-com/primitive/cores/lucide";
 import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
 import { SocialForm } from "@/components/auth/social-form";
 import { useAuth } from "@/hooks/use-auth";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 import {
   setPendingVerification,
   signInWithIdentifier,
@@ -36,7 +36,7 @@ export function LoginForm({ addAccount = false }: { addAccount?: boolean }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const redirect = searchParams.get("return_to") ?? defaultAuthRedirect;
   const oauthQueryString = searchParams.toString();
   const { account } = useAuth();
   const { pending, start, fail } = useProgress();

@@ -6,7 +6,6 @@ import { ApplicationLayout } from "@gorth-com/primitive/layouts/application";
 
 import { appGlobal } from "@/utils/constant";
 import { AuthProvider } from "@/providers/auth";
-import { ProgressProvider } from "@/hooks/use-progress";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -34,9 +33,7 @@ export default function RootLayout({
     <ApplicationLayout
       className={`antialiased ${mono.variable} ${inter.variable}`} // font-sans
     >
-      <ProgressProvider>
-        <AuthProvider>{children}</AuthProvider>
-      </ProgressProvider>
+      <AuthProvider>{children}</AuthProvider>
     </ApplicationLayout>
   );
 }

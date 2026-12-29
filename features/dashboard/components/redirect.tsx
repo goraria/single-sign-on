@@ -6,6 +6,6 @@ export async function DashboardRedirect() {
   const session = await rawGetSession()
   const href = session?.user
     ? getDashboardPath(session.user.role)
-    : "/auth/sign-in?redirect=%2Fdashboard"
+    : "/auth/sign-in?return_to=%2Fdashboard"
   return <DashboardNavigation href={href} />
 }

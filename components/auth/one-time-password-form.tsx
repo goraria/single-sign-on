@@ -38,7 +38,7 @@ import {
   FieldLabel,
 } from "@gorth-com/primitive/default/field";
 import { InputOTP } from "@gorth-com/primitive/custom/input-otp";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 const resendDelay = 120;
 const maximumAttempts = 3;

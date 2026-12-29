@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
 
   if (matchesRoute(pathname, authenticatedRoutes) && !hasSession) {
     const signInUrl = new URL("/auth/sign-in", request.url)
-    signInUrl.searchParams.set("redirect", `${pathname}${search}`)
+    signInUrl.searchParams.set("return_to", `${pathname}${search}`)
     return NextResponse.redirect(signInUrl)
   }
 

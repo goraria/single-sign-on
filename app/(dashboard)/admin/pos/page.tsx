@@ -9,7 +9,7 @@ export const metadata = {
 
 export default async function Page() {
   await requireAdminPageSession({
-    unauthenticated: "/auth/sign-in?redirect=%2Fadmin%2Fpos",
+    unauthenticated: "/auth/sign-in?return_to=%2Fadmin%2Fpos",
     forbidden: "/dashboard",
   });
 

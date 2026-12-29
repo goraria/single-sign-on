@@ -15,7 +15,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@gorth-com/primitive/default/field";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 
 export function ForgotPasswordForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);

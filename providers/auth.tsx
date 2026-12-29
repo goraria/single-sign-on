@@ -2,7 +2,7 @@
 
 import { type PropsWithChildren, useCallback, useMemo } from "react";
 import { useRouter } from "@gorth-com/primitive/cores/progress/next";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 import { AuthContext } from "@/hooks/use-auth";
 import { authClient } from "@/lib/auth/client";
 import { logoutCurrentBrowserAccount } from "@/queries/browser-account";
@@ -24,7 +24,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const login = useCallback(
     (returnTo = defaultAuthRedirect) => {
       const target = resolveInternalPath(returnTo, defaultAuthRedirect);
-      router.push(`/auth/sign-in?redirect=${encodeURIComponent(target)}`);
+      router.push(`/auth/sign-in?return_to=${encodeURIComponent(target)}`);
     },
     [router],
   );
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const register = useCallback(
     (returnTo = defaultAuthRedirect) => {
       const target = resolveInternalPath(returnTo, defaultAuthRedirect);
-      router.push(`/auth/sign-up?redirect=${encodeURIComponent(target)}`);
+      router.push(`/auth/sign-up?return_to=${encodeURIComponent(target)}`);
     },
     [router],
   );

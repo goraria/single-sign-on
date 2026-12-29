@@ -1,7 +1,6 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import type { Session, User as BetterAuthUser } from "better-auth";
 import type { SimpleIcon } from "simple-icons";
-import type { useProgress as useNativeProgress } from "@gorth-com/primitive/cores/progress/next";
 import type { database } from "@/database";
 import type { adminServices } from "@/utils/constant";
 import type { DisplayNameFormat, UserRole } from "@/utils/formatter";
@@ -567,39 +566,6 @@ export interface CurrencyOptions {
   minimumFractionDigits?: number;
   maximumFractionDigits?: number;
   noDecimals?: boolean;
-}
-
-export type StartArgs = Parameters<
-  ReturnType<typeof useNativeProgress>["start"]
->;
-
-export type StopArgs = Parameters<ReturnType<typeof useNativeProgress>["stop"]>;
-
-export interface ProgressOptions {
-  keepUntilNavigation?: boolean;
-  errorMessage?: string;
-  errorTitle?: string;
-  errorId?: string;
-  onError?: (error: unknown) => void;
-}
-
-export interface ProgressValue {
-  start: (...args: StartArgs) => boolean;
-  stop: (...args: StopArgs) => void;
-  pending: boolean;
-  run: <T>(
-    operation: () => T | Promise<T>,
-    options?: ProgressOptions,
-  ) => Promise<T | undefined>;
-  finish: () => void;
-  fail: (message: string) => void;
-}
-
-export interface ProgressController {
-  pending: boolean;
-  start: (owner: symbol, args: StartArgs) => boolean;
-  stop: (owner: symbol, args: StopArgs) => boolean;
-  fail: (owner: symbol, options: ProgressOptions) => boolean;
 }
 
 export interface ServiceOverviewProps {

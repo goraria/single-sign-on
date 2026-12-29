@@ -7,7 +7,7 @@ export const metadata = { title: "Settings" }
 
 export default async function Page() {
   const session = await rawGetSession()
-  if (!session?.user) redirect("/auth/sign-in?redirect=%2Fsettings")
+  if (!session?.user) redirect("/auth/sign-in?return_to=%2Fsettings")
   const user = session.user
   const profile = {
     ...demoProfile,

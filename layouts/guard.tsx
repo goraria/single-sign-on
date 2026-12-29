@@ -11,7 +11,7 @@ import {
 
 export async function requireDashboardSession(role: DashboardRole) {
   const session = await rawGetSession()
-  if (!session?.user) redirect(`/auth/sign-in?redirect=%2F${role}`)
+  if (!session?.user) redirect(`/auth/sign-in?return_to=%2F${role}`)
   if (!canAccessDashboard(session.user.role, role))
     redirect(getDashboardPath(session.user.role))
   return session

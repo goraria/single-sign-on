@@ -16,15 +16,13 @@ vi.mock("react", async (original) => ({
   },
 }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/auth/sign-in" }));
-vi.mock("@gorth-com/primitive/cores/progress/next", () => ({
+vi.mock("@bprogress/next", () => ({
   useProgress: () => ({ start: fixture.start, stop: fixture.stop }),
 }));
 vi.mock("@gorth-com/primitive/custom/toast", () => ({
   toast: { add: fixture.toast },
 }));
-import { ProgressProvider } from "@/hooks/use-progress";
-import { useProgress } from "@/hooks/use-progress";
-import type { ProgressValue } from "@/utils/interface";
+import { ProgressProvider, useProgress, type ProgressValue } from "@gorth-com/primitive/hooks/use-progress";
 
 function actions() {
   const results: ProgressValue[] = [];

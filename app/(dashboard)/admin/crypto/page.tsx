@@ -8,7 +8,7 @@ export const metadata = {
 
 export default async function Page() {
   await requireAdminPageSession({
-    unauthenticated: "/auth/sign-in?redirect=%2Fadmin%2Fcrypto",
+    unauthenticated: "/auth/sign-in?return_to=%2Fadmin%2Fcrypto",
     forbidden: "/dashboard",
   });
   return <CryptoDashboard />;

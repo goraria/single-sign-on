@@ -8,7 +8,7 @@ import { Asterisk, Loader2, UserPlus } from "@gorth-com/primitive/cores/lucide";
 import { PasswordInput } from "@gorth-com/primitive/custom/input-password";
 import { SocialForm } from "@/components/auth/social-form";
 import { useAuth } from "@/hooks/use-auth";
-import { useProgress } from "@/hooks/use-progress";
+import { useProgress } from "@gorth-com/primitive/hooks/use-progress";
 import { authClient } from "@/lib/auth/client";
 import {
   continueOAuthRegistration,
@@ -43,7 +43,7 @@ export function SignUpForm() {
   } | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? defaultAuthRedirect;
+  const redirect = searchParams.get("return_to") ?? defaultAuthRedirect;
   const oauthQueryString = searchParams.toString();
   const oauthQuery = new URLSearchParams(oauthQueryString);
   const isOAuthFlow = hasOAuthQuery(oauthQuery);

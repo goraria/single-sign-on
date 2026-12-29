@@ -54,7 +54,7 @@ it("preserves anonymous redirects, including the admin entry's login continuatio
   await expect(requireAdminPageSession()).rejects.toThrow("redirect:/");
   await expect(
     requireAdminPageSession({
-      unauthenticated: "/auth/sign-in?redirect=%2Fadmin",
+      unauthenticated: "/auth/sign-in?return_to=%2Fadmin",
     }),
-  ).rejects.toThrow("redirect:/auth/sign-in?redirect=%2Fadmin");
+  ).rejects.toThrow("redirect:/auth/sign-in?return_to=%2Fadmin");
 });
